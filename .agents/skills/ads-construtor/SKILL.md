@@ -23,8 +23,8 @@ Arquivos estáticos standalone (`index.html`, `styles.css`, `app.js`) com:
 
 ## DONE WELL
 - Carrega `content.json` dinamicamente (com fallback embutido `window.__STUDY_DATA__` para funcionar também em `embed-google-sites.html`).
-- Layout limpo, alto contraste, hierarquia visual clara e zero poluição.
-- Todos os botões, abas, feedbacks e cálculo de placar funcionam sem erros no console.
+- Layout limpo, alto contraste, hierarquia visual clara, `min-width: 0` em filhos de CSS Grid (0px de overflow em 700px) e zero poluição.
+- Todos os botões, abas, feedbacks, highlight e cálculo de placar funcionam sem erros no console, com escape obrigatório de entidades HTML (`<`, `>`, `&`) em qualquer código/texto dinâmico e modo de autochecagem (`?selftest=1`) validando 100% dos exemplos/simuladores antes de entregar ao `Verificador`.
 - Zero dependências externas pesadas que quebrem em embed/iframe.
 
 ## NEVER

@@ -79,7 +79,12 @@ def _create_agents() -> dict[str, Agent]:
         description="Construtor de interface interativa HTML/CSS/JS para GitHub Pages e Google Sites.",
         instruction=build_instruction(
             "ads-construtor",
-            f"CONTRATO DE DADOS QUE A UI CONSOME:\n{schema_text}",
+            (
+                "PRE-CHECAGEM OBRIGATORIA DE UI: escape todas as entidades HTML (<, >, &) em snippets/highlight, "
+                "use min-width: 0 em filhos de CSS Grid (0px de overflow em 700px) e inclua/valide autochecagem "
+                "sem erros de JS/transpilacao antes da entrega.\n\n"
+                f"CONTRATO DE DADOS QUE A UI CONSOME:\n{schema_text}"
+            ),
         ),
         output_key="ui_bundle_text",
     )
