@@ -18,21 +18,28 @@ TOPICS_PONTEIROS = [
         ),
         "code": """#include <stdio.h>
 
+/* Prototipo: funcao auxiliar que inspeciona a variavel via ponteiro */
+void inspecionar_variavel(const int *p);
+
+void inspecionar_variavel(const int *p) {
+    printf("Valor apontado (*p): %d\\n", *p);
+    printf("Tamanho do tipo apontado: %zu bytes\\n", sizeof(*p));
+    printf("Tamanho do ponteiro p: %zu bytes\\n", sizeof(p));
+    printf("Endereco armazenado em p: %p\\n", (void *)p);
+}
+
 int main(void) {
     int x = 42;
     int *p = &x;
 
-    printf("Valor de x: %d\\n", x);
-    printf("Tamanho de int: %zu bytes\\n", sizeof(x));
-    printf("Tamanho do ponteiro p: %zu bytes\\n", sizeof(p));
-    printf("Endereco armazenado em p: %p\\n", (void *)p);
+    inspecionar_variavel(p);
     return 0;
 }""",
         "logicSteps": [
             "A variável inteira x é alocada na Stack ocupando 4 bytes a partir de um endereço base (ex.: 0x1000).",
-            "A variável ponteiro p também recebe seu próprio espaço na Stack (ex.: 8 bytes em x86_64 no endereço 0x1008).",
-            "O operador & extrai o endereço inicial de x (0x1000) e o grava dentro dos bytes de p.",
-            "Assim, p 'aponta' indiretamente para x sem duplicar o valor 42."
+            "O ponteiro p recebe &x (0x1000) e é enviado para a função modularizada inspecionar_variavel(const int *p).",
+            "Usar const int *p no parâmetro documenta que a função apenas lê o valor apontado sem alterar x.",
+            "Assim, p 'aponta' indiretamente para x sem duplicar o valor 42 entre main() e a função auxiliar."
         ],
         "pitfall": (
             "Confundir o <strong>endereço do ponteiro</strong> (<code>&amp;p</code>) com o <strong>endereço armazenado no ponteiro</strong> (<code>p</code>). "
@@ -106,21 +113,33 @@ int main(void) {
         ),
         "code": """#include <stdio.h>
 
+/* Prototipos: leitura indireta e modificacao indireta em funcoes separadas */
+int ler_e_somar(const int *p, int delta);
+void atualizar_valor(int *p, int novo_valor);
+
+int ler_e_somar(const int *p, int delta) {
+    return *p + delta; /* le o valor apontado por p sem altera-lo */
+}
+
+void atualizar_valor(int *p, int novo_valor) {
+    *p = novo_valor;   /* escreve diretamente na memoria original */
+}
+
 int main(void) {
     int a = 10, b = 0;
     int *p = &a;
 
-    b = *p + 5;   /* le o valor apontado por p (10) e soma 5 */
-    *p = 30;      /* escreve 30 diretamente na memoria de 'a' */
+    b = ler_e_somar(p, 5);
+    atualizar_valor(p, 30);
 
     printf("a = %d, b = %d, *p = %d\\n", a, b, *p);
     return 0;
 }""",
         "logicSteps": [
             "a inicia com 10 e p recebe &a, passando a apontar para a.",
-            "Na expressão b = *p + 5, *p desreferencia p, lê 10 e atribui 15 a b.",
-            "Na instrução *p = 30, o operador * à esquerda da atribuição altera o conteúdo de a para 30.",
-            "Ao final, a e *p valem 30, enquanto b vale 15."
+            "ler_e_somar(p, 5) desreferencia *p (10), soma 5 e devolve 15 para b, protegendo o alvo com const.",
+            "atualizar_valor(p, 30) usa *p à esquerda da atribuição para gravar 30 diretamente em a.",
+            "Ao final, a e *p valem 30, enquanto b vale 15 — tudo separado em funções claras."
         ],
         "pitfall": (
             "Não confunda o <code>*</code> da <strong>declaração</strong> (<code>int *p;</code>, que apenas diz que <code>p</code> é um ponteiro) "
@@ -211,6 +230,14 @@ int main(void) {
         ),
         "code": """#include <stdio.h>
 
+/* Prototipo: funcao modular que recebe ponteiros de tipos distintos */
+void exibir_tipados(const int *pi, const char *pc, const float *pf, const int *p_vazio);
+
+void exibir_tipados(const int *pi, const char *pc, const float *pf, const int *p_vazio) {
+    printf("x=%d, letra=%c, nota=%.1f, p_vazio=%p\\n",
+           *pi, *pc, *pf, (void *)p_vazio);
+}
+
 int main(void) {
     int x = 7;
     char letra = 'A';
@@ -221,15 +248,14 @@ int main(void) {
     float *pf = &nota;
     int *p_vazio = NULL;
 
-    printf("x=%d, letra=%c, nota=%.1f, p_vazio=%p\\n",
-           *pi, *pc, *pf, (void *)p_vazio);
+    exibir_tipados(pi, pc, pf, p_vazio);
     return 0;
 }""",
         "logicSteps": [
-            "Declarar int *pi = &x vincula o tipo int * ao endereço de uma variável int.",
-            "Ponteiros de tipos incompatíveis (ex.: float *pf = &x;) geram aviso/erro de tipo sem cast explícito.",
+            "Declarar int *pi = &x vincula o tipo int * ao endereço de uma variável int; o mesmo vale para char * e float *.",
+            "O protótipo exibir_tipados(...) exige que cada argumento tenha o tipo de ponteiro compatível, permitindo ao compilador detectar erros de tipo.",
             "p_vazio = NULL inicializa o ponteiro com valor sentinela seguro (endereço 0).",
-            "Ao desreferenciar *pi, *pc e *pf, o compilador interpreta 4 bytes int, 1 byte char e 4 bytes float IEEE-754."
+            "Ao desreferenciar *pi, *pc e *pf dentro da função, o compilador lê 4 bytes int, 1 byte char e 4 bytes float."
         ],
         "pitfall": (
             "Cuidado com declarações múltiplas na mesma linha! Em <code>int* a, b;</code>, o asterisco liga-se ao identificador, "
@@ -320,6 +346,9 @@ int main(void) {
             "<strong><code>NULL</code> é testável</strong> antes do uso: <code>if (p != NULL) { ... }</code> (ou simplesmente <code>if (p)</code>), ao passo que lixo de memória é indistinguível de um endereço real.</p>"
         ),
         "code": """#include <stdio.h>
+
+/* Prototipo da funcao defensiva */
+void imprimir_seguro(const int *p);
 
 void imprimir_seguro(const int *p) {
     if (p == NULL) {
@@ -437,20 +466,29 @@ int main(void) {
         ),
         "code": """#include <stdio.h>
 
+/* Prototipo: exibe enderecos com cast obrigatorio (void *) */
+void diagnosticar_ponteiro(const int *p);
+
+void diagnosticar_ponteiro(const int *p) {
+    printf("Conteudo de p (endereco alvo): %p\\n", (void *)p);
+    printf("Endereco do parametro p (&p):  %p\\n", (void *)&p);
+    if (p != NULL) {
+        printf("Conteudo apontado (*p):        %d\\n", *p);
+    }
+}
+
 int main(void) {
     int x = 55;
     int *p = &x;
 
-    printf("Endereco de x (&x): %p\\n", (void *)&x);
-    printf("Conteudo de p (p):  %p\\n", (void *)p);
-    printf("Endereco de p (&p): %p\\n", (void *)&p);
-    printf("Conteudo apontado (*p): %d\\n", *p);
+    printf("Endereco de x (&x):            %p\\n", (void *)&x);
+    diagnosticar_ponteiro(p);
     return 0;
 }""",
         "logicSteps": [
-            "&x e p possuem o mesmo valor (o endereço de x), mas tipos int * que devem ser convertidos com (void *).",
-            "&p retorna o endereço onde a própria variável ponteiro p mora (tipo int **), também convertido com (void *).",
-            "Passar p diretamente sem (void *) em %p viola o padrão ISO C (aviso -Wformat / -Wpedantic).",
+            "&x e p possuem o mesmo valor (o endereço de x), convertidos com (void *) para atender ao especificador %p.",
+            "diagnosticar_ponteiro(p) modulariza a inspeção e valida p != NULL antes de imprimir *p.",
+            "Note que &p dentro da função é o endereço da cópia local do parâmetro ponteiro, distinto do endereço de x.",
             "Nunca use %d ou %u para imprimir ponteiros, pois em sistemas 64 bits o endereço tem 8 bytes e será truncado."
         ],
         "pitfall": (
@@ -537,23 +575,40 @@ int main(void) {
         "code": """#include <stdio.h>
 #include <stddef.h>
 
+/* Prototipos: operacoes modulares com aritmetica de ponteiros */
+ptrdiff_t distancia_elementos(const int *ini, const int *fim);
+void exibir_intervalo(const int *ini, const int *fim);
+
+ptrdiff_t distancia_elementos(const int *ini, const int *fim) {
+    return fim - ini; /* diferenca ja dividida por sizeof(int) */
+}
+
+void exibir_intervalo(const int *ini, const int *fim) {
+    for (const int *p = ini; p <= fim; p++) {
+        printf("%d ", *p);
+    }
+    printf("\\n");
+}
+
 int main(void) {
     int v[4] = {10, 20, 30, 40};
     int *p1 = &v[0];
     int *p2 = p1 + 3;          /* aponta para v[3] (+ 3 * sizeof(int) bytes) */
 
-    ptrdiff_t dist = p2 - p1;  /* diferenca em elementos: 3 */
-    p1++;                      /* agora aponta para v[1] */
+    ptrdiff_t dist = distancia_elementos(p1, p2); /* 3 elementos */
+    p1++;                                         /* agora aponta para v[1] */
 
-    printf("*p1 = %d, *p2 = %d, p2 - p1 = %td\\n", *p1, *p2, p2 - p1);
+    printf("*p1 = %d, *p2 = %d, nova dist = %td\\n",
+           *p1, *p2, distancia_elementos(p1, p2));
     printf("Distancia inicial: %td elementos\\n", dist);
+    exibir_intervalo(p1, p2);
     return 0;
 }""",
         "logicSteps": [
-            "p1 começa apontando para v[0] (ex.: endereço 0x1000).",
-            "p2 = p1 + 3 calcula 0x1000 + 3 * 4 = 0x100C, alcançando v[3] (40).",
-            "p2 - p1 divide a diferença em bytes (12) por sizeof(int) (4), resultando em 3 elementos.",
-            "p1++ avança 4 bytes para 0x1004 (v[1]), fazendo a nova diferença p2 - p1 ser 2."
+            "p1 começa apontando para v[0] e p2 = p1 + 3 avança 3 * sizeof(int) bytes até v[3].",
+            "distancia_elementos(p1, p2) encapsula fim - ini, retornando o número de elementos entre os ponteiros.",
+            "p1++ avança 4 bytes para v[1], reduzindo a distância para 2 elementos.",
+            "exibir_intervalo(p1, p2) percorre os elementos usando apenas p++ e *p, sem índices inteiros."
         ],
         "pitfall": (
             "Em provas de concurso e faculdade, é clássico perguntar: 'Se <code>int *p = 0x1000</code> (com <code>int</code> de 4 bytes), "
@@ -660,22 +715,38 @@ int main(void) {
         ),
         "code": """#include <stdio.h>
 
+/* Prototipos: vetor decai para ponteiro ao ser passado a funcoes */
+void exibir_equivalencia(const int *p, int n);
+int somar_via_ponteiro(const int *p, int n);
+
+void exibir_equivalencia(const int *p, int n) {
+    for (int i = 0; i < n; i++) {
+        printf("p[%d]=%d | *(p+%d)=%d\\n", i, p[i], i, *(p + i));
+    }
+}
+
+int somar_via_ponteiro(const int *p, int n) {
+    int soma = 0;
+    for (int i = 0; i < n; i++) {
+        soma += *(p + i);
+    }
+    return soma;
+}
+
 int main(void) {
     int v[4] = {5, 10, 15, 20};
     int *p = v; /* equivalente a int *p = &v[0]; */
 
-    for (int i = 0; i < 4; i++) {
-        printf("v[%d]=%d | *(v+%d)=%d | p[%d]=%d | *(p+%d)=%d\\n",
-               i, v[i], i, *(v + i), i, p[i], i, *(p + i));
-    }
-    printf("sizeof(v)=%zu, sizeof(p)=%zu\\n", sizeof(v), sizeof(p));
+    exibir_equivalencia(v, 4);
+    printf("Soma=%d | sizeof(v)=%zu, sizeof(p)=%zu\\n",
+           somar_via_ponteiro(v, 4), sizeof(v), sizeof(p));
     return 0;
 }""",
         "logicSteps": [
-            "int *p = v atribui o endereço &v[0] ao ponteiro modificável p.",
-            "Para qualquer índice i, v[i], *(v + i), p[i] e *(p + i) acessam exatamente o mesmo elemento.",
-            "sizeof(v) avalia o vetor inteiro (4 * 4 = 16 bytes), pois sizeof não sofre decay.",
-            "sizeof(p) avalia apenas o tamanho do ponteiro (4 ou 8 bytes)."
+            "Ao chamar exibir_equivalencia(v, 4) e somar_via_ponteiro(v, 4), o vetor v decai para &v[0] (por isso o tamanho n é passado separadamente).",
+            "Dentro das funções, p[i] e *(p + i) acessam exatamente o mesmo elemento do vetor original.",
+            "Na main(), sizeof(v) avalia o vetor inteiro (16 bytes), pois sizeof não sofre decay.",
+            "Já sizeof(p) avalia apenas o tamanho do ponteiro (4 ou 8 bytes)."
         ],
         "pitfall": (
             "Tentar executar <code>v++</code> em um vetor declarado localmente (<code>int v[4];</code>) causa erro de compilação (<em>lvalue required as increment operand</em>). "
@@ -781,6 +852,9 @@ int main(void) {
             "</ul>"
         ),
         "code": """#include <stdio.h>
+
+/* Prototipo: percurso modular de string com const char * */
+size_t meu_strlen(const char *s);
 
 size_t meu_strlen(const char *s) {
     const char *inicio = s;
@@ -888,10 +962,13 @@ int main(void) {
         "summary": "Entenda como simular passagem por referência em C passando endereços por valor, permitindo que uma função altere variáveis do chamador.",
         "conceptHtml": (
             "<p>A linguagem C sempre passa argumentos <strong>por valor</strong> (cópia). Por isso, uma função <code>void troca(int x, int y)</code> recebe apenas cópias locais e não consegue alterar as variáveis originais da <code>main</code>.</p>"
-            "<p>Para simular a <strong>passagem por referência</strong>, a função recebe <strong>ponteiros</strong> (<code>int *a, int *b</code>), e o chamador passa os endereços (<code>troca(&amp;x, &amp;y);</code>). "
+            "<p>Para simular a <strong>passagem por referência</strong> — pilar essencial da <strong>modularização em C</strong> —, declaramos o protótipo recebendo <strong>ponteiros</strong> (<code>void troca(int *a, int *b);</code>) e o chamador passa os endereços (<code>troca(&amp;x, &amp;y);</code>). "
             "Os endereços são copiados para os parâmetros <code>a</code> e <code>b</code>; quando a função executa <code>*a</code> e <code>*b</code>, ela acessa diretamente a memória da função chamadora!</p>"
         ),
         "code": """#include <stdio.h>
+
+/* Prototipo: passagem por referencia via ponteiros */
+void troca(int *a, int *b);
 
 void troca(int *a, int *b) {
     int temp = *a;
@@ -1005,6 +1082,9 @@ int main(void) {
             "enquanto preenche <code>*menor</code> e <code>*maior</code> diretamente na memória do chamador.</p>"
         ),
         "code": """#include <stdio.h>
+
+/* Prototipo: retorna status (0/-1) e devolve 2 resultados via ponteiros */
+int min_max(const int *v, int n, int *menor, int *maior);
 
 int min_max(const int *v, int n, int *menor, int *maior) {
     if (v == NULL || n <= 0 || menor == NULL || maior == NULL) {
@@ -1151,6 +1231,9 @@ int main(void) {
         "code": """#include <stdio.h>
 #include <stdlib.h>
 
+/* Prototipo: funcao modular que modifica ponteiro do chamador via int ** */
+int alocar_vetor(int **pp, int n);
+
 int alocar_vetor(int **pp, int n) {
     *pp = malloc((size_t)n * sizeof(**pp));
     if (*pp == NULL) return -1;
@@ -1279,6 +1362,9 @@ int main(void) {
             "<p>Na passagem para funções, é obrigatório informar o número de colunas (ou usar VLA em C99): <code>void f(int m[][3], int linhas)</code> ou <code>void f(int (*m)[3], int linhas)</code>.</p>"
         ),
         "code": """#include <stdio.h>
+
+/* Prototipo: matriz 2D estatica recebida como ponteiro para linha */
+void imprimir_matriz(int (*m)[3], int linhas);
 
 void imprimir_matriz(int (*m)[3], int linhas) {
     for (int i = 0; i < linhas; i++) {
@@ -1423,30 +1509,48 @@ int main(void) {
         "code": """#include <stdio.h>
 #include <stdlib.h>
 
-int main(void) {
-    int *v = calloc(3, sizeof(*v)); /* {0, 0, 0} */
-    if (v == NULL) return 1;
+/* Prototipos: ciclo de vida modular no Heap (criar, redimensionar, exibir) */
+int *criar_vetor_zerado(int n);
+int *redimensionar_seguro(int *v, int novo_n);
+void imprimir_vetor(const int *v, int n);
 
+int *criar_vetor_zerado(int n) {
+    return calloc((size_t)n, sizeof(int)); /* ja inicializa com 0 */
+}
+
+int *redimensionar_seguro(int *v, int novo_n) {
+    int *tmp = realloc(v, (size_t)novo_n * sizeof(int));
+    if (tmp == NULL) {
+        free(v); /* evita leak caso realloc falhe */
+        return NULL;
+    }
+    return tmp;
+}
+
+void imprimir_vetor(const int *v, int n) {
+    for (int i = 0; i < n; i++) printf("%d ", v[i]);
+    printf("\\n");
+}
+
+int main(void) {
+    int *v = criar_vetor_zerado(3);
+    if (v == NULL) return 1;
     v[0] = 10; v[1] = 20; v[2] = 30;
 
-    int *tmp = realloc(v, 5 * sizeof(*v));
-    if (tmp == NULL) {
-        free(v); /* evita perder o ponteiro original se realloc falhar */
-        return 1;
-    }
-    v = tmp;
+    v = redimensionar_seguro(v, 5);
+    if (v == NULL) return 1;
     v[3] = 40; v[4] = 50;
 
-    for (int i = 0; i < 5; i++) printf("%d ", v[i]);
+    imprimir_vetor(v, 5);
     free(v);
     v = NULL;
     return 0;
 }""",
         "logicSteps": [
-            "calloc(3, sizeof(*v)) aloca 3 inteiros zerados no Heap e retorna o endereço base.",
-            "Sempre verificar if (v == NULL) antes de acessar v[i].",
-            "Ao chamar realloc, atribuir o resultado a um ponteiro temporário tmp antes de sobrescrever v.",
-            "Ao término do uso, chamar free(v) e zerar v = NULL."
+            "criar_vetor_zerado(3) encapsula calloc() para alocar 3 inteiros zerados no Heap.",
+            "redimensionar_seguro(v, 5) usa o ponteiro temporário tmp ao chamar realloc(), liberando v caso falhe.",
+            "imprimir_vetor(const int *v, int n) isola a exibição de leitura sem modificar o bloco dinâmico.",
+            "Na main(), free(v) seguido de v = NULL encerra o ciclo de vida no Heap com segurança."
         ],
         "pitfall": (
             "Fazer <code>v = realloc(v, novo_tam);</code> diretamente! Se <code>realloc</code> falhar e retornar <code>NULL</code>, "
@@ -1550,36 +1654,55 @@ int main(void) {
         "code": """#include <stdio.h>
 #include <stdlib.h>
 
-int main(void) {
-    int M = 2, N = 3;
-    int **m = malloc((size_t)M * sizeof(int *));
-    if (!m) return 1;
+/* Prototipos: alocacao com rollback, preenchimento e liberacao modularizada */
+int **alocar_matriz(int M, int N);
+void preencher_matriz(int **m, int M, int N);
+void liberar_matriz(int **m, int M);
 
+int **alocar_matriz(int M, int N) {
+    int **m = malloc((size_t)M * sizeof(int *));
+    if (!m) return NULL;
     for (int i = 0; i < M; i++) {
         m[i] = malloc((size_t)N * sizeof(int));
         if (!m[i]) {
             for (int k = 0; k < i; k++) free(m[k]);
             free(m);
-            return 1;
+            return NULL;
         }
+    }
+    return m;
+}
+
+void preencher_matriz(int **m, int M, int N) {
+    for (int i = 0; i < M; i++) {
         for (int j = 0; j < N; j++) m[i][j] = i * N + j + 1;
     }
+}
 
+void liberar_matriz(int **m, int M) {
+    if (!m) return;
+    /* Liberacao na ordem inversa para evitar Memory Leak */
+    for (int i = 0; i < M; i++) free(m[i]);
+    free(m);
+}
+
+int main(void) {
+    int M = 2, N = 3;
+    int **m = alocar_matriz(M, N);
+    if (!m) return 1;
+
+    preencher_matriz(m, M, N);
     printf("m[1][2] = %d\\n", m[1][2]);
 
-    /* Liberacao na ordem inversa para evitar Memory Leak */
-    for (int i = 0; i < M; i++) {
-        free(m[i]);
-    }
-    free(m);
+    liberar_matriz(m, M);
     m = NULL; /* evita Dangling Pointer e Double Free */
     return 0;
 }""",
         "logicSteps": [
-            "m recebe um array de M ponteiros (int *) no Heap.",
-            "Cada m[i] recebe um array independente de N inteiros no Heap.",
-            "Se m[i] falhar no meio, liberamos as linhas 0..i-1 já alocadas e m antes de abortar.",
-            "Ao final, liberamos cada linha m[i], depois free(m), e zeramos m = NULL para evitar dangling/double free."
+            "alocar_matriz(M, N) encapsula o vetor de ponteiros int **m e o rollback parcial caso alguma linha falhe.",
+            "preencher_matriz(m, M, N) recebe int **m e preenche os elementos sequencialmente.",
+            "liberar_matriz(m, M) centraliza a liberação na ordem inversa (primeiro cada m[i], depois m).",
+            "Na main(), m = NULL após liberar_matriz() impede Dangling Pointer e Double Free."
         ],
         "pitfall": (
             "Executar apenas <code>free(m);</code> em uma matriz alocada linha a linha deixa todas as linhas <code>m[0]..m[M-1]</code> órfãs no Heap (<strong>Memory Leak</strong>)! "
@@ -1698,6 +1821,10 @@ int main(void) {
         "code": """#include <stdio.h>
 #include <stdlib.h>
 
+/* Prototipos das funcoes usadas como callbacks */
+int cmp_crescente(const void *a, const void *b);
+int somar(int x, int y);
+
 int cmp_crescente(const void *a, const void *b) {
     int va = *(const int *)a;
     int vb = *(const int *)b;
@@ -1808,6 +1935,9 @@ int main(void) {
             "</ol>"
         ),
         "code": """#include <stdio.h>
+
+/* Prototipo: funcao generica polimorfica usando const void * */
+void imprimir_generico(const void *dado, char tipo);
 
 void imprimir_generico(const void *dado, char tipo) {
     if (tipo == 'i') {
@@ -1931,26 +2061,39 @@ int main(void) {
         ),
         "code": """#include <stdio.h>
 
+/* Prototipos: contratos claros de leitura vs escrita com const */
+void exibir_somente_leitura(const char *rotulo, const int *p);
+void alterar_alvo_fixo(int *const p, int novo_valor);
+
+void exibir_somente_leitura(const char *rotulo, const int *p) {
+    /* *p = 99; -> ERRO de compilacao: dado protegido por const */
+    printf("%s = %d\\n", rotulo, *p);
+}
+
+void alterar_alvo_fixo(int *const p, int novo_valor) {
+    *p = novo_valor; /* OK: conteudo editavel; p nao pode ser redirecionado */
+}
+
 int main(void) {
     int a = 10, b = 20;
 
     const int *p1 = &a;       /* dado somente-leitura, ponteiro movel */
     p1 = &b;                  /* OK */
-    /* *p1 = 30; -> ERRO de compilacao */
 
     int *const p2 = &a;       /* ponteiro fixo, dado editavel */
-    *p2 = 30;                 /* OK: altera 'a' para 30 */
-    /* p2 = &b;  -> ERRO de compilacao */
+    alterar_alvo_fixo(p2, 30);
 
     const int *const p3 = &b; /* ambos fixos */
-    printf("a=%d, *p1=%d, *p2=%d, *p3=%d\\n", a, *p1, *p2, *p3);
+    exibir_somente_leitura("a", &a);
+    exibir_somente_leitura("*p1", p1);
+    exibir_somente_leitura("*p3", p3);
     return 0;
 }""",
         "logicSteps": [
-            "const antes do * protege o dado apontado (*p não pode ser escrito).",
-            "const depois do * protege o próprio ponteiro (p deve ser inicializado na declaração e não pode ser reatribuído).",
-            "const nos dois lados trava tanto o endereço quanto a escrita indireta.",
-            "Em parâmetros de funções de leitura (ex.: imprimir(const int *v)), usar const int * garante que a função não altere o vetor do chamador."
+            "const antes do * protege o dado apontado (*p não pode ser escrito), contrato ideal para funções de leitura como exibir_somente_leitura().",
+            "const depois do * (int *const p) fixa o endereço no ponteiro, mas permite alterar o alvo em alterar_alvo_fixo().",
+            "const nos dois lados (const int *const p3) trava tanto o endereço quanto a escrita indireta.",
+            "Na modularização em C, usar const nos protótipos transforma o compilador em guardião contra alterações acidentais."
         ],
         "pitfall": (
             "Esquecer de inicializar um <code>int *const p</code> na declaração! Como <code>p</code> é constante, "
@@ -2059,28 +2202,50 @@ typedef struct No {
     struct No *prox;
 } No;
 
-int main(void) {
-    No *n1 = malloc(sizeof(No));
-    No *n2 = malloc(sizeof(No));
-    if (!n1 || !n2) { free(n1); free(n2); return 1; }
+/* Prototipos: operacoes modulares sobre nos dinamicos */
+No *criar_no(int dado);
+void imprimir_lista(const No *inicio);
+void liberar_lista(No *inicio);
 
-    n1->dado = 10; n1->prox = n2;
-    n2->dado = 20; n2->prox = NULL;
+No *criar_no(int dado) {
+    No *novo = malloc(sizeof(No));
+    if (novo == NULL) return NULL;
+    novo->dado = dado;
+    novo->prox = NULL;
+    return novo;
+}
 
-    for (No *cur = n1; cur != NULL; cur = cur->prox) {
+void imprimir_lista(const No *inicio) {
+    for (const No *cur = inicio; cur != NULL; cur = cur->prox) {
         printf("%d -> ", cur->dado);
     }
     printf("NULL\\n");
+}
 
-    free(n2);
-    free(n1);
+void liberar_lista(No *inicio) {
+    No *cur = inicio;
+    while (cur != NULL) {
+        No *prox = cur->prox; /* salva antes de liberar (evita Use-After-Free) */
+        free(cur);
+        cur = prox;
+    }
+}
+
+int main(void) {
+    No *n1 = criar_no(10);
+    No *n2 = criar_no(20);
+    if (!n1 || !n2) { free(n1); free(n2); return 1; }
+
+    n1->prox = n2;
+    imprimir_lista(n1);
+    liberar_lista(n1);
     return 0;
 }""",
         "logicSteps": [
-            "struct No contém um ponteiro struct No *prox capaz de guardar o endereço do próximo nó.",
-            "n1->dado = 10 equivale a (*n1).dado = 10, acessando o campo via ponteiro.",
-            "n1->prox = n2 encadeia o primeiro nó ao segundo; n2->prox = NULL encerra a lista.",
-            "Ao liberar a lista, guarde o próximo antes de dar free(cur) para evitar Use-After-Free."
+            "criar_no(int dado) encapsula malloc(sizeof(No)), valida NULL e inicializa dado e prox via operador ->.",
+            "n1->prox = n2 encadeia o primeiro nó ao segundo de forma explícita na main().",
+            "imprimir_lista(const No *inicio) percorre a cadeia até NULL sem alterar nenhum campo.",
+            "liberar_lista(No *inicio) guarda cur->prox antes de dar free(cur), eliminando Use-After-Free e Memory Leak."
         ],
         "pitfall": (
             "1) Escrever <code>*p.campo</code> sem parênteses: o compilador interpreta como <code>*(p.campo)</code> e dá erro, pois <code>p</code> é ponteiro e não struct.<br>"
