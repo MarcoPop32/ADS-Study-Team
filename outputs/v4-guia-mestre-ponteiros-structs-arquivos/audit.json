@@ -1,7 +1,7 @@
 {
-  "version": "v4.1",
+  "version": "v4.2",
   "title": "Guia Mestre Interativo em C — Ponteiros, Structs e Arquivos",
-  "timestamp": "2026-11-25T02:28:20+00:00",
+  "timestamp": "2026-12-06T17:34:32+00:00",
   "status": "APPROVED",
   "score": 100,
   "coverage": {
@@ -34,9 +34,7 @@
     "topic_c_ast_errors": 0,
     "unescaped_html_tags": 0,
     "screenshots": [
-      "final_step_98.png",
-      "final_step_133.png",
-      "final_step_34.png"
+      "final_step_20.png"
     ]
   },
   "artifacts": [

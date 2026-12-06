@@ -31,25 +31,34 @@ TOPICS_ARQUIVOS = [
         ),
         "code": (
             "#include <stdio.h>\n\n"
+            "/* Prototipos: gravacao em modo texto e modo binario em funcoes separadas */\n"
+            "int gravar_texto(const char *caminho, int valor);\n"
+            "int gravar_binario(const char *caminho, int valor);\n\n"
+            "int gravar_texto(const char *caminho, int valor) {\n"
+            "    FILE *ft = fopen(caminho, \"w\");\n"
+            "    if (ft == NULL) return 0;\n"
+            "    fprintf(ft, \"%d\\n\", valor); /* Texto: '1','2','3','4','5','\\n' (6+ bytes) */\n"
+            "    fclose(ft);\n"
+            "    return 1;\n"
+            "}\n\n"
+            "int gravar_binario(const char *caminho, int valor) {\n"
+            "    FILE *fb = fopen(caminho, \"wb\");\n"
+            "    if (fb == NULL) return 0;\n"
+            "    fwrite(&valor, sizeof(int), 1, fb); /* Binario: exatos 4 bytes crus */\n"
+            "    fclose(fb);\n"
+            "    return 1;\n"
+            "}\n\n"
             "int main(void) {\n"
-            "    int valor = 12345; // 4 bytes na RAM (0x39 0x30 0x00 0x00 em little-endian)\n\n"
-            "    FILE *ft = fopen(\"num.txt\", \"w\");\n"
-            "    if (ft != NULL) {\n"
-            "        fprintf(ft, \"%d\\n\", valor); // Texto: '1','2','3','4','5','\\n' (6+ bytes)\n"
-            "        fclose(ft);\n"
-            "    }\n\n"
-            "    FILE *fb = fopen(\"num.bin\", \"wb\");\n"
-            "    if (fb != NULL) {\n"
-            "        fwrite(&valor, sizeof(int), 1, fb); // Binario: exatos 4 bytes crus\n"
-            "        fclose(fb);\n"
-            "    }\n"
+            "    int valor = 12345; /* 4 bytes na RAM (0x39 0x30 0x00 0x00 em little-endian) */\n"
+            "    gravar_texto(\"num.txt\", valor);\n"
+            "    gravar_binario(\"num.bin\", valor);\n"
             "    return 0;\n"
             "}"
         ),
         "logicSteps": [
-            "O inteiro valor = 12345 ocupa 4 bytes fixos na RAM em formato binário (complemento de dois).",
-            "Ao gravar com fprintf em num.txt, o valor é convertido para dígitos ASCII ('1','2','3','4','5'), consumindo 5 bytes mais a quebra de linha.",
-            "Ao gravar com fwrite em num.bin, os 4 bytes brutos da RAM são copiados sem conversão, preservando tamanho fixo de registro."
+            "O inteiro valor = 12345 ocupa 4 bytes fixos na RAM em formato binário e é enviado a duas funções auxiliares.",
+            "gravar_texto() converte valor para dígitos ASCII via fprintf ('1','2','3','4','5'), consumindo 5 bytes mais '\\n'.",
+            "gravar_binario() copia os 4 bytes brutos da RAM com fwrite em num.bin, preservando tamanho fixo e encerrando cada arquivo localmente."
         ],
         "pitfall": (
             "Achar que 'arquivo binário' não contém texto ou que 'int' ocupa sempre 2 ou 4 bytes iguais no texto e no binário: "
@@ -133,23 +142,31 @@ TOPICS_ARQUIVOS = [
         ),
         "code": (
             "#include <stdio.h>\n\n"
-            "int main(void) {\n"
-            "    FILE *fp = NULL; // Boa prática: inicializar com NULL\n"
-            "    fp = fopen(\"log.txt\", \"w\");\n"
+            "/* Prototipo: encapsula ciclo de vida seguro do ponteiro FILE * */\n"
+            "int registrar_log(const char *caminho, const char *mensagem);\n\n"
+            "int registrar_log(const char *caminho, const char *mensagem) {\n"
+            "    FILE *fp = NULL; /* Boa pratica: inicializar com NULL */\n"
+            "    fp = fopen(caminho, \"w\");\n"
             "    if (fp == NULL) {\n"
+            "        return 0;\n"
+            "    }\n"
+            "    /* fp aponta para uma struct FILE gerenciada por <stdio.h> */\n"
+            "    fputs(mensagem, fp);\n"
+            "    fclose(fp);\n"
+            "    fp = NULL; /* Evita ponteiro pendente (dangling pointer) */\n"
+            "    return 1;\n"
+            "}\n\n"
+            "int main(void) {\n"
+            "    if (!registrar_log(\"log.txt\", \"Sistema iniciado\\n\")) {\n"
             "        return 1;\n"
             "    }\n"
-            "    // fp aponta para uma struct FILE alocada e gerenciada por <stdio.h>\n"
-            "    fputs(\"Sistema iniciado\\n\", fp);\n"
-            "    fclose(fp);\n"
-            "    fp = NULL; // Evita ponteiro pendente (dangling pointer)\n"
             "    return 0;\n"
             "}"
         ),
         "logicSteps": [
-            "<code>FILE *fp</code> declara um ponteiro para a estrutura de controle de fluxo definida em <code>&lt;stdio.h&gt;</code>, inicializado com <code>NULL</code>.",
-            "fopen aloca/inicializa o objeto FILE interno e retorna seu endereço em fp (ou NULL em caso de falha).",
-            "Após fclose(fp), a estrutura FILE é liberada; atribuir fp = NULL impede uso acidental posterior."
+            "<code>registrar_log(const char *caminho, const char *mensagem)</code> declara <code>FILE *fp = NULL</code> dentro de um escopo dedicado e protegido contra ponteiro não inicializado.",
+            "fopen inicializa o objeto FILE interno e devolve seu endereço em fp (ou NULL em caso de falha, retornando 0).",
+            "Após fputs e fclose(fp), fp recebe NULL para evitar uso posterior e main() apenas verifica o sucesso da operação."
         ],
         "pitfall": (
             "Declarar 'FILE fp;' em vez de 'FILE *fp;' ou tentar copiar '*fp1 = *fp2;' manualmente. O tipo FILE é opaco "
@@ -238,27 +255,42 @@ TOPICS_ARQUIVOS = [
         "code": (
             "#include <stdio.h>\n"
             "#include <stdlib.h>\n\n"
-            "int main(void) {\n"
-            "    FILE *fp = fopen(\"dados.txt\", \"r\");\n"
+            "/* Prototipos: abertura e fechamento com validacao centralizada */\n"
+            "FILE *abrir_leitura_segura(const char *caminho);\n"
+            "int fechar_seguro(FILE *fp, const char *caminho);\n\n"
+            "FILE *abrir_leitura_segura(const char *caminho) {\n"
+            "    FILE *fp = fopen(caminho, \"r\");\n"
             "    if (fp == NULL) {\n"
-            "        perror(\"Erro ao abrir dados.txt\");\n"
+            "        perror(caminho);\n"
+            "    }\n"
+            "    return fp;\n"
+            "}\n\n"
+            "int fechar_seguro(FILE *fp, const char *caminho) {\n"
+            "    if (fp != NULL && fclose(fp) == EOF) {\n"
+            "        perror(caminho);\n"
+            "        return 0;\n"
+            "    }\n"
+            "    return 1;\n"
+            "}\n\n"
+            "int main(void) {\n"
+            "    FILE *fp = abrir_leitura_segura(\"dados.txt\");\n"
+            "    if (fp == NULL) {\n"
             "        return EXIT_FAILURE;\n"
             "    }\n\n"
             "    int x = 0;\n"
             "    if (fscanf(fp, \"%d\", &x) == 1) {\n"
             "        printf(\"Valor lido: %d\\n\", x);\n"
             "    }\n\n"
-            "    if (fclose(fp) == EOF) {\n"
-            "        perror(\"Erro ao fechar dados.txt\");\n"
+            "    if (!fechar_seguro(fp, \"dados.txt\")) {\n"
             "        return EXIT_FAILURE;\n"
             "    }\n"
             "    return EXIT_SUCCESS;\n"
             "}"
         ),
         "logicSteps": [
-            "fopen tenta abrir dados.txt no modo leitura (\"r\"); se o arquivo não existir, retorna NULL.",
-            "O bloco if (fp == NULL) intercepta a falha antes de qualquer operação de leitura, exibe diagnóstico com perror e encerra.",
-            "Após a leitura, fclose(fp) libera o recurso do SO e seu retorno é verificado contra EOF para garantir integridade."
+            "abrir_leitura_segura() tenta abrir o caminho com \"r\", aciona perror em falha e devolve NULL ao chamador.",
+            "main() testa if (fp == NULL) antes de chamar fscanf, encerrando com EXIT_FAILURE sem tocar ponteiro nulo.",
+            "fechar_seguro() verifica se fp != NULL antes de fclose(fp) e confere se o retorno foi diferente de EOF."
         ],
         "pitfall": (
             "Chamar fclose(fp) dentro de um tratamento de erro quando fp já é NULL! Chamar fclose(NULL) causa crash "
@@ -352,27 +384,36 @@ TOPICS_ARQUIVOS = [
         ),
         "code": (
             "#include <stdio.h>\n\n"
-            "int main(void) {\n"
-            "    // 1) Criar/zerar arquivo de texto\n"
-            "    FILE *f1 = fopen(\"notas.txt\", \"w\");\n"
-            "    if (f1) { fputs(\"10.0\\n\", f1); fclose(f1); }\n\n"
-            "    // 2) Anexar sem apagar o que já existe\n"
-            "    FILE *f2 = fopen(\"notas.txt\", \"a\");\n"
-            "    if (f2) { fputs(\"8.5\\n\", f2); fclose(f2); }\n\n"
-            "    // 3) Abrir binário existente para leitura e alteração pontual\n"
-            "    FILE *fb = fopen(\"produtos.dat\", \"r+b\");\n"
+            "/* Prototipos: escrita parametrizada por modo e abertura r+b com fallback */\n"
+            "int escrever_linha(const char *caminho, const char *modo, const char *texto);\n"
+            "FILE *abrir_ou_criar_binario(const char *caminho);\n\n"
+            "int escrever_linha(const char *caminho, const char *modo, const char *texto) {\n"
+            "    FILE *fp = fopen(caminho, modo);\n"
+            "    if (fp == NULL) return 0;\n"
+            "    fputs(texto, fp);\n"
+            "    fclose(fp);\n"
+            "    return 1;\n"
+            "}\n\n"
+            "FILE *abrir_ou_criar_binario(const char *caminho) {\n"
+            "    FILE *fb = fopen(caminho, \"r+b\");\n"
             "    if (fb == NULL) {\n"
-            "        // Se não existir ainda, r+b falha e retorna NULL!\n"
-            "        fb = fopen(\"produtos.dat\", \"w+b\");\n"
+            "        /* Se nao existir ainda, r+b retorna NULL e criamos com w+b */\n"
+            "        fb = fopen(caminho, \"w+b\");\n"
             "    }\n"
-            "    if (fb) fclose(fb);\n"
+            "    return fb;\n"
+            "}\n\n"
+            "int main(void) {\n"
+            "    escrever_linha(\"notas.txt\", \"w\", \"10.0\\n\");\n"
+            "    escrever_linha(\"notas.txt\", \"a\", \"8.5\\n\");\n\n"
+            "    FILE *fb = abrir_ou_criar_binario(\"produtos.dat\");\n"
+            "    if (fb != NULL) fclose(fb);\n"
             "    return 0;\n"
             "}"
         ),
         "logicSteps": [
-            "O modo \"w\" cria notas.txt ou descarta todo o conteúdo prévio antes de escrever \"10.0\\n\".",
-            "O modo \"a\" preserva \"10.0\\n\" e grava \"8.5\\n\" obrigatoriamente ao final do arquivo.",
-            "Para atualizar um arquivo binário sem apagá-lo, tenta-se \"r+b\"; somente se retornar NULL cria-se com \"w+b\"."
+            "escrever_linha(..., \"w\", ...) cria ou trunca notas.txt para 0 bytes antes de gravar \"10.0\\n\".",
+            "Na chamada seguinte com \"a\", escrever_linha preserva o conteúdo prévio e anexa \"8.5\\n\" ao fim do arquivo.",
+            "abrir_ou_criar_binario() tenta primeiro \"r+b\" para não apagar dados existentes e só recorre a \"w+b\" se receber NULL."
         ],
         "pitfall": (
             "Usar \"w\" ou \"w+b\" para atualizar um registro existente: ao abrir em modo \"w\", o arquivo inteiro é "
@@ -497,22 +538,31 @@ TOPICS_ARQUIVOS = [
         ),
         "code": (
             "#include <stdio.h>\n\n"
+            "/* Prototipos: separacao entre cabecalho (fputc/fputs) e linha formatada */\n"
+            "void escrever_cabecalho(FILE *fp, const char *titulo);\n"
+            "void escrever_resumo(FILE *fp, int qtd, double media);\n\n"
+            "void escrever_cabecalho(FILE *fp, const char *titulo) {\n"
+            "    fputc('#', fp);        /* Grava 1 caractere */\n"
+            "    fputc(' ', fp);\n"
+            "    fputs(titulo, fp);     /* Grava string (sem '\\n' automatico) */\n"
+            "    fputc('\\n', fp);\n"
+            "}\n\n"
+            "void escrever_resumo(FILE *fp, int qtd, double media) {\n"
+            "    fprintf(fp, \"Alunos=%d;Media=%.2f\\n\", qtd, media);\n"
+            "}\n\n"
             "int main(void) {\n"
             "    FILE *fp = fopen(\"relatorio.txt\", \"w\");\n"
             "    if (!fp) return 1;\n\n"
-            "    fputc('#', fp);                  // Grava 1 caractere\n"
-            "    fputs(\" Relatório ADS\\n\", fp); // Grava string (\\n explícito!)\n"
-            "    int qtd = 3;\n"
-            "    double media = 8.75;\n"
-            "    fprintf(fp, \"Alunos=%d;Media=%.2f\\n\", qtd, media);\n\n"
+            "    escrever_cabecalho(fp, \"Relatorio ADS\");\n"
+            "    escrever_resumo(fp, 3, 8.75);\n\n"
             "    fclose(fp);\n"
             "    return 0;\n"
             "}"
         ),
         "logicSteps": [
-            "fputc('#', fp) grava o byte '#' na posição 0 do fluxo.",
-            "fputs(\" Relatório ADS\\n\", fp) grava os caracteres da string sem o terminador '\\0', exigindo '\\n' explícito.",
-            "fprintf formata inteiros e ponto flutuante como texto ASCII e escreve no mesmo stream sequencial."
+            "escrever_cabecalho() combina fputc para bytes isolados ('#', ' ', '\\n') e fputs para o título const char * sem inserir '\\n' implícito.",
+            "escrever_resumo() recebe os valores numéricos e utiliza fprintf para formatar inteiros e double no mesmo stream.",
+            "main() apenas coordena abertura, chamadas das duas funções de saída e fechamento seguro com fclose(fp)."
         ],
         "pitfall": (
             "Confundir puts(s) com fputs(s, fp): puts acrescenta '\\n' no final em stdout, mas fputs NÃO acrescenta '\\n' "
@@ -592,26 +642,35 @@ TOPICS_ARQUIVOS = [
         "code": (
             "#include <stdio.h>\n"
             "#include <string.h>\n\n"
-            "int main(void) {\n"
-            "    FILE *fp = fopen(\"alunos.txt\", \"r\");\n"
-            "    if (!fp) return 1;\n\n"
+            "/* Prototipos: limpeza de fim de linha e parser modular com fgets + sscanf */\n"
+            "void remover_quebra(char *texto);\n"
+            "void processar_alunos(FILE *fp);\n\n"
+            "void remover_quebra(char *texto) {\n"
+            "    texto[strcspn(texto, \"\\r\\n\")] = '\\0';\n"
+            "}\n\n"
+            "void processar_alunos(FILE *fp) {\n"
             "    char linha[128];\n"
             "    while (fgets(linha, sizeof(linha), fp) != NULL) {\n"
-            "        linha[strcspn(linha, \"\\r\\n\")] = '\\0'; // Remove quebra de linha\n"
-            "        int id;\n"
-            "        double nota;\n"
+            "        remover_quebra(linha);\n"
+            "        int id = 0;\n"
+            "        double nota = 0.0;\n"
             "        if (sscanf(linha, \"%d %lf\", &id, &nota) == 2) {\n"
             "            printf(\"ID=%d Nota=%.1f\\n\", id, nota);\n"
             "        }\n"
             "    }\n"
+            "}\n\n"
+            "int main(void) {\n"
+            "    FILE *fp = fopen(\"alunos.txt\", \"r\");\n"
+            "    if (!fp) return 1;\n\n"
+            "    processar_alunos(fp);\n"
             "    fclose(fp);\n"
             "    return 0;\n"
             "}"
         ),
         "logicSteps": [
-            "fgets lê uma linha inteira com limite seguro sizeof(linha), mantendo o '\\n' no buffer quando houver espaço.",
-            "strcspn localiza '\\r' ou '\\n' e substitui por '\\0', limpando a string lida.",
-            "sscanf analisa a linha já em memória e só processa o registro se retornar exatamente 2 conversões."
+            "processar_alunos() lê cada registro com fgets respeitando sizeof(linha) para evitar estouro de buffer.",
+            "remover_quebra() encapsula strcspn para substituir '\\r' ou '\\n' por '\\0' antes do parsing.",
+            "sscanf analisa a linha em RAM e só imprime quando confirma 2 conversões válidas, mantendo main() enxuta."
         ],
         "pitfall": (
             "Declarar 'char c; while ((c = fgetc(fp)) != EOF)': em arquiteturas com char sem sinal (unsigned char), c "
@@ -698,28 +757,37 @@ TOPICS_ARQUIVOS = [
         ),
         "code": (
             "#include <stdio.h>\n\n"
-            "int main(void) {\n"
-            "    FILE *fp = fopen(\"nums.txt\", \"r\");\n"
-            "    if (!fp) return 1;\n\n"
-            "    int x, soma = 0;\n"
-            "    // ERRADO: while (!feof(fp)) { fscanf(fp, \"%d\", &x); soma += x; } // Soma o último 2x!\n\n"
-            "    // CORRETO: testar o retorno da própria leitura\n"
+            "/* Prototipos: leitura controlada pelo retorno + diagnostico pos-laco */\n"
+            "int somar_inteiros(FILE *fp);\n"
+            "void diagnosticar_fim(FILE *fp, int soma);\n\n"
+            "int somar_inteiros(FILE *fp) {\n"
+            "    int x = 0, soma = 0;\n"
+            "    /* CORRETO: testar o retorno de fscanf, nunca while (!feof(fp)) */\n"
             "    while (fscanf(fp, \"%d\", &x) == 1) {\n"
             "        soma += x;\n"
-            "    }\n\n"
+            "    }\n"
+            "    return soma;\n"
+            "}\n\n"
+            "void diagnosticar_fim(FILE *fp, int soma) {\n"
             "    if (feof(fp)) {\n"
             "        printf(\"Fim normal. Soma = %d\\n\", soma);\n"
             "    } else if (ferror(fp)) {\n"
             "        perror(\"Erro durante leitura\");\n"
             "    }\n"
+            "}\n\n"
+            "int main(void) {\n"
+            "    FILE *fp = fopen(\"nums.txt\", \"r\");\n"
+            "    if (!fp) return 1;\n\n"
+            "    int total = somar_inteiros(fp);\n"
+            "    diagnosticar_fim(fp, total);\n"
             "    fclose(fp);\n"
             "    return 0;\n"
             "}"
         ),
         "logicSteps": [
-            "Na forma errada, após ler o último inteiro '20', feof(fp) ainda é 0; o laço entra mais uma vez, fscanf falha sem alterar x, e soma recebe 20 pela segunda vez.",
-            "Na forma correta, while (fscanf(fp, \"%d\", &x) == 1) falha imediatamente quando não há mais inteiros (retorna EOF ou 0) e sai antes de acumular.",
-            "Fora do laço, feof(fp) confirma que a parada ocorreu por término natural dos dados, e ferror(fp) descarta falha de leitura."
+            "somar_inteiros() controla o laço com while (fscanf(fp, \"%d\", &x) == 1), evitando a leitura duplicada causada por while (!feof(fp)).",
+            "Quando fscanf retorna EOF ou 0, o laço encerra imediatamente antes de acumular lixo ou repetir o último inteiro.",
+            "Fora do laço, diagnosticar_fim() consulta feof(fp) e ferror(fp) para distinguir fim normal do stream de erro físico de E/S."
         ],
         "pitfall": (
             "Usar while (!feof(fp)) com fscanf ou fread: se o arquivo tem '10 20', na 3ª volta !feof(fp) ainda é verdadeiro, "
@@ -819,26 +887,36 @@ TOPICS_ARQUIVOS = [
         ),
         "code": (
             "#include <stdio.h>\n\n"
+            "/* Prototipos: serializacao e leitura binaria em lote de vetores */\n"
+            "size_t salvar_vetor(const char *caminho, const int v[], size_t n);\n"
+            "size_t carregar_vetor(const char *caminho, int dest[], size_t n);\n\n"
+            "size_t salvar_vetor(const char *caminho, const int v[], size_t n) {\n"
+            "    FILE *fp = fopen(caminho, \"wb\");\n"
+            "    if (!fp) return 0;\n"
+            "    size_t gravados = fwrite(v, sizeof(int), n, fp);\n"
+            "    fclose(fp);\n"
+            "    return gravados;\n"
+            "}\n\n"
+            "size_t carregar_vetor(const char *caminho, int dest[], size_t n) {\n"
+            "    FILE *fp = fopen(caminho, \"rb\");\n"
+            "    if (!fp) return 0;\n"
+            "    size_t lidos_cnt = fread(dest, sizeof(int), n, fp);\n"
+            "    fclose(fp);\n"
+            "    return lidos_cnt;\n"
+            "}\n\n"
             "int main(void) {\n"
             "    int v[4] = {10, 20, 30, 40};\n"
-            "    FILE *fp = fopen(\"vetor.bin\", \"wb\");\n"
-            "    if (!fp) return 1;\n\n"
-            "    size_t gravados = fwrite(v, sizeof(int), 4, fp);\n"
-            "    fclose(fp);\n"
-            "    if (gravados != 4) return 1;\n\n"
-            "    int lidos[4] = {0};\n"
-            "    fp = fopen(\"vetor.bin\", \"rb\");\n"
-            "    if (!fp) return 1;\n"
-            "    size_t qtd = fread(lidos, sizeof(int), 4, fp);\n"
+            "    int lidos[4] = {0};\n\n"
+            "    if (salvar_vetor(\"vetor.bin\", v, 4) != 4) return 1;\n"
+            "    size_t qtd = carregar_vetor(\"vetor.bin\", lidos, 4);\n"
             "    printf(\"Blocos lidos: %zu (lidos[2]=%d)\\n\", qtd, lidos[2]);\n"
-            "    fclose(fp);\n"
             "    return 0;\n"
             "}"
         ),
         "logicSteps": [
-            "fwrite(v, sizeof(int), 4, fp) grava 4 blocos de 4 bytes (16 bytes no total) em uma única operação.",
-            "O retorno gravados é comparado com 4 (quantidade de elementos solicitada), não com 16 (bytes).",
-            "fread(lidos, sizeof(int), 4, fp) lê os 4 inteiros de volta para o vetor lidos[] e retorna 4."
+            "salvar_vetor() recebe const int v[] somente leitura, grava n blocos de sizeof(int) bytes com fwrite e retorna a contagem de itens.",
+            "main() compara o retorno de salvar_vetor com 4 (quantidade de elementos solicitada), e não com 16 (bytes).",
+            "carregar_vetor() preenche dest[] em bloco único com fread e devolve quantos elementos foram lidos com sucesso."
         ],
         "pitfall": (
             "Testar 'if (fread(&x, sizeof(x), 1, fp) != sizeof(x))' — fread retorna a contagem de BLOCOS (1), e não de bytes! "
@@ -923,30 +1001,37 @@ TOPICS_ARQUIVOS = [
             "#include <string.h>\n\n"
             "typedef struct {\n"
             "    int id;\n"
-            "    char nome[40]; // Vetor fixo (NUNCA char *nome para fwrite direto!)\n"
+            "    char nome[40]; /* Vetor fixo (NUNCA char *nome para fwrite direto!) */\n"
             "    double nota;\n"
             "} Aluno;\n\n"
+            "/* Prototipos: persistencia binaria e textual recebendo const Aluno * */\n"
+            "int salvar_aluno_binario(const char *caminho, const Aluno *aluno);\n"
+            "int salvar_aluno_texto(const char *caminho, const Aluno *aluno);\n\n"
+            "int salvar_aluno_binario(const char *caminho, const Aluno *aluno) {\n"
+            "    FILE *fb = fopen(caminho, \"wb\");\n"
+            "    if (!fb) return 0;\n"
+            "    size_t ok = fwrite(aluno, sizeof(Aluno), 1, fb);\n"
+            "    fclose(fb);\n"
+            "    return ok == 1;\n"
+            "}\n\n"
+            "int salvar_aluno_texto(const char *caminho, const Aluno *aluno) {\n"
+            "    FILE *ft = fopen(caminho, \"w\");\n"
+            "    if (!ft) return 0;\n"
+            "    fprintf(ft, \"%d;%s;%.2f\\n\", aluno->id, aluno->nome, aluno->nota);\n"
+            "    fclose(ft);\n"
+            "    return 1;\n"
+            "}\n\n"
             "int main(void) {\n"
-            "    Aluno a = {101, \"Maria Silva\", 9.2};\n\n"
-            "    // Binário: registro completo em 1 chamada\n"
-            "    FILE *fb = fopen(\"alunos.dat\", \"wb\");\n"
-            "    if (fb) {\n"
-            "        fwrite(&a, sizeof(Aluno), 1, fb);\n"
-            "        fclose(fb);\n"
-            "    }\n\n"
-            "    // Texto: serialização explícita campo a campo\n"
-            "    FILE *ft = fopen(\"alunos.txt\", \"w\");\n"
-            "    if (ft) {\n"
-            "        fprintf(ft, \"%d;%s;%.2f\\n\", a.id, a.nome, a.nota);\n"
-            "        fclose(ft);\n"
-            "    }\n"
+            "    Aluno a = {101, \"Maria Silva\", 9.2};\n"
+            "    salvar_aluno_binario(\"alunos.dat\", &a);\n"
+            "    salvar_aluno_texto(\"alunos.txt\", &a);\n"
             "    return 0;\n"
             "}"
         ),
         "logicSteps": [
-            "Aluno usa char nome[40] embutido (sem ponteiros externos), tornando os bytes da struct autossuficientes para fwrite.",
-            "fwrite(&a, sizeof(Aluno), 1, fb) grava id, nome[40], eventuais bytes de alinhamento (padding) e nota em alunos.dat.",
-            "fprintf serializa os valores legíveis em alunos.txt separados por ';', independente de padding ou tamanho de struct."
+            "Aluno usa char nome[40] embutido (sem ponteiros externos), tornando os bytes da struct autossuficientes para persistência direta.",
+            "salvar_aluno_binario() recebe const Aluno * para evitar cópia na pilha e grava id, nome[40], padding e nota com 1 chamada a fwrite.",
+            "salvar_aluno_texto() acessa os campos via seta (->) e os serializa de forma legível separados por ';' em alunos.txt."
         ],
         "pitfall": (
             "Gravar uma struct com campo 'char *nome' usando fwrite(&s, sizeof(s), 1, fp): o texto do nome NÃO vai para o "
@@ -1035,29 +1120,37 @@ TOPICS_ARQUIVOS = [
         "code": (
             "#include <stdio.h>\n\n"
             "typedef struct { int id; double preco; } Item;\n\n"
+            "/* Prototipos: medicao de tamanho e leitura direta por indice */\n"
+            "long contar_itens(FILE *fp);\n"
+            "int ler_item_por_indice(FILE *fp, long idx, Item *dest);\n\n"
+            "long contar_itens(FILE *fp) {\n"
+            "    fseek(fp, 0L, SEEK_END);\n"
+            "    long tamanho = ftell(fp);\n"
+            "    rewind(fp);\n"
+            "    return tamanho / (long)sizeof(Item);\n"
+            "}\n\n"
+            "int ler_item_por_indice(FILE *fp, long idx, Item *dest) {\n"
+            "    if (fseek(fp, idx * (long)sizeof(Item), SEEK_SET) != 0) {\n"
+            "        return 0;\n"
+            "    }\n"
+            "    return fread(dest, sizeof(Item), 1, fp) == 1;\n"
+            "}\n\n"
             "int main(void) {\n"
             "    FILE *fp = fopen(\"itens.dat\", \"rb\");\n"
             "    if (!fp) return 1;\n\n"
-            "    fseek(fp, 0L, SEEK_END);\n"
-            "    long tamanho = ftell(fp);\n"
-            "    long total_itens = tamanho / (long)sizeof(Item);\n\n"
-            "    if (total_itens >= 3) {\n"
-            "        // Acesso direto ao 3º registro (índice 2)\n"
-            "        fseek(fp, 2L * (long)sizeof(Item), SEEK_SET);\n"
-            "        Item it;\n"
-            "        if (fread(&it, sizeof(Item), 1, fp) == 1) {\n"
-            "            printf(\"Item[2]: id=%d preco=%.2f\\n\", it.id, it.preco);\n"
-            "        }\n"
+            "    long total_itens = contar_itens(fp);\n"
+            "    Item it;\n"
+            "    if (total_itens >= 3 && ler_item_por_indice(fp, 2, &it)) {\n"
+            "        printf(\"Item[2]: id=%d preco=%.2f\\n\", it.id, it.preco);\n"
             "    }\n"
-            "    rewind(fp); // Volta ao byte 0\n"
             "    fclose(fp);\n"
             "    return 0;\n"
             "}"
         ),
         "logicSteps": [
-            "fseek(fp, 0L, SEEK_END) posiciona o cursor exatamente após o último byte do arquivo.",
-            "ftell(fp) devolve o total de bytes; dividindo por sizeof(Item) obtém-se a quantidade de registros gravados.",
-            "fseek(fp, 2L * sizeof(Item), SEEK_SET) salta os 2 primeiros registros em O(1) e posiciona no índice 2; rewind(fp) retorna ao byte 0."
+            "contar_itens() salta com fseek(SEEK_END), lê o total de bytes via ftell, restaura o cursor com rewind() e divide por sizeof(Item).",
+            "ler_item_por_indice() posiciona diretamente no offset idx * sizeof(Item) em O(1) usando SEEK_SET.",
+            "fread preenche *dest apontado por &it em main(), separando o cálculo de offset da lógica de exibição."
         ],
         "pitfall": (
             "Usar fseek com offset negativo em SEEK_SET (posição inválida), esquecer de multiplicar o índice por sizeof(Tipo), "
@@ -1156,36 +1249,47 @@ TOPICS_ARQUIVOS = [
         ),
         "code": (
             "#include <stdio.h>\n\n"
-            "int main(void) {\n"
-            "    // Padrão seguro de atualização/remoção em arquivo\n"
-            "    FILE *orig = fopen(\"lista.txt\", \"r\");\n"
-            "    FILE *temp = fopen(\"lista.tmp\", \"w\");\n"
+            "/* Prototipos: filtragem, substituicao atomica e area temporaria */\n"
+            "int filtrar_para_temporario(const char *orig_path, const char *tmp_path);\n"
+            "int substituir_arquivo(const char *orig_path, const char *tmp_path);\n"
+            "void testar_tmpfile(void);\n\n"
+            "int filtrar_para_temporario(const char *orig_path, const char *tmp_path) {\n"
+            "    FILE *orig = fopen(orig_path, \"r\");\n"
+            "    FILE *temp = fopen(tmp_path, \"w\");\n"
             "    if (!orig || !temp) {\n"
             "        if (orig) fclose(orig);\n"
             "        if (temp) fclose(temp);\n"
-            "        return 1;\n"
+            "        return 0;\n"
             "    }\n"
-            "    // Copia filtrando dados...\n"
             "    fputs(\"linha mantida\\n\", temp);\n"
-            "    fclose(orig); // Obrigatório fechar ANTES de remove/rename!\n"
-            "    fclose(temp);\n\n"
-            "    if (remove(\"lista.txt\") == 0) {\n"
-            "        rename(\"lista.tmp\", \"lista.txt\");\n"
-            "    }\n\n"
-            "    // Arquivo temporário efêmero (wb+ auto-removido ao fechar)\n"
-            "    FILE *scratch = tmpfile();\n"
+            "    fclose(orig); /* Obrigatorio fechar ANTES de remove/rename */\n"
+            "    fclose(temp);\n"
+            "    return 1;\n"
+            "}\n\n"
+            "int substituir_arquivo(const char *orig_path, const char *tmp_path) {\n"
+            "    if (remove(orig_path) != 0) return 0;\n"
+            "    return rename(tmp_path, orig_path) == 0;\n"
+            "}\n\n"
+            "void testar_tmpfile(void) {\n"
+            "    FILE *scratch = tmpfile(); /* wb+ auto-removido ao fechar */\n"
             "    if (scratch) {\n"
             "        fputs(\"cache\", scratch);\n"
             "        rewind(scratch);\n"
-            "        fclose(scratch); // Apagado automaticamente do disco\n"
+            "        fclose(scratch);\n"
             "    }\n"
+            "}\n\n"
+            "int main(void) {\n"
+            "    if (filtrar_para_temporario(\"lista.txt\", \"lista.tmp\")) {\n"
+            "        substituir_arquivo(\"lista.txt\", \"lista.tmp\");\n"
+            "    }\n"
+            "    testar_tmpfile();\n"
             "    return 0;\n"
             "}"
         ),
         "logicSteps": [
-            "Os dados válidos são copiados de orig (lista.txt) para um arquivo auxiliar temp (lista.tmp).",
-            "Ambos os streams são fechados com fclose ANTES de manipular os nomes no sistema de arquivos.",
-            "remove(\"lista.txt\") apaga o antigo e rename(\"lista.tmp\", \"lista.txt\") promove o novo; tmpfile() gera área efêmera em \"wb+\"."
+            "filtrar_para_temporario() cria lista.tmp a partir de lista.txt e garante o fechamento de ambos os streams antes do retorno.",
+            "substituir_arquivo() só é chamada com os arquivos fechados, executando remove no antigo e rename do temporário para o nome oficial.",
+            "testar_tmpfile() demonstra área efêmera em \"wb+\" gerenciada por tmpfile(), removida automaticamente em fclose."
         ],
         "pitfall": (
             "Chamar remove(\"lista.txt\") ou rename(\"lista.tmp\", \"lista.txt\") com os arquivos ainda abertos! No Windows "
@@ -1270,27 +1374,37 @@ TOPICS_ARQUIVOS = [
             "#include <stdio.h>\n"
             "#include <errno.h>\n"
             "#include <string.h>\n\n"
-            "int main(void) {\n"
+            "/* Prototipos: diagnostico de abertura via errno/perror e checagem ferror/clearerr */\n"
+            "FILE *abrir_com_diagnostico(const char *caminho, const char *modo);\n"
+            "void verificar_erro_leitura(FILE *fp, int c);\n\n"
+            "FILE *abrir_com_diagnostico(const char *caminho, const char *modo) {\n"
             "    errno = 0;\n"
-            "    FILE *fp = fopen(\"inexistente.dat\", \"rb\");\n"
+            "    FILE *fp = fopen(caminho, modo);\n"
             "    if (fp == NULL) {\n"
-            "        fprintf(stderr, \"Código errno=%d (%s)\\n\", errno, strerror(errno));\n"
+            "        fprintf(stderr, \"Codigo errno=%d (%s)\\n\", errno, strerror(errno));\n"
             "        perror(\"Detalhes via perror\");\n"
-            "        return 1;\n"
-            "    }\n\n"
-            "    int c = fgetc(fp);\n"
-            "    if (c == EOF && ferror(fp)) {\n"
-            "        perror(\"Falha física de leitura\");\n"
-            "        clearerr(fp); // Reseta flags ferror e feof para nova tentativa\n"
             "    }\n"
+            "    return fp;\n"
+            "}\n\n"
+            "void verificar_erro_leitura(FILE *fp, int c) {\n"
+            "    if (c == EOF && ferror(fp)) {\n"
+            "        perror(\"Falha fisica de leitura\");\n"
+            "        clearerr(fp); /* Reseta flags ferror e feof */\n"
+            "    }\n"
+            "}\n\n"
+            "int main(void) {\n"
+            "    FILE *fp = abrir_com_diagnostico(\"inexistente.dat\", \"rb\");\n"
+            "    if (fp == NULL) return 1;\n\n"
+            "    int c = fgetc(fp);\n"
+            "    verificar_erro_leitura(fp, c);\n"
             "    fclose(fp);\n"
             "    return 0;\n"
             "}"
         ),
         "logicSteps": [
-            "Quando fopen falha, ela retorna NULL e ajusta errno para o código específico do sistema operacional.",
-            "strerror(errno) traduz o código numérico em texto e perror imprime o prefixo seguido da mensagem de erro em stderr.",
-            "Em um stream aberto, ferror(fp) distingue falha real de simples fim de arquivo, e clearerr(fp) limpa as duas flags."
+            "abrir_com_diagnostico() zera errno antes de fopen e, se receber NULL, captura imediatamente strerror(errno) e perror em stderr.",
+            "verificar_erro_leitura() usa ferror(fp) após fgetc retornar EOF para diferenciar falha física de fim normal de arquivo.",
+            "clearerr(fp) zera tanto ferror quanto feof no stream, mantendo main() focada apenas no fluxo principal."
         ],
         "pitfall": (
             "Chamar printf() ou outras funções de biblioteca ANTES de perror() ou ler errno: outra chamada bem-sucedida ou "
@@ -1374,22 +1488,31 @@ TOPICS_ARQUIVOS = [
         ),
         "code": (
             "#include <stdio.h>\n\n"
+            "/* Prototipos: politica de buffer e descarga controlada com fflush */\n"
+            "void configurar_buffer_linha(FILE *fp);\n"
+            "void registrar_etapas(FILE *fp);\n\n"
+            "void configurar_buffer_linha(FILE *fp) {\n"
+            "    /* Deve ser chamada ANTES de qualquer leitura ou escrita */\n"
+            "    setvbuf(fp, NULL, _IOLBF, 0);\n"
+            "}\n\n"
+            "void registrar_etapas(FILE *fp) {\n"
+            "    fprintf(fp, \"Passo 1 concluido\"); /* Ainda no buffer (sem '\\n') */\n"
+            "    fflush(fp);                        /* Forca gravacao imediata no disco */\n"
+            "    fprintf(fp, \"\\nPasso 2 concluido\\n\");\n"
+            "}\n\n"
             "int main(void) {\n"
             "    FILE *log = fopen(\"audit.log\", \"w\");\n"
             "    if (!log) return 1;\n\n"
-            "    // Configura buffer de linha para gravar cada evento completo ao receber '\\n'\n"
-            "    setvbuf(log, NULL, _IOLBF, 0);\n\n"
-            "    fprintf(log, \"Passo 1 concluido\"); // Ainda no buffer (sem '\\n')\n"
-            "    fflush(log);                        // Força gravação imediata no disco!\n"
-            "    fprintf(log, \"\\nPasso 2 concluido\\n\");\n\n"
-            "    fclose(log); // Sempre fechar para garantir flush final e liberar descritor\n"
+            "    configurar_buffer_linha(log);\n"
+            "    registrar_etapas(log);\n"
+            "    fclose(log); /* Sempre fechar para garantir flush final */\n"
             "    return 0;\n"
             "}"
         ),
         "logicSteps": [
-            "setvbuf altera o modo de bufferização logo após fopen e antes de qualquer escrita.",
-            "fprintf sem '\\n' deixa os bytes acumulados apenas na RAM do buffer do processo.",
-            "fflush(log) descarrega os bytes pendentes para o sistema operacional imediatamente; fclose realiza o flush final."
+            "configurar_buffer_linha() aplica setvbuf(..., _IOLBF, 0) imediatamente após fopen e antes de qualquer E/S.",
+            "registrar_etapas() mostra que fprintf sem '\\n' permanece em RAM até fflush(fp) forçar a descarga ao SO.",
+            "main() fecha o stream com fclose(log) ao final, garantindo o flush da segunda linha e liberando o descritor."
         ],
         "pitfall": (
             "Usar fflush(stdin) para limpar buffer de teclado: o padrão C (ISO C) define fflush() APENAS para streams de saída "
@@ -1475,23 +1598,28 @@ TOPICS_ARQUIVOS = [
         ),
         "code": (
             "#include <stdio.h>\n\n"
-            "int main(void) {\n"
-            "    int n;\n"
-            "    // Lê de stdin (teclado ou arquivo via '< entrada.txt')\n"
-            "    while (fscanf(stdin, \"%d\", &n) == 1) {\n"
+            "/* Prototipo: filtro generico que recebe os streams de entrada, saida e erro */\n"
+            "void processar_fluxo_padrao(FILE *entrada, FILE *saida, FILE *erro);\n\n"
+            "void processar_fluxo_padrao(FILE *entrada, FILE *saida, FILE *erro) {\n"
+            "    int n = 0;\n"
+            "    while (fscanf(entrada, \"%d\", &n) == 1) {\n"
             "        if (n < 0) {\n"
-            "            fprintf(stderr, \"Aviso: valor negativo ignorado (%d)\\n\", n);\n"
+            "            fprintf(erro, \"Aviso: valor negativo ignorado (%d)\\n\", n);\n"
             "            continue;\n"
             "        }\n"
-            "        fprintf(stdout, \"Dobro: %d\\n\", n * 2);\n"
+            "        fprintf(saida, \"Dobro: %d\\n\", n * 2);\n"
             "    }\n"
+            "}\n\n"
+            "int main(void) {\n"
+            "    /* Conecta diretamente os 3 fluxos padrao abertos pelo ambiente */\n"
+            "    processar_fluxo_padrao(stdin, stdout, stderr);\n"
             "    return 0;\n"
             "}"
         ),
         "logicSteps": [
-            "fscanf(stdin, ...) lê do fluxo padrão de entrada, permitindo teste interativo ou via redirecionamento '<'.",
-            "Valores válidos vão para stdout via fprintf(stdout, ...), podendo ser capturados com '>' ou pipe '|'.",
-            "Mensagens de aviso vão para stderr, permanecendo visíveis no console ou isoladas com '2>' sem contaminar stdout."
+            "processar_fluxo_padrao() recebe FILE *entrada, FILE *saida e FILE *erro como parâmetros, desacoplando a lógica da origem dos dados.",
+            "fscanf(entrada, ...) lê de stdin (teclado ou arquivo via '<') e envia resultados válidos para saida (stdout).",
+            "Avisos sobre números negativos vão para erro (stderr), permitindo separação limpa com '2>' no terminal."
         ],
         "pitfall": (
             "Imprimir mensagens de erro com printf() (stdout) em vez de fprintf(stderr, ...): quando alguém redireciona a "
@@ -1569,28 +1697,37 @@ TOPICS_ARQUIVOS = [
         ),
         "code": (
             "#include <stdio.h>\n\n"
-            "int main(int argc, char *argv[]) {\n"
-            "    if (argc != 3) {\n"
-            "        fprintf(stderr, \"Uso: %s <origem> <destino>\\n\", argv[0]);\n"
-            "        return 1;\n"
-            "    }\n\n"
-            "    FILE *in = fopen(argv[1], \"rb\");\n"
-            "    if (!in) { perror(argv[1]); return 1; }\n\n"
-            "    FILE *out = fopen(argv[2], \"wb\");\n"
-            "    if (!out) { perror(argv[2]); fclose(in); return 1; }\n\n"
+            "/* Prototipos: mensagem de uso e copia binaria desacopladas de main */\n"
+            "void mostrar_uso(const char *programa);\n"
+            "int copiar_arquivo_binario(const char *origem, const char *destino);\n\n"
+            "void mostrar_uso(const char *programa) {\n"
+            "    fprintf(stderr, \"Uso: %s <origem> <destino>\\n\", programa);\n"
+            "}\n\n"
+            "int copiar_arquivo_binario(const char *origem, const char *destino) {\n"
+            "    FILE *in = fopen(origem, \"rb\");\n"
+            "    if (!in) { perror(origem); return 0; }\n\n"
+            "    FILE *out = fopen(destino, \"wb\");\n"
+            "    if (!out) { perror(destino); fclose(in); return 0; }\n\n"
             "    int ch;\n"
             "    while ((ch = fgetc(in)) != EOF) {\n"
             "        fputc(ch, out);\n"
             "    }\n"
             "    fclose(in);\n"
             "    fclose(out);\n"
-            "    return 0;\n"
+            "    return 1;\n"
+            "}\n\n"
+            "int main(int argc, char *argv[]) {\n"
+            "    if (argc != 3) {\n"
+            "        mostrar_uso(argv[0]);\n"
+            "        return 1;\n"
+            "    }\n"
+            "    return copiar_arquivo_binario(argv[1], argv[2]) ? 0 : 1;\n"
             "}"
         ),
         "logicSteps": [
-            "Valida-se argc != 3 antes de ler argv[1] e argv[2], exibindo a sintaxe esperada com argv[0] em stderr.",
-            "argv[1] é passado diretamente a fopen(..., \"rb\") como arquivo de origem; argv[2] como destino em \"wb\".",
-            "Se a abertura de out falhar, in (que já foi aberto!) é fechado com fclose(in) para evitar vazamento de descritor."
+            "main() valida argc != 3 antes de indexar argv[1] e argv[2], delegando a instrução com argv[0] para mostrar_uso() em stderr.",
+            "copiar_arquivo_binario() recebe origem e destino como const char *, abrindo-os em \"rb\" e \"wb\".",
+            "Se a abertura de out falhar, in (já aberto!) é fechado com fclose(in) dentro da função auxiliar para não vazar descritor."
         ],
         "pitfall": (
             "Esquecer que argv[0] é o nome do programa! Para 2 arquivos (origem e destino), argc deve ser 3 (não 2). Além disso, "
@@ -1680,16 +1817,19 @@ TOPICS_ARQUIVOS = [
             "#include <stdio.h>\n"
             "#include <string.h>\n"
             "#include <stdlib.h>\n\n"
-            "int main(void) {\n"
-            "    FILE *csv = fopen(\"vendas.csv\", \"r\");\n"
-            "    FILE *rel = fopen(\"resumo.txt\", \"w\");\n"
-            "    if (!csv || !rel) { if (csv) fclose(csv); if (rel) fclose(rel); return 1; }\n\n"
+            "/* Prototipos: sanitizacao de linha e geracao de relatorio CSV */\n"
+            "void limpar_fim_linha(char *linha);\n"
+            "int gerar_relatorio_csv(FILE *csv, FILE *rel);\n\n"
+            "void limpar_fim_linha(char *linha) {\n"
+            "    linha[strcspn(linha, \"\\r\\n\")] = '\\0';\n"
+            "}\n\n"
+            "int gerar_relatorio_csv(FILE *csv, FILE *rel) {\n"
             "    char linha[128];\n"
-            "    fgets(linha, sizeof(linha), csv); // Descarta cabeçalho\n"
+            "    if (fgets(linha, sizeof(linha), csv) == NULL) return 0; /* Pula cabecalho */\n"
             "    double total = 0.0;\n"
             "    int linhas = 0;\n\n"
             "    while (fgets(linha, sizeof(linha), csv) != NULL) {\n"
-            "        linha[strcspn(linha, \"\\r\\n\")] = '\\0';\n"
+            "        limpar_fim_linha(linha);\n"
             "        char *prod = strtok(linha, \";\");\n"
             "        char *qtd_s = strtok(NULL, \";\");\n"
             "        char *preco_s = strtok(NULL, \";\");\n"
@@ -1702,14 +1842,22 @@ TOPICS_ARQUIVOS = [
             "        }\n"
             "    }\n"
             "    fprintf(rel, \"TOTAL (%d itens): R$ %.2f\\n\", linhas, total);\n"
-            "    fclose(csv); fclose(rel);\n"
+            "    return linhas;\n"
+            "}\n\n"
+            "int main(void) {\n"
+            "    FILE *csv = fopen(\"vendas.csv\", \"r\");\n"
+            "    FILE *rel = fopen(\"resumo.txt\", \"w\");\n"
+            "    if (!csv || !rel) { if (csv) fclose(csv); if (rel) fclose(rel); return 1; }\n\n"
+            "    gerar_relatorio_csv(csv, rel);\n"
+            "    fclose(csv);\n"
+            "    fclose(rel);\n"
             "    return 0;\n"
             "}"
         ),
         "logicSteps": [
-            "A primeira chamada fgets pula a linha de cabeçalho do CSV antes do laço principal.",
-            "Cada linha subsequente tem '\\r\\n' removido e é quebrada in-loco por strtok usando ';' como delimitador.",
-            "Após validar os 3 ponteiros (prod, qtd_s, preco_s), os números são convertidos e o relatório formatado é escrito em resumo.txt."
+            "main() abre vendas.csv e resumo.txt com guarda conjunta contra NULL e delega o processamento a gerar_relatorio_csv().",
+            "limpar_fim_linha() remove '\\r\\n' de cada linha antes de strtok fatiar as colunas pelo delimitador ';'.",
+            "Após validar os 3 ponteiros (prod, qtd_s, preco_s), os totais são acumulados e gravados em resumo.txt."
         ],
         "pitfall": (
             "Esquecer que strtok() MODIFICA a string original substituindo delimitadores por '\\0', além de colapsar dois "
@@ -1810,18 +1958,32 @@ TOPICS_ARQUIVOS = [
         "code": (
             "#include <stdio.h>\n\n"
             "typedef struct { int id; char nome[32]; double saldo; int ativo; } Conta;\n\n"
+            "/* Prototipos: operacoes CRUD separadas por responsabilidade */\n"
+            "int semear_contas(const char *arq);\n"
+            "int atualizar_saldo(const char *arq, int id_alvo, double novo_saldo);\n"
+            "void listar_contas(const char *arq);\n\n"
+            "int semear_contas(const char *arq) {\n"
+            "    FILE *fp = fopen(arq, \"wb\");\n"
+            "    if (!fp) return 0;\n"
+            "    Conta c1 = {1, \"Ana\", 500.0, 1};\n"
+            "    Conta c2 = {2, \"Bruno\", 900.0, 1};\n"
+            "    fwrite(&c1, sizeof(Conta), 1, fp);\n"
+            "    fwrite(&c2, sizeof(Conta), 1, fp);\n"
+            "    fclose(fp);\n"
+            "    return 1;\n"
+            "}\n\n"
             "int atualizar_saldo(const char *arq, int id_alvo, double novo_saldo) {\n"
-            "    FILE *fp = fopen(arq, \"r+b\"); // NUNCA \"w+b\" para alterar!\n"
+            "    FILE *fp = fopen(arq, \"r+b\"); /* NUNCA \"w+b\" para alterar! */\n"
             "    if (!fp) return 0;\n"
             "    Conta c;\n"
             "    long idx = 0;\n"
             "    while (fread(&c, sizeof(Conta), 1, fp) == 1) {\n"
             "        if (c.ativo && c.id == id_alvo) {\n"
             "            c.saldo = novo_saldo;\n"
-            "            // Obrigatório reposicionar antes de escrever após fread!\n"
+            "            /* Obrigatorio reposicionar antes de escrever apos fread */\n"
             "            fseek(fp, idx * (long)sizeof(Conta), SEEK_SET);\n"
             "            fwrite(&c, sizeof(Conta), 1, fp);\n"
-            "            fflush(fp); // Garante sincronização se houver nova leitura\n"
+            "            fflush(fp); /* Sincroniza caso haja nova leitura */\n"
             "            fclose(fp);\n"
             "            return 1;\n"
             "        }\n"
@@ -1830,29 +1992,29 @@ TOPICS_ARQUIVOS = [
             "    fclose(fp);\n"
             "    return 0;\n"
             "}\n\n"
-            "int main(void) {\n"
-            "    FILE *fp = fopen(\"contas.bin\", \"wb\");\n"
-            "    if (!fp) return 1;\n"
-            "    Conta c1 = {1, \"Ana\", 500.0, 1};\n"
-            "    Conta c2 = {2, \"Bruno\", 900.0, 1};\n"
-            "    fwrite(&c1, sizeof(Conta), 1, fp);\n"
-            "    fwrite(&c2, sizeof(Conta), 1, fp);\n"
-            "    fclose(fp);\n\n"
-            "    if (atualizar_saldo(\"contas.bin\", 2, 1500.0)) {\n"
-            "        fp = fopen(\"contas.bin\", \"rb\");\n"
-            "        Conta lida;\n"
-            "        while (fread(&lida, sizeof(Conta), 1, fp) == 1) {\n"
+            "void listar_contas(const char *arq) {\n"
+            "    FILE *fp = fopen(arq, \"rb\");\n"
+            "    if (!fp) return;\n"
+            "    Conta lida;\n"
+            "    while (fread(&lida, sizeof(Conta), 1, fp) == 1) {\n"
+            "        if (lida.ativo) {\n"
             "            printf(\"ID %d (%s): R$ %.2f\\n\", lida.id, lida.nome, lida.saldo);\n"
             "        }\n"
-            "        fclose(fp);\n"
+            "    }\n"
+            "    fclose(fp);\n"
+            "}\n\n"
+            "int main(void) {\n"
+            "    if (!semear_contas(\"contas.bin\")) return 1;\n"
+            "    if (atualizar_saldo(\"contas.bin\", 2, 1500.0)) {\n"
+            "        listar_contas(\"contas.bin\");\n"
             "    }\n"
             "    return 0;\n"
             "}"
         ),
         "logicSteps": [
-            "O arquivo é aberto em \"r+b\" para permitir leitura e sobrescrita pontual sem apagar registros existentes.",
-            "Após fread encontrar o registro desejado, o cursor avançou para idx + 1; fseek recua exatamente para idx * sizeof(Conta).",
-            "fwrite sobrescreve o registro in-loco e fflush/fclose garante persistência sem comportamento indefinido na troca leitura->escrita."
+            "semear_contas() grava os registros iniciais em \"wb\"; main() apenas orquestra as três operações do CRUD.",
+            "atualizar_saldo() abre em \"r+b\" para localizar id_alvo e recua com fseek(idx * sizeof(Conta), SEEK_SET) antes do fwrite in-loco + fflush.",
+            "listar_contas() reabre em \"rb\", filtra registros com ativo != 0 e exibe o saldo atualizado."
         ],
         "pitfall": (
             "1) Esquecer o fseek antes do fwrite após encontrar o registro com fread: o programa sobrescreve o PRÓXIMO registro "

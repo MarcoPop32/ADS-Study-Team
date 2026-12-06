@@ -24,7 +24,7 @@ Arquivo `content.json` válido contendo:
 - Zero enrolação: leitura escaneável em menos de 5 minutos.
 - 100% aderente ao `schema.json` (JSON válido sem chaves faltando).
 - Gabarito inequívoco e explicações passo a passo coerentes com `dossie.md`.
-- Exemplos de código sintaticamente válidos e comentados nos pontos-chave.
+- Exemplos de código sintaticamente válidos, comentados nos pontos-chave e modularizados (em C: protótipos no topo, funções auxiliares de responsabilidade única com `const` em parâmetros somente leitura e `main()` enxuta, refletindo esse fluxo nas explicações passo a passo).
 
 ## NEVER
 - Nunca inclui fatos ou links fora do `dossie.md` sem marcar como alerta.

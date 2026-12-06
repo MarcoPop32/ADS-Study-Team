@@ -68,7 +68,12 @@ def _create_agents() -> dict[str, Agent]:
         description="Escritor didatico e gerador de Certo/Errado + Simulado em JSON.",
         instruction=build_instruction(
             "ads-conteudista",
-            f"SCHEMA OFICIAL (content.json deve obedecer 100%):\n{schema_text}",
+            (
+                "PADRAO OBRIGATORIO DE CODIGO: modularize os exemplos (em C, declare prototipos no topo, "
+                "extraia funcoes auxiliares de responsabilidade unica com const em parametros somente leitura "
+                "e mantenha main() enxuta, explicando esse fluxo nos passos).\n\n"
+                f"SCHEMA OFICIAL (content.json deve obedecer 100%):\n{schema_text}"
+            ),
         ),
         output_key="content_json_text",
     )
