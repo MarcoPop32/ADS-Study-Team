@@ -9,6 +9,10 @@ Transforma qualquer assunto de aula de **Análise e Desenvolvimento de Sistemas 
   - **120+ Itens Práticos:** 90 questões A–E (30 por categoria com minimapa `1..30` e favoritos `★`), 30 afirmações Certo/Errado, 6 problemas clássicos resolvidos e **3 Simulados ATP cronometrados (2h, 14 questões)** com corretor automático C.
   - **Playground C Estendido:** executa `struct`, `.` / `->`, `&` / `*`, `malloc`/`calloc`/`realloc`/`free` e sistema de arquivos virtual (`FILE *` com `fopen`, `fprintf`, `fscanf`, `fwrite`, `fread`, `fseek`, `ftell`).
   - **UX de Estudo:** Modo Escuro, `A−`/`A+`, busca global (`/` ou `Ctrl+K`), Cheat Sheet pré-prova em 4 abas e Timer Pomodoro (`🍅 25:00`).
+- **Fundamentos da Computação v2 (`docs/fundamentos-computacao/`):**
+  - **8 Módulos completos (24 tópicos):** Ética, Bits/Portas/RAM, Hardware/CPU, Armazenamento em Massa + novos módulos **FC 2** (*Software, SO, Linguagens, Tradutores, von Neumann, RISC/CISC* e *Redes/OSI/TCP-IP/Topologias/Modos de Transmissão*) com **8 simuladores** e **12 exercícios exclusivos de FC 2**.
+  - **Aba Resumo Geral + Simulado Rotativo 10/50:** fichas expressas de revisão dos 8 módulos com exportação PDF e banco JSON de **50 questões** (`questions-db.json`) sorteando 10 questões novas a cada clique em *Refazer Simulado*.
+  - URL publicada (GitHub Pages): `https://marcopop32.github.io/ADS-Study-Team/fundamentos-computacao/`
 
 ---
 
@@ -78,7 +82,8 @@ Transforma qualquer assunto de aula de **Análise e Desenvolvimento de Sistemas 
 - `.agents/skills/` — As 5 Skills do time no Google Antigravity
 - `src/ads_team/` — Grafo ADK 2.15.0 (`workflow.py`), prompts (`prompts.py`) e validadores (`tools.py`)
 - `builder/` — Módulos geradores da v4.0 (`spec.py`, `mod_*.py`, `ex_*.py`, `simulados_atp.py`, `ui_template.py`, `build_master_site.py`)
-- `docs/` — Pacote web publicado (`v4`: Guia Mestre — 53 tópicos de Ponteiros, Structs e Arquivos em C)
-- `outputs/` — Histórico evolutivo auditado (`v1` → `v2` → `v3` → `v4-guia-mestre-ponteiros-structs-arquivos`)
+- `builder_fc/` — Gerador do Guia de Fundamentos da Computação v2 (`build_fc_site.py`, `fc2_content.py`, `fc_summary.py`, `fc_questions_db.py`)
+- `docs/` — Pacotes web publicados (`v4`: Guia Mestre em C na raiz, `guia-c/` e `fundamentos-computacao/` v2)
+- `outputs/` — Histórico evolutivo auditado (`v1` → `v2` → `v3` → `v4-guia-mestre-ponteiros-structs-arquivos` → `v5-fundamentos-computacao`)
 - `logs/runs.jsonl` — Métricas das execuções para o loop semanal
 - `memory.md` & `schema.json` — Memória curta do time e contrato de dados

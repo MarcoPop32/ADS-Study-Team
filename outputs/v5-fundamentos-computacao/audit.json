@@ -1,0 +1,46 @@
+{
+  "version": "v5-fc-v2",
+  "title": "Guia Interativo — Fundamentos da Computação (8 Módulos + FC 2 + Resumo + Simulado 10/50)",
+  "timestamp": "2026-12-09T19:05:42+00:00",
+  "status": "APPROVED",
+  "score": 100,
+  "coverage": {
+    "modules_total": 8,
+    "topics_original": 16,
+    "topics_fc2": 8,
+    "topics_total": 24,
+    "simulators_total": 8,
+    "svg_diagrams_on_fc2_tab": 17,
+    "tracers_total": 7,
+    "fc2_exclusive_exercises": 12,
+    "summary_modules": 8,
+    "questions_db_total": 50,
+    "simulado_round_size": 10,
+    "simulado_5_rounds_unique": 50,
+    "review_discursive_qa": 16
+  },
+  "references": [
+    "Site base FC — https://sites.google.com/view/guiainterativofundamentosdacom/full-page-embed",
+    "FC 2 / Aula 11 — Fundamentos da computação - 11.pdf (Software e Organização de Computadores)",
+    "FC 2 / Aula 12 — Fundamentos da computação - 12.pdf (Redes de Computadores e Internet)",
+    "J. Glenn Brookshear — Ciência da Computação (11ª Ed.)"
+  ],
+  "browser_verification": {
+    "selftest_report": "FC_SELFTEST: ALL PASS | TOPICS=24/24 | FC2_EX=12 | RESUMO=8/8 | TRACERS=7 | DB=50 | 5x10_CYCLE_UNIQUE=50/50 | ALL 0 ERRORS!",
+    "questions_db_http_200": true,
+    "console_errors": 0,
+    "page_errors": 0,
+    "desktop_1280x900_ok": true,
+    "google_sites_700x800_overflow_px": 0,
+    "dark_mode_verified": true,
+    "round1_vs_round2_overlap": 0,
+    "screenshot": "final_step_47.png"
+  },
+  "artifacts": [
+    "docs/fundamentos-computacao/index.html",
+    "docs/fundamentos-computacao/embed-google-sites.html",
+    "docs/fundamentos-computacao/questions-db.json",
+    "outputs/v5-fundamentos-computacao/index.html",
+    "outputs/v5-fundamentos-computacao/questions-db.json"
+  ]
+}

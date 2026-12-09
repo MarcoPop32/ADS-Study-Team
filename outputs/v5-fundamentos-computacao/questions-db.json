@@ -1,0 +1,1102 @@
+[
+  {
+    "id": "db-01",
+    "module": "1. Repercussões Sociais",
+    "moduleId": "mod1",
+    "slideRef": "Pasta FC — Slides 2, 3 e 4/25 (Repercussões Sociais)",
+    "stem": "Sobre os impactos provocados pelo avanço da Ciência da Computação nas diferentes esferas da sociedade, assinale a única alternativa INTEIRAMENTE VERDADEIRA:",
+    "options": [
+      "Na legislação, gera questões sobre o grau de garantia da propriedade intelectual e seus direitos; no governo, debates sobre regulação; e na filosofia, controvérsias entre comportamento inteligente e inteligência propriamente dita.",
+      "Na legislação, gera debates sobre a regulação estatal dos aplicativos; no governo, sobre o alcance da propriedade intelectual; e na ética, apenas reforça normas antigas.",
+      "Na filosofia, o avanço computacional comprovou que a execução eficiente de algoritmos equivale à presença de inteligência consciente propriamente dita.",
+      "Na vida em sociedade, as novas aplicações digitais trazem exclusivamente novas liberdades individuais, eliminando disputas sobre controles sociais e bancos de dados.",
+      "Na ética, as novas opções tecnológicas confirmam integralmente os princípios tradicionais de comportamento social sem colocar em dúvida valores do passado."
+    ],
+    "correct": 0,
+    "explanations": [
+      "CERTA: Reproduz fielmente os Slides 2 e 3/25: propriedade intelectual/direitos na legislação, grau de regulação no governo e controvérsia entre comportamento inteligente e inteligência real na filosofia.",
+      "ERRADA: Troca de esferas! Propriedade intelectual refere-se à LEGISLAÇÃO (Slide 2/25), regulação refere-se ao GOVERNO (Slide 3/25), e a ética tem seus princípios DESAFIADOS.",
+      "ERRADA: O Slide 3/25 afirma que na filosofia a computação GERA CONTROVÉRSIAS entre comportamento inteligente e inteligência propriamente dita — jamais comprovou equivalência.",
+      "ERRADA: Pelo Slide 4/25, o avanço tecnológico produz DISPUTAS sobre se novas aplicações trazem novas liberdades OU novos controles, além de preocupações com bancos de dados.",
+      "ERRADA: Segundo os Slides 2 e 3/25, a computação está obscurecendo valores do passado e desafiando os princípios tradicionais de conduta social."
+    ]
+  },
+  {
+    "id": "db-02",
+    "module": "1. Repercussões Sociais",
+    "moduleId": "mod1",
+    "slideRef": "Pasta FC — Slide 4/25 & Prova 2 (Assertivas I, II e III)",
+    "stem": "Analise as assertivas sobre as repercussões sociais da computação:\nI. O avanço tecnológico produz disputas sobre se novas aplicações trazem novas liberdades ou novos controles.\nII. Produz preocupações com segurança, propriedade/responsabilidade de software, bancos de dados e inteligência artificial.\nIII. Como as questões são técnicas, existe sempre uma resposta correta definitiva, dispensando concessões ou mudança de opinião.\nEstá(ão) correta(s):",
+    "options": [
+      "Apenas I e III estão corretas.",
+      "Apenas I e II estão corretas.",
+      "Todas (I, II e III) estão corretas.",
+      "Apenas II e III estão corretas.",
+      "Apenas III está correta."
+    ],
+    "correct": 1,
+    "explanations": [
+      "ERRADA: A assertiva III é falsa — o Slide 5/25 afirma que frequentemente NÃO há resposta correta definitiva.",
+      "CERTA: As assertivas I e II reproduzem exatamente o Slide 4/25, enquanto III inverte o Slide 5/25.",
+      "ERRADA: A presença da assertiva III invalida a alternativa, pois soluções válidas frequentemente são concessões entre visões opostas.",
+      "ERRADA: Embora II seja verdadeira, III contraria frontalmente o Slide 5/25 ao negar a necessidade de concessões e de mudança de opinião.",
+      "ERRADA: A única assertiva incorreta é justamente a III."
+    ]
+  },
+  {
+    "id": "db-03",
+    "module": "1. Repercussões Sociais",
+    "moduleId": "mod1",
+    "slideRef": "Pasta FC — Slide 5/25 (Debate Racional e Concessões)",
+    "stem": "Quando um problema social gerado pela tecnologia envolve duas visões opostas que parecem igualmente válidas, qual postura os slides apontam como necessária para encontrar soluções?",
+    "options": [
+      "Defender a própria opinião inicial sem alterações, evitando que novas percepções tecnológicas gerem concessões políticas.",
+      "Aplicar exclusivamente uma regra matemática utilitarista, pois toda controvérsia tecnológica possui uma única resposta definitiva oculta.",
+      "Escutar, reconhecer outros pontos de vista, conduzir um debate racional e mudar a própria opinião à medida que novas percepções surgem com o uso da tecnologia.",
+      "Aguardar que contratos comerciais privados cubram o problema antes de iniciar qualquer debate racional com a sociedade.",
+      "Delegar a decisão apenas aos órgãos governamentais de regulação, ignorando argumentos filosóficos ou visões opostas."
+    ],
+    "correct": 2,
+    "explanations": [
+      "ERRADA: O Slide 5/25 pede o oposto: estar disposto a MUDAR a própria opinião diante de novas percepções obtidas pelo uso da tecnologia.",
+      "ERRADA: O Slide 5/25 destaca que frequentemente NÃO existe uma resposta correta definitiva, sendo necessárias concessões entre visões opostas.",
+      "CERTA: Descreve exatamente as quatro atitudes listadas no Slide 5/25 da pasta 'FC' para lidar com dilemas sem resposta única definitiva.",
+      "ERRADA: Esperar contratos prontos paralisa a ação diante de tecnologias novas (crítica vista no Slide 19/25).",
+      "ERRADA: O debate racional exige reconhecer diferentes pontos de vista, e não suprimir visões opostas."
+    ]
+  },
+  {
+    "id": "db-04",
+    "module": "1. Repercussões Sociais",
+    "moduleId": "mod1",
+    "slideRef": "Pasta FC — Slides 6 a 10/25 (Estudo de Caso Google Inc.)",
+    "stem": "No estudo de caso da Google Inc. (fundada em 1998), os slides associam quatro serviços a desafios sociais específicos. Assinale a associação que contém ERRO de correspondência:",
+    "options": [
+      "Motor de Buscas Google → questiona até que ponto uma companhia internacional deve atender aos desejos de governos individuais.",
+      "YouTube → questiona até que ponto a empresa é responsável por informações distribuídas por terceiros e se pode reivindicar propriedade sobre elas.",
+      "Google Books → gera questionamentos relacionados ao escopo e às limitações dos direitos de propriedade intelectual.",
+      "Gmail → tem sido acusado nos slides de impedir o espírito empreendedor na Web por restringir o acesso a documentos públicos.",
+      "Google Maps → tem sido acusado de violar direitos de privacidade ao mapear e exibir imagens de locais e ruas."
+    ],
+    "correct": 3,
+    "explanations": [
+      "ERRADA (a afirmação está correta, mas a questão pede a ERRADA): Corresponde fielmente ao Slide 8/25 sobre o motor de buscas.",
+      "ERRADA (a afirmação está correta, mas a questão pede a ERRADA): Corresponde fielmente ao Slide 9/25 sobre o YouTube.",
+      "ERRADA (a afirmação está correta, mas a questão pede a ERRADA): Corresponde fielmente ao Slide 10/25 sobre o Google Books.",
+      "CERTA (é a alternativa com ERRO, conforme pedido no enunciado!): Os Slides 6 e 7/25 citam o Gmail e demais serviços da Google como excelente exemplo de ESPÍRITO EMPREENDEDOR, nunca como impedimento.",
+      "ERRADA (a afirmação está correta, mas a questão pede a ERRADA): Corresponde fielmente ao Slide 10/25 sobre o Google Maps."
+    ]
+  },
+  {
+    "id": "db-05",
+    "module": "1. Repercussões Sociais",
+    "moduleId": "mod1",
+    "slideRef": "Pasta FC — Slides 6 e 10/25 (Google Books vs. Google Maps)",
+    "stem": "Compare os questionamentos atribuídos ao Google Books e ao Google Maps nos slides da pasta 'FC'. Qual par conceitual resume corretamente o foco de cada serviço?",
+    "options": [
+      "Google Books: violação de privacidade individual; Google Maps: responsabilidade por vídeos de terceiros.",
+      "Google Books: submissão a desejos de governos locais; Google Maps: escopo da propriedade intelectual.",
+      "Google Books: comportamento inteligente vs. inteligência real; Google Maps: liberdade vs. controle governamental.",
+      "Google Books: controle estatal sobre correio eletrônico; Google Maps: propriedade intelectual sobre mapas digitais.",
+      "Google Books: escopo e limitações da propriedade intelectual; Google Maps: acusações de violação de direitos de privacidade."
+    ],
+    "correct": 4,
+    "explanations": [
+      "ERRADA: Trocou privacidade (Maps) para o Books e misturou vídeos de terceiros (que é do YouTube, Slide 9/25).",
+      "ERRADA: Submissão a desejos de governos individuais é do Motor de Buscas (Slide 8/25), e propriedade intelectual é do Books.",
+      "ERRADA: Misturou temas filosóficos gerais dos Slides 3 e 4/25 com os serviços específicos do Slide 10/25.",
+      "ERRADA: Correio eletrônico refere-se ao Gmail (Slide 6/25) e o Maps é criticado por privacidade, não propriedade intelectual.",
+      "CERTA: Corresponde exatamente aos dois tópicos do Slide 10/25 da pasta 'FC'."
+    ]
+  },
+  {
+    "id": "db-06",
+    "module": "2. Ética Baseada em Caráter",
+    "moduleId": "mod2",
+    "slideRef": "Pasta FC — Slides 12 a 15/25 (Consequências vs. Deveres)",
+    "stem": "Sobre a diferença crítica entre a Ética Baseada em Consequências (Utilitarismo) e a Ética Baseada em Deveres no exemplo da escravidão citado nos slides, é CORRETO afirmar:",
+    "options": [
+      "O utilitarismo não qualificado permitiria que a maioria escravizasse uma pequena minoria, ao passo que a ética baseada em deveres rejeita a escravidão independentemente de suas consequências.",
+      "Ambas as teorias consideram exclusivamente as consequências finais das ações, divergindo apenas na resolução de deveres conflitantes.",
+      "O utilitarismo não qualificado rejeitaria a escravidão em qualquer hipótese, enquanto a ética baseada em deveres a aceitaria se beneficiasse a maioria.",
+      "A ética baseada em deveres resolve facilmente conflitos entre dizer a verdade a um colega e preservar sua confiança, pois prioriza sempre o bem da maioria.",
+      "A falha fundamental da ética baseada em consequências é exigir contratos prévios assinados por todos os cidadãos antes de julgar qualquer ato."
+    ],
+    "correct": 0,
+    "explanations": [
+      "CERTA: Traduz fielmente os Slides 13 e 14/25: o utilitarismo não qualificado pode sacrificar uma minoria pela maioria, enquanto a ética de deveres impõe obrigações intrínsecas contra a escravidão.",
+      "ERRADA: Pelo Slide 14/25, a ética baseada em deveres NÃO considera as consequências das decisões e ações.",
+      "ERRADA: Inverteu completamente as duas teorias dos Slides 13 e 14/25.",
+      "ERRADA: Pelo Slide 15/25, esse exemplo (dizer a verdade vs. confiança de um colega) ilustra justamente ONDE A ÉTICA BASEADA EM DEVERES FALHA.",
+      "ERRADA: Exigir contratos prévios é a limitação da teoria baseada em CONTRATOS (Slide 19/25), não da de consequências."
+    ]
+  },
+  {
+    "id": "db-07",
+    "module": "2. Ética Baseada em Caráter",
+    "moduleId": "mod2",
+    "slideRef": "Pasta FC — Slides 16 a 19/25 (Ética Baseada em Contratos)",
+    "stem": "Na teoria da Ética Baseada em Contratos, por que os indivíduos obedecem ao 'contrato ético' e qual é a principal crítica de seus oponentes diante das novas tecnologias?",
+    "options": [
+      "Obedecem por virtude inata ensinada por Aristóteles; e a crítica é que ela permite que a maioria escravize uma pequena minoria.",
+      "Obedecem para evitar uma vida com desprazer no 'estado da natureza' (lei do mais forte); e a crítica é que ela só guia casos com contratos já estabelecidos, falhando em territórios tecnológicos inexplorados.",
+      "Obedecem por dever intrínseco absoluto sem considerar prazer ou desprazer; e a crítica é que ela não resolve guerras defensivas entre nações.",
+      "Obedecem apenas quando há punição digital automática; e a crítica é que o estado da natureza já possui leis completas de propriedade intelectual.",
+      "Obedecem porque cada contrato responde à pergunta 'Quem eu quero ser?'; e a crítica é que a boa criação dispensa qualquer contrato social."
+    ],
+    "correct": 1,
+    "explanations": [
+      "ERRADA: Misturou Ética das Virtudes (Aristóteles, Slide 20) com a crítica ao Utilitarismo (escravidão, Slide 13).",
+      "CERTA: Cobre perfeitamente os Slides 16, 18 e 19/25: fuga do estado da natureza (Mad Max) para evitar vida com desprazer, e omissão em territórios novos sem contrato.",
+      "ERRADA: Dever intrínseco absoluto e guerra defensiva pertencem à Ética Baseada em Deveres (Slides 14–15/25).",
+      "ERRADA: O estado da natureza (Slide 16/25) é uma sociedade inicial SEM nenhuma base ética ('vale tudo').",
+      "ERRADA: A pergunta 'Quem eu quero ser?' e a boa criação pertencem à Ética Baseada em Caráter (Slide 22/25)."
+    ]
+  },
+  {
+    "id": "db-08",
+    "module": "2. Ética Baseada em Caráter",
+    "moduleId": "mod2",
+    "slideRef": "Pasta FC — Slides 20, 21 e 22/25 (Ética Baseada em Caráter / Virtudes)",
+    "stem": "Relacione as 4 abordagens éticas às suas respectivas perguntas-guia apresentadas no Slide 21–22/25 e assinale a sequência CORRETA:",
+    "options": [
+      "Consequências: 'Quem eu quero ser?' | Deveres: 'Que contratos tenho?' | Contratos: 'Quais são meus deveres?' | Caráter: 'Quais são as consequências?'",
+      "Consequências: 'Quais são meus deveres?' | Deveres: 'Quais são as consequências?' | Contratos: 'Quem eu quero ser?' | Caráter: 'Que contratos tenho?'",
+      "Consequências: 'Quais são as consequências?' | Deveres: 'Quais são meus deveres?' | Contratos: 'Que contratos tenho?' | Caráter: 'Quem eu quero ser?'",
+      "Consequências: 'Qual é o contrato maior?' | Deveres: 'Quem eu quero ser?' | Contratos: 'Quais são as consequências?' | Caráter: 'Quais são meus deveres?'",
+      "Todas as quatro abordagens propõem a mesma pergunta 'Quais são meus deveres?', divergindo apenas quanto ao papel dos hábitos virtuosos."
+    ],
+    "correct": 2,
+    "explanations": [
+      "ERRADA: Embaralhou todas as perguntas (atribuiu 'Quem eu quero ser?' a Consequências).",
+      "ERRADA: Trocou Consequências com Deveres e Contratos com Caráter.",
+      "CERTA: Corresponde exatamente ao contraste apresentado nos Slides 21 e 22/25 da pasta 'FC'.",
+      "ERRADA: Nenhuma das associações bate com os Slides 21–22/25.",
+      "ERRADA: Os Slides 21 e 22/25 contrastam explicitamente as três perguntas anteriores contra a pergunta singular da ética de caráter ('Quem eu quero ser?')."
+    ]
+  },
+  {
+    "id": "db-09",
+    "module": "2. Ética Baseada em Caráter",
+    "moduleId": "mod2",
+    "slideRef": "Pasta FC — Slides 20 e 22/25 (Platão, Aristóteles e Hábitos Virtuosos)",
+    "stem": "Segundo os Slides 20 e 22/25 da pasta 'FC', para a Ética Baseada em Caráter (promovida por Platão e Aristóteles), como o 'bom comportamento' se origina e é obtido?",
+    "options": [
+      "É resultado direto de aplicar regras identificáveis de conformidade legal, obtido mediante assinatura de contratos profissionais.",
+      "Resulta da obediência cega a deveres conflitantes, sendo obtido pela memorização de códigos penais e normas governamentais.",
+      "Decorre exclusivamente do cálculo utilitarista de maximização do bem-estar coletivo, obtido por meio de votações democráticas.",
+      "É consequência natural de ter 'bom caráter', sendo obtido tipicamente por meio de uma boa criação e do desenvolvimento de hábitos virtuosos.",
+      "Surge espontaneamente no 'estado da natureza', sem necessidade de criação familiar nem de cultivo de hábitos ao longo da vida."
+    ],
+    "correct": 3,
+    "explanations": [
+      "ERRADA: O Slide 20/25 nega expressamente que o bom comportamento resulte de 'aplicar regras identificáveis'.",
+      "ERRADA: A ética de caráter não se baseia em aplicação mecânica de regras ou deveres conflitantes.",
+      "ERRADA: Cálculo de bem-estar coletivo define o Utilitarismo (Slide 12/25), não a ética das virtudes.",
+      "CERTA: Responde fielmente às perguntas #15 e #16 do slide de revisão com base nos Slides 20 e 22/25.",
+      "ERRADA: O 'estado da natureza' (Slide 16/25) é da teoria contratualista e descreve a ausência total de ética ('Mad Max')."
+    ]
+  },
+  {
+    "id": "db-10",
+    "module": "2. Ética Baseada em Caráter",
+    "moduleId": "mod2",
+    "slideRef": "Pasta FC — Slide 23/25 (Sete Perigos para a Virtude Humana)",
+    "stem": "O Slide 23/25 lista 'Sete Perigos para a Virtude Humana'. Qual das alternativas apresenta EXCLUSIVAMENTE itens autênticos dessa lista, sem nenhuma adulteração?",
+    "options": [
+      "Conhecimento sem utilitarismo; Negócios sem deveres; Ciência sem virtudes; Religião sem ética; Política sem trabalho.",
+      "Riqueza sem trabalho; Prazer sem limites; Conhecimento sem diploma; Negócios sem lucro; Ciência sem tecnologia.",
+      "Riqueza sem ética; Prazer sem sacrifício; Conhecimento sem trabalho; Negócios sem princípios; Política sem consciência.",
+      "Ciência sem humanidade; Religião sem lucro; Política sem contratos; Riqueza sem consciência; Prazer sem caráter.",
+      "Riqueza sem trabalho; Prazer sem consciência; Conhecimento sem caráter; Negócios sem ética; Ciência sem humanidade."
+    ],
+    "correct": 4,
+    "explanations": [
+      "ERRADA: Substituiu os pares do Slide 23/25 por nomes das outras teorias éticas.",
+      "ERRADA: Trocou 'consciência', 'caráter', 'ética' e 'humanidade' por 'limites', 'diploma', 'lucro' e 'tecnologia'.",
+      "ERRADA: Misturou os complementos de todos os itens (ex.: 'sacrifício' pertence a Religião, 'princípios' a Política).",
+      "ERRADA: Alterou 'Religião sem sacrifício', 'Política sem princípios', 'Riqueza sem trabalho' e 'Prazer sem consciência'.",
+      "CERTA: Todos os cinco pares são cópia fiel dos itens 1 a 5 do Slide 23/25 (completados por '6- Religião sem sacrifício' e '7- Política sem princípios')."
+    ]
+  },
+  {
+    "id": "db-11",
+    "module": "3. Bits e Armazenamentos",
+    "moduleId": "mod3",
+    "slideRef": "Pasta FC — Aula 07 (Slides 2 a 5) & Prova 2",
+    "stem": "Sobre a representação em bits e a regra dos pesos posicionais na notação binária, assinale a única alternativa CORRETA:",
+    "options": [
+      "Armazenar um bit exige um dispositivo de dois estados; o dígito mais à direita tem peso 2⁰ = 1 e cada posição à esquerda tem o DOBRO do peso da posição imediatamente à direita, logo 1011₂ vale 11.",
+      "Armazenar um bit exige um dispositivo de dois estados (interruptor, relé, bandeira, fumaça); cada posição tem o triplo do peso da posição à direita, e 1011₂ equivale a 31.",
+      "Armazenar um bit exige um dispositivo de dois estados; o dígito mais à direita tem peso 2¹ = 2, e cada posição à esquerda dobra de peso, logo 1011₂ vale 22.",
+      "Armazenar um bit exige um dispositivo de dez estados; cada posição tem peso dez vezes maior que a posição à direita, e 10₂ equivale a 10.",
+      "Armazenar um bit exige apenas dispositivos eletrônicos digitais modernos; cada posição tem peso um a mais que a direita, e 10₂ equivale a 2."
+    ],
+    "correct": 0,
+    "explanations": [
+      "CERTA: Reúne com precisão os Slides 2 a 6: dois estados físicos, peso inicial 2⁰ = 1, regra do dobro (×2) e conversão 8 + 0 + 2 + 1 = 11.",
+      "ERRADA: Pegadinha clássica! O peso à esquerda é o DOBRO (×2), nunca o triplo (×3).",
+      "ERRADA: Pegadinha sutil no peso inicial! O dígito mais à direita tem peso 2⁰ = 1 (Slide 5), e NÃO 2¹ = 2.",
+      "ERRADA: Dez estados e peso ×10 descrevem o sistema DECIMAL, não o binário (bit = 2 estados, base 2).",
+      "ERRADA: Os slides citam dispositivos não-eletrônicos (bandeira, coluna de fumaça, relé) e a progressão é ×2 (dobro), não +1."
+    ]
+  },
+  {
+    "id": "db-12",
+    "module": "3. Bits e Armazenamentos",
+    "moduleId": "mod3",
+    "slideRef": "Pasta FC — Aula 07 (Slides 7 e 8 — Conversões Decimal ↔ Binário)",
+    "stem": "Aplicando o algoritmo de conversões dos Slides 7 e 8 da Aula 07, qual é a representação binária do número decimal 29 e qual é o valor decimal do padrão binário 101101₂?",
+    "options": [
+      "29₁₀ = 11011₂  e  101101₂ = 43₁₀",
+      "29₁₀ = 11101₂  e  101101₂ = 45₁₀",
+      "29₁₀ = 10111₂  e  101101₂ = 45₁₀",
+      "29₁₀ = 11101₂  e  101101₂ = 53₁₀",
+      "29₁₀ = 11110₂  e  101101₂ = 41₁₀"
+    ],
+    "correct": 1,
+    "explanations": [
+      "ERRADA: 11011₂ vale 16+8+0+2+1 = 27 (não 29), e 101101₂ vale 32+8+4+1 = 45 (não 43).",
+      "CERTA: Divisões de 29 por 2: 29÷2=14(r1), 14÷2=7(r0), 7÷2=3(r1), 3÷2=1(r1), 1÷2=0(r1) → concatenando restos do fim ao início: 11101₂ (16+8+4+0+1=29). E no Slide 7, 101101₂ = 32+0+8+4+0+1 = 45.",
+      "ERRADA: 10111₂ vale 16+0+4+2+1 = 23 (inverteu a ordem dos restos da divisão!).",
+      "ERRADA: Acertou 29 = 11101₂, mas somou errado 101101₂ (53 seria 110101₂).",
+      "ERRADA: 11110₂ é par (vale 30, não 29) e 101101₂ vale 45, não 41."
+    ]
+  },
+  {
+    "id": "db-13",
+    "module": "3. Bits e Armazenamentos",
+    "moduleId": "mod3",
+    "slideRef": "Pasta FC — Aula 07 (Slides 10 a 12 — Complemento de 2, Vírgula Flutuante e Erros)",
+    "stem": "Em relação às técnicas para representar números negativos e fracionários em quantidade finita de bits, assinale a alternativa CORRETA:",
+    "options": [
+      "O complemento de dois representa apenas números positivos e fracionários; quando uma fração é pequena demais, ocorre o erro chamado overflow.",
+      "A notação de vírgula flutuante representa números inteiros negativos, enquanto o complemento de dois armazena dízimas e frações como 3/4.",
+      "O complemento de dois representa inteiros positivos e negativos, a vírgula flutuante representa números com partes fracionárias, valores muito grandes causam estouro (overflow) e frações muito pequenas causam truncamento.",
+      "Em arquiteturas de 64 bits, o truncamento continua existindo apenas para inteiros negativos, enquanto o estouro (overflow) foi totalmente eliminado.",
+      "Quando um número excede a capacidade de bits, o computador converte automaticamente o valor para hexadecimal na memória para evitar overflow."
+    ],
+    "correct": 2,
+    "explanations": [
+      "ERRADA: Complemento de dois é para INTEIROS (positivos e negativos); frações pequenas demais causam TRUNCAMENTO (não overflow).",
+      "ERRADA: Trocou exatamente os papéis das duas notações (Slide 10).",
+      "CERTA: Corresponde integralmente aos Slides 10, 11 e 12 da Aula 07.",
+      "ERRADA: O Slide 11 enfatiza que, independentemente do tamanho do padrão de bits alocado, SEMPRE haverá risco permanente de overflow e truncamento.",
+      "ERRADA: Hexadecimal é apenas notação humana; os circuitos físicos continuam limitados ao número fixo de bits."
+    ]
+  },
+  {
+    "id": "db-14",
+    "module": "3. Bits e Armazenamentos",
+    "moduleId": "mod3",
+    "slideRef": "Pasta FC — Slides 17 a 19/27 (Notação Hexadecimal e Streams)",
+    "stem": "Sabendo que a notação hexadecimal agrupa padrões de bits de 4 em 4 para simplificar longas cadeias (streams), quantos símbolos hexadecimais representam uma cadeia de 12 bits, e qual é a forma hexadecimal de 11011010₂?",
+    "options": [
+      "2 símbolos hexadecimais; e 11011010₂ equivale a CA₁₆.",
+      "4 símbolos hexadecimais; e 11011010₂ equivale a D8₁₆.",
+      "3 símbolos hexadecimais; e 11011010₂ equivale a B9₁₆.",
+      "3 símbolos hexadecimais; e 11011010₂ equivale a DA₁₆.",
+      "6 símbolos hexadecimais; e 11011010₂ equivale a DA₁₆."
+    ],
+    "correct": 3,
+    "explanations": [
+      "ERRADA: 12 ÷ 4 = 3 símbolos (Slide 18/27); além disso, 1101₂ = 13 = D (não C=12).",
+      "ERRADA: 4 símbolos representariam 16 bits, e 1010₂ vale 10 (A), não 8.",
+      "ERRADA: Acertou os 3 símbolos, mas 1101₂ = 13 (D), não 11 (B), e 1010₂ = 10 (A), não 9.",
+      "CERTA: Pelo Slide 18/27, uma sequência de 12 bits usa 3 símbolos hexadecimais (12 ÷ 4 = 3). Dividindo 1101 1010: 1101₂ = 8+4+1 = 13 (D) e 1010₂ = 8+2 = 10 (A) → DA₁₆!",
+      "ERRADA: 6 símbolos representariam 24 bits (ou agrupamento de 2 em 2 bits), não 12 bits."
+    ]
+  },
+  {
+    "id": "db-15",
+    "module": "3. Bits e Armazenamentos",
+    "moduleId": "mod3",
+    "slideRef": "Pasta FC — Aula 07 (Slide 19 — Conversão B5₁₆)",
+    "stem": "No exemplo do Slide 19 sobre notação hexadecimal, o padrão binário 10110101₂ é convertido para B5₁₆. Por que o grupo esquerdo '1011' corresponde à letra 'B'?",
+    "options": [
+      "Porque em hexadecimal as letras A, B, C, D, E, F valem respectivamente 11, 12, 13, 14, 15, 16, e 1011₂ soma 12.",
+      "Porque 1011₂ em decimal equivale a 13, sendo B o símbolo oficial para o número 13 na tabela 8-4-2-1.",
+      "Porque em hexadecimal ignora-se o bit mais significativo (8), somando 0 + 2 + 1 = 3, que corresponde à segunda letra após A.",
+      "Porque todo byte terminado em 1 é obrigatoriamente prefixado pela letra B na memória principal.",
+      "Porque os pesos 8-4-2-1 de 1011₂ somam 8 + 0 + 2 + 1 = 11, e na base hexadecimal os valores de 10 a 15 são representados pelas letras A(10), B(11), C(12), D(13), E(14) e F(15)."
+    ],
+    "correct": 4,
+    "explanations": [
+      "ERRADA: Pegadinha clássica! A sequência A..F começa em 10 (A=10, B=11, C=12, D=13, E=14, F=15), nunca em 11..16.",
+      "ERRADA: 1011₂ vale 11 (não 13), e o símbolo para 13 é D (1101₂).",
+      "ERRADA: Todos os 4 bits do nibble têm seus pesos somados (8-4-2-1); não se ignora o bit mais significativo.",
+      "ERRADA: Regra inexistente; o símbolo depende exclusivamente do valor do grupo de 4 bits.",
+      "CERTA: Explica perfeitamente a tabela do Slide 19: 1011₂ = 8+2+1 = 11 em decimal, representado pelo símbolo B em hexadecimal."
+    ]
+  },
+  {
+    "id": "db-16",
+    "module": "4. Portas Lógicas e Memória",
+    "moduleId": "mod4",
+    "slideRef": "Pasta FC — Slides 4 a 9/27 (Tabelas-Verdade Booleanas)",
+    "stem": "Considere o circuito encadeado abaixo utilizando as portas dos Slides 5 a 9/27:\n• Porta 1: XOR recebe entradas (1, 1) e gera saída X.\n• Porta 2: OR recebe entradas (X, 0) e gera saída Y.\n• Porta 3: NOT recebe Y e gera saída Z.\n• Porta 4: AND recebe (Z, 1) e gera saída W.\nOs valores de X, Y, Z e W são, respectivamente:",
+    "options": [
+      "X = 0, Y = 0, Z = 1, W = 1",
+      "X = 1, Y = 1, Z = 0, W = 0",
+      "X = 0, Y = 1, Z = 0, W = 0",
+      "X = 0, Y = 0, Z = 0, W = 0",
+      "X = 1, Y = 0, Z = 1, W = 1"
+    ],
+    "correct": 0,
+    "explanations": [
+      "CERTA: Rastreio exato: (1) XOR(1,1) = 0 → X=0; (2) OR(0,0) = 0 → Y=0; (3) NOT(0) = 1 → Z=1; (4) AND(1,1) = 1 → W=1!",
+      "ERRADA: Errou logo no início! XOR(1, 1) = 0 (pois entradas iguais no OU-Exclusivo dão 0), não 1.",
+      "ERRADA: Errou OR(0, 0): como nenhuma entrada é 1, a saída Y da porta OR é 0 (não 1).",
+      "ERRADA: Errou o inversor NOT(0): a saída Z deve ser 1, não 0.",
+      "ERRADA: Errou XOR(1, 1) e OR(1, 0)."
+    ]
+  },
+  {
+    "id": "db-17",
+    "module": "4. Portas Lógicas e Memória",
+    "moduleId": "mod4",
+    "slideRef": "Pasta FC — Slides 10 e 11/27 & Prova 2 (Tecnologias e Flip-Flop)",
+    "stem": "Leia com atenção as cinco afirmações sobre portas lógicas e flip-flops e assinale a ÚNICA totalmente correta:",
+    "options": [
+      "Portas lógicas podem ser implementadas por tecnologias somente eletrônicas (relés, válvulas, transistores e chips), e um flip-flop mantém sua saída até que um pulso temporário a modifique.",
+      "Portas lógicas implementam operações booleanas (engrenagens, relés, dispositivos ópticos etc.), seu agrupamento em larga escala permite construir computadores, e um flip-flop mantém um valor binário na saída até que um pulso temporário em sua entrada o force a modificar.",
+      "Portas lógicas realizam operações booleanas e podem ser implementadas com engrenagens, relés e dispositivos ópticos; um flip-flop mantém sua saída em um dos dois valores binários até que um pulso constante de relógio o force a mudar.",
+      "O agrupamento em larga escala de portas lógicas permite construir compiladores poderosos, e cada flip-flop armazena 8 bits simultaneamente sem precisar de energia.",
+      "Um dispositivo que fornece a saída de uma operação booleana é denominado processador lógico booleano, e o flip-flop perde seu bit imediatamente ao cessar o pulso de entrada."
+    ],
+    "correct": 1,
+    "explanations": [
+      "ERRADA: Pegadinha idêntica à da Prova 2! A expressão 'somente eletrônicas' torna falsa a frase, pois o Slide 10/27 cita expressamente engrenagens e dispositivos ópticos.",
+      "CERTA: Corresponde palavra por palavra aos Slides 10 e 11/27 e ao gabarito oficial.",
+      "ERRADA: O flip-flop responde a um PULSO TEMPORÁRIO em sua entrada (Slide 11/27), e não a um 'pulso constante de relógio'.",
+      "ERRADA: Agrupar portas lógicas constrói COMPUTADORES (não 'compiladores'), e cada flip-flop guarda apenas 1 BIT (precisando de energia).",
+      "ERRADA: O dispositivo chama-se PORTA LÓGICA (não 'processador lógico booleano'), e o flip-flop justamente PERMANECE na saída após o pulso temporário cessar."
+    ]
+  },
+  {
+    "id": "db-18",
+    "module": "4. Portas Lógicas e Memória",
+    "moduleId": "mod4",
+    "slideRef": "Pasta FC — Slides 12 a 16/27 (Circuito Flip-Flop OR + AND + NOT)",
+    "stem": "No circuito de flip-flop mostrado nos Slides 12 a 15/27 (composto por uma porta OR na saída, um inversor NOT na entrada inferior e uma porta AND de realimentação), quando a saída está em 1 e ambas as entradas estão em 0, o que ocorre ao aplicar um pulso 1 na entrada inferior?",
+    "options": [
+      "O NOT transforma 1 em 1, mantendo a porta AND ativa e impedindo que o bit armazenado seja apagado.",
+      "O pulso 1 vai direto para a porta OR, reforçando a saída 1 pela segunda entrada sem passar pelo inversor NOT.",
+      "O NOT transforma 1 em 0, zerando uma das entradas da porta AND; com isso a porta AND passa a enviar 0 para a porta OR, fazendo a saída cair de 1 para 0.",
+      "A porta AND ignora o sinal do inversor NOT porque a saída já estava travada em 1, exigindo desligar o computador para zerar o bit.",
+      "A saída alterna rapidamente entre 0 e 1 indefinidamente enquanto a entrada superior permanecer em 0."
+    ],
+    "correct": 2,
+    "explanations": [
+      "ERRADA: Um inversor NOT sempre inverte 1 para 0 (jamais transforma 1 em 1).",
+      "ERRADA: Quem vai direto para a porta OR é a entrada SUPERIOR; a entrada inferior passa obrigatoriamente pelo inversor NOT antes da AND.",
+      "CERTA: É o rastreio exato do Slide 15/27! Entrada inferior = 1 → NOT(1) = 0 → AND(1, 0) = 0 → OR(0, 0) = 0 (reseta o bit armazenado para 0).",
+      "ERRADA: O flip-flop não precisa ser desligado para mudar de 1 para 0 — basta enviar o pulso na entrada inferior (Reset).",
+      "ERRADA: Com entrada inferior=1 e superior=0, o circuito estabiliza em 0 de forma determinística, sem oscilar."
+    ]
+  },
+  {
+    "id": "db-19",
+    "module": "4. Portas Lógicas e Memória",
+    "moduleId": "mod4",
+    "slideRef": "Pasta FC — Slides 21, 22 e 23/27 (Organização da RAM, Células e Endereços)",
+    "stem": "Sobre a organização física e lógica da Memória Principal (RAM) nos Slides 21 a 23/27 da pasta 'FC', assinale a alternativa CORRETA:",
+    "options": [
+      "Cada célula típica armazena 4 bits (meio byte), sendo a sigla RAM referente a 'Read Always Memory' por não depender de energia elétrica.",
+      "Um único flip-flop armazena 1 byte completo (8 bits), razão pela qual apenas 1.024 flip-flops formam 1 Kilobyte de RAM.",
+      "A memória principal não possui endereços individuais para cada byte, acessando sempre blocos inteiros de 1.024 bytes por leitura sequencial.",
+      "Pequenos computadores como fornos de micro-ondas possuem algumas centenas de células; cada célula típica tem 8 bits (1 byte) e recebe um identificador único chamado endereço.",
+      "Grandes computadores dispensam endereçamento na RAM porque acessam as células pela ordem física em que os programas foram gravados."
+    ],
+    "correct": 3,
+    "explanations": [
+      "ERRADA: Uma célula típica tem 8 bits = 1 byte (Slide 22/27); RAM é Random Access Memory e EXIGE energia elétrica (volátil).",
+      "ERRADA: Pelo Slide 21/27, cada flip-flop armazena apenas 1 BIT por vez, logo 1 KB (1.024 bytes) exige 8.192 flip-flops.",
+      "ERRADA: Acesso em blocos grandes ou sequencial pertence a armazenamento em massa/fitas; na RAM cada célula tem endereço individual de acesso aleatório.",
+      "CERTA: Reproduz fielmente os Slides 22 e 23/27: exemplo do micro-ondas, tamanho típico de 8 bits (1 byte) por célula e atribuição de endereço único a cada célula.",
+      "ERRADA: Quanto maior a memória (bilhões de células), mais indispensável é o endereço único de cada célula."
+    ]
+  },
+  {
+    "id": "db-20",
+    "module": "4. Portas Lógicas e Memória",
+    "moduleId": "mod4",
+    "slideRef": "Pasta FC — Slide 25/27 (Medição da Capacidade em Potências de 2)",
+    "stem": "Por que a comunidade da computação adotou o prefixo 'quilo' para representar 1.024 células na medição da Memória Principal (Slide 25/27)?",
+    "options": [
+      "Porque os primeiros chips de RAM possuíam exatamente 1.000 células decimais mais 24 células extras reservadas para a ROM BIOS.",
+      "Porque 1.024 equivale a 10³ + 24, uma convenção criada pelos fabricantes de discos magnéticos para arredondar setores de 512 bytes.",
+      "Porque os processadores antigos de 16 bits só conseguiam endereçar no máximo 1.024 células de memória principal.",
+      "Porque cada célula de memória principal possui 10 bits de dados e 2 bits de paridade, totalizando 1.024 combinações.",
+      "Porque a representação binária torna conveniente projetar o total de células como potência de dois (2¹⁰ = 1.024) e, por 1.024 ser próximo a 1.000, adotou-se o prefixo quilo."
+    ],
+    "correct": 4,
+    "explanations": [
+      "ERRADA: O número 1.024 não vem de '1.000 + 24 células para BIOS', mas sim da potência binária 2¹⁰.",
+      "ERRADA: Embora 512 × 2 = 1.024, o Slide 25/27 explica a adoção pela conveniência da base 2 (2¹⁰ = 1.024) no projeto de memória principal.",
+      "ERRADA: 16 bits endereçam até 2¹⁶ = 65.536 posições (64 KB), muito acima de 1.024.",
+      "ERRADA: Células típicas têm 8 bits (1 byte = 256 combinações), não 10 bits.",
+      "CERTA: Corresponde literalmente aos três pontos do Slide 25/27 da pasta 'FC'."
+    ]
+  },
+  {
+    "id": "db-21",
+    "module": "5. Hardware, CPU e Placa-Mãe",
+    "moduleId": "mod5",
+    "slideRef": "Pasta FC — Slides 8, 9 e 43/61 (Periféricos de Entrada, Saída e Mistos)",
+    "stem": "Considerando a divisão dos periféricos de E/S (I/O) nos Slides 8, 9 e 43/61, assinale a alternativa que agrupa CORRETAMENTE dispositivos de Entrada, Saída e Mistos (Entrada e Saída simultâneas):",
+    "options": [
+      "Entrada: teclado, mouse e scanner | Saída: monitor comum, plotter e impressora | Mistos: monitor touch-screen, placa de rede, roteador e pendrive.",
+      "Entrada: teclado e plotter | Saída: monitor comum e scanner | Mistos: impressora laser e mouse.",
+      "Entrada: microfone e monitor touch-screen | Saída: roteador e impressora matricial | Mistos: teclado e scanner.",
+      "Entrada: câmera e impressora jato de tinta | Saída: placa de rede e DVD | Mistos: plotter e microfone.",
+      "Entrada: mouse e DVD | Saída: teclado e monitor comum | Mistos: scanner e impressora laser."
+    ],
+    "correct": 0,
+    "explanations": [
+      "CERTA: Corresponde exatamente aos exemplos citados nos Slides 8, 9 e 43/61 (incluindo o destaque para dispositivos que são entrada e saída ao mesmo tempo).",
+      "ERRADA: Plotter é exclusivamente de SAÍDA (Slide 8 e 43/61) e scanner é exclusivamente de ENTRADA.",
+      "ERRADA: Monitor touch-screen e roteador são MISTOS; teclado e scanner são apenas de ENTRADA.",
+      "ERRADA: Impressora jato de tinta e plotter são de SAÍDA; placa de rede e DVD são MISTOS.",
+      "ERRADA: Teclado é de ENTRADA (não saída); scanner e impressora laser não são mistos."
+    ]
+  },
+  {
+    "id": "db-22",
+    "module": "5. Hardware, CPU e Placa-Mãe",
+    "moduleId": "mod5",
+    "slideRef": "Pasta FC — Slides 12, 13, 20 e 21/61 & Prova 2 (CPU, UC, ULA, Registradores e Clock)",
+    "stem": "Em uma questão clássica sobre a CPU (Slides 12–21/61), qual alternativa descreve SEM NENHUM ERRO o funcionamento da UC, ULA, Registradores e System Clock?",
+    "options": [
+      "A CPU reconhece 0, 1 e hexadecimal; a UC controla as unidades e a ULA executa operações lógicas e aritméticas com registradores de 16, 32 ou 64 bits.",
+      "A CPU forma com a Memória Principal o Sistema Central; reconhece apenas 0 e 1; o System Clock gera ciclos de sincronização; a UC controla o programa, ULA, memórias e E/S; e a ULA executa operações (+, -, *, /, NOT, AND, OR) usando registradores limitados.",
+      "A CPU reconhece apenas 0 e 1; o System Clock informa a hora exata ao usuário; a UC controla memórias e E/S, e a ULA atua como calculadora do processador.",
+      "A ULA controla o programa em execução e os periféricos de E/S, acionando a UC sempre que precisa somar ou subtrair valores armazenados na RAM.",
+      "O tamanho da palavra da CPU é medido em gigabytes pela capacidade da Cache L3, uma vez que a ULA não possui registradores internos."
+    ],
+    "correct": 1,
+    "explanations": [
+      "ERRADA: Pegadinha clássica! A CPU reconhece SOMENTE 0 e 1 (nunca hexadecimal nativamente).",
+      "CERTA: Todas as cinco afirmações estão 100% alinhadas aos Slides 12, 13, 20 e 21/61.",
+      "ERRADA: O System Clock gera ciclos de sincronismo para a CPU, e não a hora do relógio ao usuário.",
+      "ERRADA: Inverteu UC com ULA! É a UC que controla o programa/E/S e aciona a ULA (Slide 20–21/61).",
+      "ERRADA: Pelo Slide 21/61, tamanho do registrador = tamanho da palavra (16, 32 ou 64 bits), e a ULA possui sim registradores internos."
+    ]
+  },
+  {
+    "id": "db-23",
+    "module": "5. Hardware, CPU e Placa-Mãe",
+    "moduleId": "mod5",
+    "slideRef": "Pasta FC — Slides 24 a 31/61 (ROM, BIOS, POST, SETUP e UEFI)",
+    "stem": "Sobre a Memória ROM, o processo de inicialização (BIOS, POST e SETUP) e a transição para o padrão UEFI (Slides 24 a 31/61), assinale a alternativa CORRETA:",
+    "options": [
+      "O padrão UEFI foi criado e permanece controlado exclusivamente pela Intel para impedir a instalação de sistemas operacionais antigos, exigindo uso restrito do teclado.",
+      "A ROM é volátil e mais rápida que a RAM DDR4; nela fica o POST, um software que só é acionado depois que o Windows ou Linux já assumiram o controle.",
+      "A ROM é não-volátil e guarda o firmware BIOS/UEFI; ao ligar o micro, aciona-se o POST (autoteste que alerta falhas com beeps/mensagens) e checa-se o SETUP; o UEFI (especificação conjunta de 2007) traz interface gráfica com mouse e emulação de BIOS para SOs antigos.",
+      "Depois que o Sistema Operacional assume o controle da máquina, a ROM BIOS é apagada da placa-mãe e deixa de fornecer qualquer informação ao SO.",
+      "O POST é a bateria física da placa-mãe responsável por energizar a memória RAM quando o computador está fora da tomada."
+    ],
+    "correct": 2,
+    "explanations": [
+      "ERRADA: Três falsidades frente aos Slides 29–31/61! O UEFI é gerenciado por fórum da indústria (AMD, Intel, Microsoft — não exclusivo da Intel), permite mouse e OFERECE emulação de BIOS para SOs antigos.",
+      "ERRADA: A ROM é NÃO-VOLÁTIL e MAIS LENTA que a RAM (Slide 24/61); e o POST roda logo ao ligar, ANTES do boot do SO.",
+      "CERTA: Sintetiza com perfeição os Slides 24 a 31/61 da pasta 'FC'.",
+      "ERRADA: O Slide 27/61 afirma expressamente: 'Mesmo depois que o SO assume o controle, o BIOS continua suprindo informações a ele.'",
+      "ERRADA: POST significa Power-On Self Test (autoteste de inicialização, Slide 25/61), não é bateria (a bateria CR2032 alimenta o CMOS)."
+    ]
+  },
+  {
+    "id": "db-24",
+    "module": "5. Hardware, CPU e Placa-Mãe",
+    "moduleId": "mod5",
+    "slideRef": "Pasta FC — Slides 33 a 37/61 (Memória Cache SRAM L1, L2 e L3)",
+    "stem": "A Memória Cache foi introduzida nos PCs (a partir do 80386) para compensar o fato de a RAM ser mais lenta que a CPU. Sobre seus níveis e parâmetros (Slides 33 a 37/61), é CORRETO afirmar:",
+    "options": [
+      "São memórias não-voláteis de baixo custo baseadas em Flash; a L1 fica na placa-mãe externa e a L3 fica dentro dos registradores da ULA.",
+      "A ULA controla diretamente a Cache através de canais DMA ligados ao disco rígido, sem qualquer participação da Unidade de Controle (UC).",
+      "Quanto mais distante a Cache estiver do processador, maior será o desempenho e menor será o custo por bit, motivo pelo qual a L1 é maior em megabytes que a L3.",
+      "São memórias RAM estáticas (SRAM) voláteis de altíssima velocidade (ex.: 5 a 7 ns) e alto custo; a L1 é interna à CPU (≤ 256 KB), a L2 fica muito próxima/pastilha (≤ 2048 KB) e a L3 acompanha externamente alguns processadores.",
+      "A memória Cache substituiu completamente a RAM DDR3/DDR4 nos computadores atuais por ter capacidade padrão entre 8 GB e 16 GB."
+    ],
+    "correct": 3,
+    "explanations": [
+      "ERRADA: Cache é VOLÁTIL, de ALTO custo, baseada em SRAM (não Flash), e L1 é interna à CPU (não externa na placa-mãe).",
+      "ERRADA: Pelo Slide 33/61, quem controla o acesso à Cache e à RAM é a UC, e o DMA liga a RAM aos HDs.",
+      "ERRADA: O Slide 36/61 ensina o oposto: quanto MAIS PRÓXIMA do processador, melhor o desempenho (e L1 é menor em capacidade que L2/L3).",
+      "CERTA: Contempla com exatidão todos os parâmetros dos Slides 33 a 37/61.",
+      "ERRADA: Cache atual de mercado fica na faixa de 8 MB a 16 MB (Slide 35/61), não 8 GB a 16 GB."
+    ]
+  },
+  {
+    "id": "db-25",
+    "module": "5. Hardware, CPU e Placa-Mãe",
+    "moduleId": "mod5",
+    "slideRef": "Pasta FC — Slides 40 a 56/61 (Chipset Ponte Norte/Sul, Barramentos e SSD vs HD)",
+    "stem": "Analise o funcionamento integrado da Placa-Mãe (Chipset e Barramentos) e das unidades SSD vs. HD nos Slides 40 a 56/61. Assinale a alternativa CORRETA:",
+    "options": [
+      "A Ponte Sul do Chipset controla circuitos de alta velocidade (RAM, Cache externa e AGP), enquanto a Ponte Norte controla portas lentas como ISA, USB e CMOS.",
+      "Os barramentos de expansão USB e AGP conectam exclusivamente a ULA aos registradores internos dentro do chip do processador.",
+      "O barramento ISA (32/64 bits) foi criado em 1993 para substituir o obsoleto barramento PCI de 16 bits e acelerar placas de vídeo.",
+      "Entre as desvantagens do SSD frente ao HD estão o alto ruído mecânico, o maior consumo elétrico e a sensibilidade extrema a impactos físicos.",
+      "Os três canais de barramento são: Dados (onde ocorrem trocas de dados em 16/32/64 bits), Endereços (indica onde ler/gravar) e Controle (regula as funções); a Ponte Norte cuida da alta velocidade (memórias, PCI/AGP) e a Ponte Sul cuida da menor velocidade (ISA, USB, CMOS)."
+    ],
+    "correct": 4,
+    "explanations": [
+      "ERRADA: Trocou Ponte Norte com Ponte Sul (Slides 46 e 47/61)!",
+      "ERRADA: USB e AGP são barramentos externos/de expansão da placa-mãe para periféricos e vídeo, nunca ligações internas entre ULA e registradores.",
+      "ERRADA: Inverteu! O ISA (16 bits) era o antigo; o PCI (32/64 bits) é que foi criado em 1993 para substituir o ISA (Slide 52/61), e para vídeo criou-se o AGP em 1997.",
+      "ERRADA: Ruído, alto consumo e fragilidade a impacto são problemas do HD mecânico — para o SSD, tudo isso são VANTAGENS (Slide 41/61). As desvantagens do SSD são vida útil finita das células e custo/GB maior (Slide 42/61).",
+      "CERTA: Reúne com precisão os Slides 46, 47, 50 e 56/61 sobre Chipset e os três barramentos principais."
+    ]
+  },
+  {
+    "id": "db-26",
+    "module": "6. Armazenamentos em Massa",
+    "moduleId": "mod6",
+    "slideRef": "Pasta FC — Slides 3 a 6/20 (Memória de Massa vs. RAM e On-line/Off-line)",
+    "stem": "Sobre os sistemas de armazenamento em massa (Slides 3 a 6/20), qual alternativa apresenta simultaneamente as vantagens corretas sobre a RAM, a principal desvantagem tradicional e o sentido técnico de 'on-line'?",
+    "options": [
+      "Vantagens: menor volatilidade, grandes capacidades, baixo custo e removibilidade para arquivamento; Desvantagem: requer movimentação mecânica (muito mais lenta que a RAM eletrônica); On-line: conectado e disponível à máquina sem intervenção humana.",
+      "Vantagens: maior volatilidade e velocidade eletrônica superior à RAM; Desvantagem: custo altíssimo por byte; On-line: dispositivo conectado à Internet via fibra óptica.",
+      "Vantagens: acesso exclusivamente sequencial sem necessidade de endereçamento; Desvantagem: perde tudo ao faltar energia elétrica; On-line: mídia guardada em cofre fora do gabinete.",
+      "Vantagens: substitui a Cache L1 dentro da CPU; Desvantagem: não permite remover mídias como CDs, DVDs ou fitas da máquina; On-line: qualquer dispositivo ligado por cabo USB mesmo que desligado.",
+      "Vantagens: ausência de qualquer movimentação mecânica em HDs e fitas; Desvantagem: capacidade máxima limitada a 512 KB; On-line: uso exclusivo de memória virtual."
+    ],
+    "correct": 0,
+    "explanations": [
+      "CERTA: Traduz literalmente os Slides 4, 5 e 6/20 do deck de Armazenamento em Massa.",
+      "ERRADA: Memórias de massa têm MENOR volatilidade (são não-voláteis), MENOR custo por byte e 'on-line' nos slides significa acoplado à máquina, não conectado à Internet.",
+      "ERRADA: Perder dados sem energia é característica da RAM volátil; mídia guardada fora da máquina é OFF-LINE.",
+      "ERRADA: Mídias como CDs, DVDs, fitas e pendrives são justamente removíveis para arquivamento (Slide 4/20).",
+      "ERRADA: HDs e fitas possuem movimentação mecânica (Slide 6/20) e capacidades muito superiores a 512 KB."
+    ]
+  },
+  {
+    "id": "db-27",
+    "module": "6. Armazenamentos em Massa",
+    "moduleId": "mod6",
+    "slideRef": "Pasta FC — Slides 7 a 10/20 (Sistemas Magnéticos: Trilhas, Cilindros e Setores)",
+    "stem": "Em um disco rígido magnético composto por vários pratos empilhados em um eixo comum (Slides 7 a 10/20), assinale a alternativa CORRETA sobre sua geometria de gravação:",
+    "options": [
+      "Os setores localizados nas trilhas mais externas armazenam mais bits do que os setores das trilhas próximas ao eixo central, variando de 64 bytes a 4 MB.",
+      "As cabeças movem-se em uníssono entre os discos; cada cabeça percorre um círculo chamado trilha; o conjunto de trilhas acessíveis a cada reposicionamento chama-se cilindro; e cada trilha divide-se em setores de igual capacidade (512 bytes a poucos KB).",
+      "Cada prato possui uma cabeça que se move de forma independente das demais; o arco percorrido no giro chama-se cilindro e o conjunto vertical chama-se trilha.",
+      "A gravação magnética dispensa rotação do disco e cabeças móveis, pois os bits ficam capturados em compartimentos estáticos de dióxido de silício.",
+      "Um cilindro corresponde a um único setor de 512 bytes localizado obrigatoriamente na face superior do primeiro disco."
+    ],
+    "correct": 1,
+    "explanations": [
+      "ERRADA: Pegadinha clássica do Slide 10/20! O slide afirma textualmente que 'TODOS os setores em um disco contêm o mesmo número de bits (512 bytes até alguns poucos KB)'.",
+      "CERTA: Reúne com precisão absoluta todas as definições dos Slides 7, 8, 9 e 10/20.",
+      "ERRADA: As cabeças movem-se EM UNÍSSONO (Slide 8/20), o círculo é a TRILHA e o conjunto vertical acessível num posicionamento é o CILINDRO (Slide 9/20).",
+      "ERRADA: Compartimentos de dióxido de silício pertencem à tecnologia FLASH (Slide 11/20), não aos discos magnéticos.",
+      "ERRADA: Um cilindro engloba todo o conjunto de trilhas alinhadas nos múltiplos discos do eixo comum."
+    ]
+  },
+  {
+    "id": "db-28",
+    "module": "6. Armazenamentos em Massa",
+    "moduleId": "mod6",
+    "slideRef": "Pasta FC — Slides 11, 12 e 13/20 (Drives Flash: SiO₂, Byte vs. Bloco e RAM)",
+    "stem": "Por que as tecnologias atuais de Memória Flash não são adequadas para substituir a Memória Principal (RAM) de uso geral, apesar de também permitirem acesso em unidades de 1 byte?",
+    "options": [
+      "Porque a memória flash é volátil e perde os elétrons presos no dióxido de silício após poucos segundos sem energia elétrica.",
+      "Porque a leitura de dados na flash exige movimentação mecânica de cabeças em uníssono, tornando-a igual em lentidão aos discos magnéticos.",
+      "Porque os dados precisam ser apagados em blocos maiores e apagar repetidamente estraga aos poucos os compartimentos de dióxido de silício, incompatível com conteúdo alterado muitas vezes por segundo.",
+      "Porque a memória flash só permite gravar dados uma única vez na fábrica (somente leitura como a ROM), jamais permitindo regravação.",
+      "Porque os compartimentos de dióxido de silício exigem temperatura abaixo de 0°C para reter bits por mais de alguns dias."
+    ],
+    "correct": 2,
+    "explanations": [
+      "ERRADA: Pelo Slide 11/20, os compartimentos de dióxido de silício mantêm os elétrons presos POR MUITOS ANOS sem energia (é não-volátil!).",
+      "ERRADA: Memória flash não tem nenhuma parte mecânica nem cabeças móveis.",
+      "CERTA: Reproduz exatamente a explicação causal dos Slides 12 e 13/20 (leitura em byte vs. apagamento em bloco maior + desgaste gradual do dióxido de silício).",
+      "ERRADA: A flash permite múltiplas regravações; o limite é o desgaste gradual ao apagar repetidamente os blocos.",
+      "ERRADA: Pelo contrário, dispositivos flash/SSD funcionam bem mesmo em ambientes quentes (até ~70°C nos slides de SSD)."
+    ]
+  },
+  {
+    "id": "db-29",
+    "module": "6. Armazenamentos em Massa",
+    "moduleId": "mod6",
+    "slideRef": "Pasta FC — Slides 14, 15 e 16/20 (Choques Físicos vs. Prazo Realmente Longo)",
+    "stem": "Comparando Drives Flash portáteis (pen drives) com sistemas magnéticos e discos ópticos (CD, DVD, Blu-Ray) nos Slides 14 a 16/20, assinale a afirmação CORRETA:",
+    "options": [
+      "Drives flash são altamente sensíveis a choques físicos, mas superam amplamente CDs, DVDs e Blu-Rays em confiabilidade para arquivamento de prazo realmente longo.",
+      "Drives flash portáteis só funcionam no modo on-line permanente, sendo impossível desconectá-los do computador sem perder os elétrons armazenados.",
+      "Discos ópticos e magnéticos são mais resistentes a impactos físicos em movimento do que cartões e drives de memória flash.",
+      "Drives flash são insensíveis a choques físicos (ideais para dispositivos móveis e dados off-line), porém a vulnerabilidade de seus minúsculos compartimentos torna-os menos confiáveis que discos ópticos (CD, DVD, Blu-Ray) para prazo realmente longo.",
+      "A capa removível dos drives flash de 7,5 cm serve para impedir que a luz ambiente apague os compartimentos internos de dióxido de silício."
+    ],
+    "correct": 3,
+    "explanations": [
+      "ERRADA: Inverteu as duas propriedades dos Slides 14 e 16/20.",
+      "ERRADA: Os Slides 15–16/20 destacam que são facilmente conectados/desconectados e ideais para armazenamento OFF-LINE.",
+      "ERRADA: É o oposto (Slide 14/20): a flash é insensível a choques físicos em contraste com os sistemas magnéticos e ópticos.",
+      "CERTA: Cobre fielmente os Slides 14 e 16/20: imunidade a choques físicos (vantagem em portáteis) e menor confiabilidade que discos ópticos (CD, DVD, Blu-Ray) no arquivamento de prazo realmente longo.",
+      "ERRADA: Pelo Slide 15/20, a capa removível protege o CONECTOR ELÉTRICO quando o drive estiver off-line."
+    ]
+  },
+  {
+    "id": "db-30",
+    "module": "6. Armazenamentos em Massa",
+    "moduleId": "mod6",
+    "slideRef": "Pasta FC — Slides 17, 18 e 19/20 (Cartões SD, SDHC e SDXC)",
+    "stem": "Sobre as gerações de cartões de memória Secure Digital (SD, SDHC e SDXC) detalhadas nos Slides 17 e 18/20 da pasta 'FC', assinale a correspondência EXATA de siglas e capacidades:",
+    "options": [
+      "SD: disponível apenas em tamanho grande (sem mini/micro) | SDHC: exclusivo para servidores | SDXC: até 32 GB.",
+      "SD: até 4 GB | SDHC (Alta Capacidade): até 64 GB | SDXC (Capacidade Estendida): limitado a 512 GB.",
+      "SD: até 512 MB | SDHC (Alta Capacidade): até 16 GB | SDXC (Capacidade Estendida): até 128 GB.",
+      "SD: até 32 GB | SDHC (Alta Capacidade): até 2 GB | SDXC (Capacidade Estendida): excede 1 PB.",
+      "SD: até 2 GB | SDHC (Alta Capacidade): até 32 GB | SDXC (Capacidade Estendida): pode exceder 1 TB."
+    ],
+    "correct": 4,
+    "explanations": [
+      "ERRADA: O Slide 17/20 menciona expressamente tamanhos menores (mini e micro) e o Slide 19/20 mostra uso em câmeras, smartphones e GPS.",
+      "ERRADA: Pegadinha numérica comum! Os limites oficiais nos slides são 2 GB (SD) e 32 GB (SDHC), não 4 GB e 64 GB.",
+      "ERRADA: Subestimou todas as faixas de capacidade descritas nos Slides 17–18/20.",
+      "ERRADA: Inverteu SD (2 GB) com SDHC (32 GB) e exagerou SDXC para petabyte (nos slides: 'pode exceder um TB').",
+      "CERTA: Corresponde exatamente aos números e definições dos Slides 17 e 18/20 da pasta 'FC'!"
+    ]
+  },
+  {
+    "id": "db-31",
+    "module": "3. Bits e Armazenamentos",
+    "moduleId": "mod3",
+    "slideRef": "Pasta FC / Aula 07 — Conversão Decimal → Binário & Pesos Posicionais",
+    "stem": "Converta o número decimal 53 para a notação binária posicional (divisões sucessivas por 2) e depois para hexadecimal. Qual é o par CORRETO?",
+    "options": [
+      "110101₂ e 35₁₆",
+      "101101₂ e 2D₁₆",
+      "111001₂ e 39₁₆",
+      "110011₂ e 33₁₆",
+      "101011₂ e 2B₁₆"
+    ],
+    "correct": 0,
+    "explanations": [
+      "CERTA: 32 + 16 + 4 + 1 = 53 → 110101₂; agrupando em nibbles de 4 bits da direita para a esquerda: 0011 (3) e 0101 (5) = 35₁₆.",
+      "ERRADA: 101101₂ equivale a 32 + 8 + 4 + 1 = 45 (e 2D₁₆), não 53.",
+      "ERRADA: 111001₂ equivale a 32 + 16 + 8 + 1 = 57 (39₁₆).",
+      "ERRADA: 110011₂ equivale a 32 + 16 + 2 + 1 = 51 (33₁₆).",
+      "ERRADA: 101011₂ equivale a 32 + 8 + 2 + 1 = 43 (2B₁₆)."
+    ]
+  },
+  {
+    "id": "db-32",
+    "module": "4. Portas Lógicas e Memória",
+    "moduleId": "mod4",
+    "slideRef": "Pasta FC / Aula 08 — Portas Lógicas & Flip-Flop",
+    "stem": "Aplicando entradas binárias A = 1 e B = 1 simultaneamente às portas AND, OR e XOR, e considerando um circuito Flip-Flop em repouso (0, 0) guardando o bit 1, quais serão respectivamente as saídas das três portas e o estado do Flip-Flop?",
+    "options": [
+      "AND = 1, OR = 1, XOR = 1; Flip-Flop zera automaticamente para 0.",
+      "AND = 0, OR = 1, XOR = 0; Flip-Flop oscila entre 0 e 1.",
+      "AND = 1, OR = 1, XOR = 0; Flip-Flop mantém o bit 1 armazenado graças ao laço de realimentação.",
+      "AND = 1, OR = 0, XOR = 1; Flip-Flop mantém o bit apenas se estiver em 0.",
+      "AND = 0, OR = 0, XOR = 1; Flip-Flop exige pulso contínuo na entrada inferior para segurar 1."
+    ],
+    "correct": 2,
+    "explanations": [
+      "ERRADA: XOR de entradas IGUAIS (1,1) resulta em 0; além disso, em repouso (0,0) o Flip-Flop preserva o bit atual.",
+      "ERRADA: AND de (1,1) vale 1, e o Flip-Flop não oscila em repouso (0,0).",
+      "CERTA: Para (1,1), AND=1, OR=1 e XOR=0 (entradas iguais → 0); em repouso (0,0), o Flip-Flop sustenta indefinidamente o último bit gravado.",
+      "ERRADA: OR(1,1) é 1 e XOR(1,1) é 0.",
+      "ERRADA: Pulso na entrada inferior (0,1) zera o Flip-Flop para 0."
+    ]
+  },
+  {
+    "id": "db-33",
+    "module": "4. Portas Lógicas e Memória",
+    "moduleId": "mod4",
+    "slideRef": "Pasta FC / Aula 08 — Organização da Memória Principal (RAM)",
+    "stem": "Quantos bytes exatos possui uma memória de 4 KB na organização binária padrão dos slides, e qual propriedade garante que acessar o endereço 3.900 leve o mesmo tempo que acessar o endereço 2?",
+    "options": [
+      "4.000 bytes; Acesso Sequencial por fita.",
+      "4.096 bytes; Acesso Aleatório (RAM).",
+      "4.096 bits; Acesso em Bloco de dióxido de silício.",
+      "32.768 bytes; Acesso Volátil por registradores.",
+      "1.024 bytes; Acesso Associativo por setor magnético."
+    ],
+    "correct": 1,
+    "explanations": [
+      "ERRADA: Computadores usam potências de 2 (1 KB = 2¹⁰ = 1.024 B), e acesso sequencial exige percorrer células anteriores.",
+      "CERTA: 4 × 1.024 = 4.096 bytes, e a propriedade de Acesso Aleatório (Random Access) lê qualquer endereço diretamente em tempo equivalente.",
+      "ERRADA: 4 KB são 4.096 BYTES (ou 32.768 bits), não 4.096 bits.",
+      "ERRADA: 32.768 é o total de BITS em 4 KB (4.096 × 8), não de bytes.",
+      "ERRADA: 1.024 bytes corresponde a 1 KB, não 4 KB."
+    ]
+  },
+  {
+    "id": "db-34",
+    "module": "5. Hardware, CPU e Placa-Mãe",
+    "moduleId": "mod5",
+    "slideRef": "Pasta FC / Aula 09 — Ponte Norte, Ponte Sul, BIOS/UEFI e Cache",
+    "stem": "Durante a inicialização e operação do computador, qual associação entre componente e responsabilidade está INTEIRAMENTE correta segundo os slides de Hardware?",
+    "options": [
+      "Ponte Sul liga diretamente a CPU à memória RAM DDR4 e ao slot AGP/PCIe de vídeo de alta velocidade.",
+      "O programa POST testa os componentes na partida emitindo bips em erro; a Ponte Norte conecta vias rápidas (RAM/vídeo); e a Cache SRAM (~5–7 ns) acelera dados frequentes entre RAM e CPU.",
+      "A Cache L1/L2/L3 utiliza memória não-volátil igual à ROM para preservar o sistema operacional quando falta luz.",
+      "A UEFI surgiu em 1998 já incapaz de emular BIOS legado e abolindo completamente o uso de mouse no setup.",
+      "A pilha de botão CR2032 alimenta os módulos DDR4 para evitar que a RAM perca dados ao desligar o PC."
+    ],
+    "correct": 1,
+    "explanations": [
+      "ERRADA: Vias rápidas (CPU ↔ RAM ↔ AGP/PCIe) são conectadas pela PONTE NORTE; a Ponte Sul gerencia periféricos lentos (USB, discos, CMOS).",
+      "CERTA: Reúne com precisão os papéis de POST (beeps), Ponte Norte (alta velocidade) e Cache SRAM (~5–7 ns).",
+      "ERRADA: Cache (L1/L2/L3) é SRAM VOLÁTIL — apaga ao cortar energia.",
+      "ERRADA: A UEFI trouxe justamente interface gráfica com suporte a MOUSE no setup e emula BIOS legado para SOs antigos.",
+      "ERRADA: A bateria CR2032 mantém o relógio de tempo real e as configurações da CMOS/SETUP, nunca os dados da RAM principal."
+    ]
+  },
+  {
+    "id": "db-35",
+    "module": "6. Armazenamentos em Massa",
+    "moduleId": "mod6",
+    "slideRef": "Pasta FC / Aula 10 — Sistemas Magnéticos, Flash e Cartões SD",
+    "stem": "Comparando mídia magnética (HD), mídia óptica (Blu-Ray) e memória Flash (Pen drive / SDXC), assinale a alternativa CORRETA segundo os Slides 10–19/20:",
+    "options": [
+      "Os setores das trilhas externas de um HD contêm mais bits do que os setores das trilhas internas próximas ao eixo.",
+      "Cartões SD padrão suportam até 2 TB, enquanto cartões SDXC têm limite máximo de 2 GB.",
+      "Unidades Flash aprisionam elétrons em dióxido de silício (SiO₂) por anos e resistem a choques mecânicos, porém discos ópticos oferecem maior confiabilidade para arquivamento de longo prazo.",
+      "Na memória Flash, apagar 1 único byte ocorre isoladamente sem afetar células vizinhas nem causar desgaste ao dióxido de silício.",
+      "Dispositivos off-line são aqueles conectados permanentemente à placa-mãe sem necessidade de intervenção humana."
+    ],
+    "correct": 2,
+    "explanations": [
+      "ERRADA: Pelo Slide 10/20, TODOS os setores de um disco magnético têm o mesmo número de bits.",
+      "ERRADA: Inverteu as capacidades dos slides: SD ≤ 2 GB, SDHC ≤ 32 GB e SDXC > 1 TB até 2 TB.",
+      "CERTA: Traduz os Slides 11–18/20 — SiO₂ retém elétrons, Flash resiste a quedas, mas mídias ópticas são mais confiáveis em arquivamento prolongado.",
+      "ERRADA: A Flash lê em unidade de 1 byte, mas APAGA apenas em blocos inteiros, desgastando o SiO₂ gradualmente.",
+      "ERRADA: Estar conectado sem intervenção humana é a definição técnica de ON-LINE (Slide 5/20)."
+    ]
+  },
+  {
+    "id": "db-36",
+    "module": "7. Software & Org. Computadores",
+    "moduleId": "mod7",
+    "slideRef": "FC 2 / Aula 11 — Slides 3–6 (Arquitetura de Software e Tarefas do SO)",
+    "stem": "Na arquitetura em camadas apresentada na Aula 11 de FC 2, qual sequência organiza corretamente os níveis de baixo para cima e define o papel essencial do Sistema Operacional?",
+    "options": [
+      "Aplicativos → Utilitários → Básicos → Hardware; o SO serve exclusivamente para desenhar janelas sem gerenciar arquivos ou RAM.",
+      "Hardware → Básicos → Utilitários → Aplicativos; o SO gerencia processos, alocação de memória principal, sistema de arquivos e dispositivos de E/S (I/O).",
+      "Utilitários → Hardware → Aplicativos → Básicos; o SO substitui a ULA na realização de somas matemáticas.",
+      "Básicos → Hardware → Aplicativos → Utilitários; o SO é um aplicativo de uso específico voltado à contabilidade.",
+      "Hardware → Aplicativos → Tradutores → Utilitários; o SO pertence ao grupo dos antivírus de disco."
+    ],
+    "correct": 1,
+    "explanations": [
+      "ERRADA: A ordem está invertida e o SO tem como funções principais gerenciar processos, RAM, arquivos e E/S.",
+      "CERTA: Reproduz exatamente o diagrama do Slide 3 e os Slides 5–6 sobre o Sistema Operacional como gerenciador de recursos.",
+      "ERRADA: O Hardware é sempre a camada mais inferior (base), e a ULA realiza operações aritméticas dentro da CPU.",
+      "ERRADA: O SO é Software Básico, não Aplicativo de uso específico.",
+      "ERRADA: Tradutores e SO compõem o Software Básico logo acima do Hardware."
+    ]
+  },
+  {
+    "id": "db-37",
+    "module": "7. Software & Org. Computadores",
+    "moduleId": "mod7",
+    "slideRef": "FC 2 / Aula 11 — Slides 7–13 (Multi-usuário, Time-sharing, Multitarefa e GUI)",
+    "stem": "Em um ambiente multiusuário onde vários terminais usam simultaneamente o mesmo computador, como a CPU atende a todos e qual vantagem a GUI oferece aos usuários finais?",
+    "options": [
+      "Por meio de Time-sharing (compartilhando ciclos de CPU na casa dos GHz entre estados Active e Ready); a GUI usa ícones, mouse, menus e janelas, eliminando a necessidade de lembrar sintaxe de comandos.",
+      "Instalando um processador separado para cada janela aberta; a GUI exige que o usuário decore códigos Assembly para clicar com o mouse.",
+      "Usando apenas sistemas monotarefa sem alternância de ciclos; a GUI funciona exclusivamente sem mouse ou ícones.",
+      "Pelo apagamento de blocos de memória Flash a cada segundo; a GUI impede a sobreposição de janelas na tela.",
+      "Bloqueando todos os dispositivos de I/O enquanto um único usuário digita; a GUI força uso exclusivo de linha de comando."
+    ],
+    "correct": 0,
+    "explanations": [
+      "CERTA: Traduz fielmente os Slides 7, 8, 10 e 13 da Aula 11 (Time-sharing em GHz + composição e papel da GUI).",
+      "ERRADA: No multiusuário, O MESMO processador é compartilhado por vários usuários via Time-sharing.",
+      "ERRADA: Monotarefa só executa uma atividade por vez; e ícones + mouse são pilares da GUI.",
+      "ERRADA: Janelas sobrepostas fazem parte da composição oficial da GUI (Slide 12).",
+      "ERRADA: Linha de comando sem menus/ícones caracteriza CLI, o oposto da GUI."
+    ]
+  },
+  {
+    "id": "db-38",
+    "module": "7. Software & Org. Computadores",
+    "moduleId": "mod7",
+    "slideRef": "FC 2 / Aula 11 — Slides 12–22 (Linguagens: Alto, Baixo Nível e Máquina)",
+    "stem": "Observe os exemplos dos slides: `0010 0001 1110`, `mov ax, [14]` e uma consulta em `SQL`/`Python`. A quais níveis de linguagem esses três exemplos pertencem, respectivamente?",
+    "options": [
+      "Alto nível, Linguagem de máquina e Baixo nível.",
+      "Linguagem de máquina (binário), Baixo nível (Assembly/mnemônicos) e Alto nível (próxima à linguagem humana).",
+      "Baixo nível, Alto nível e Código objeto `.class`.",
+      "Todos pertencem à Linguagem de Máquina interpretada.",
+      "Alto nível, GUI e Linguagem de Máquina."
+    ],
+    "correct": 1,
+    "explanations": [
+      "ERRADA: Trocou completamente os três níveis.",
+      "CERTA: Corresponde exatamente aos Slides 14, 15, 20, 21 e 22 da Aula 11.",
+      "ERRADA: `0010 0001 1110` é código binário de máquina, e `SQL`/`Python` são alto nível.",
+      "ERRADA: Mnemônicos e palavras humanas precisam ser traduzidos; só o código binário é executado diretamente pela CPU.",
+      "ERRADA: GUI é interface gráfica com usuário, não nível de linguagem de programação."
+    ]
+  },
+  {
+    "id": "db-39",
+    "module": "7. Software & Org. Computadores",
+    "moduleId": "mod7",
+    "slideRef": "FC 2 / Aula 11 — Slides 16–19 (Interpretador, Compilador e Montador)",
+    "stem": "Qual afirmação descreve CORRETAMENTE uma diferença apontada no Slide 19 ('Resumo dos tradutores') sobre detecção de erros e desempenho?",
+    "options": [
+      "O Interpretador aponta erro de sintaxe apenas após gerar o arquivo `.jar`, tendo desempenho superior ao do Compilador.",
+      "O Compilador detecta erros de sintaxe na hora (linha a linha) sem gerar arquivo de saída, enquanto o Montador gera o arquivo Objeto.",
+      "O Interpretador detecta erros de sintaxe e execução 'na hora' e tem menor desempenho; Compilador e Montador processam todas as instruções e entregam melhor desempenho de execução.",
+      "O Montador depende do Interpretador para anexar bibliotecas ao código-fonte não traduzido.",
+      "Compiladores nunca apresentam erros de execução depois de gerar o arquivo objeto."
+    ],
+    "correct": 2,
+    "explanations": [
+      "ERRADA: O Interpretador não gera arquivo `.jar` e tem desempenho MENOR que Compilador/Montador.",
+      "ERRADA: Apontar erro sem arquivo de saída é característica do Interpretador; o Compilador gera Objeto (`.class`) e o Montador gera Executável (`.jar`).",
+      "CERTA: Bate 100% com todas as linhas da tabela do Slide 19/37.",
+      "ERRADA: Na linha 'Dependência' do Slide 19, o Compilador relaciona-se ao Montador e o Montador ao Compilador — o Interpretador não tem dependência (`-`).",
+      "ERRADA: A tabela do Slide 19 aponta claramente 'Erro de execução: Execução' no Compilador e 'No executável' no Montador."
+    ]
+  },
+  {
+    "id": "db-40",
+    "module": "7. Software & Org. Computadores",
+    "moduleId": "mod7",
+    "slideRef": "FC 2 / Aula 11 — Slides 23–29 (Utilitários vs. Aplicativos)",
+    "stem": "Assinale a alternativa em que TODOS os exemplos correspondem fielmente às categorias indicadas nos Slides 23 a 29/37:",
+    "options": [
+      "Utilitário: Folha de pagamento | Aplicativo de Uso Geral: Desfragmentador de disco | Aplicativo Específico: WinZip.",
+      "Utilitário: Formatador, Antivírus e Backup Incremental | Aplicativo de Uso Geral: Planilhas e Editores de Texto | Aplicativo Específico: Controle de Estoque e Contabilidade.",
+      "Utilitário: Compilador Java | Aplicativo de Uso Geral: Firmware BIOS | Aplicativo Específico: Planilha eletrônica.",
+      "Utilitário: Hibernação | Aplicativo de Uso Geral: Folha de Pagamento | Aplicativo Específico: Navegador Web.",
+      "Todas as opções acima são classificadas como Software Básico."
+    ],
+    "correct": 1,
+    "explanations": [
+      "ERRADA: Misturou Aplicativo Específico (folha de pagamento) com Utilitários (desfragmentador, WinZip).",
+      "CERTA: Cada item está exatamente na categoria definida nos Slides 23–27.",
+      "ERRADA: Compilador é Software Básico (Tradutor) e BIOS é firmware na ROM.",
+      "ERRADA: Folha de pagamento é Aplicativo Específico; Navegador/Editor são de Uso Geral.",
+      "ERRADA: Software Básico limita-se ao SO e aos Tradutores."
+    ]
+  },
+  {
+    "id": "db-41",
+    "module": "7. Software & Org. Computadores",
+    "moduleId": "mod7",
+    "slideRef": "FC 2 / Aula 11 — Slides 31–32 (von Neumann e Unidade de Controle)",
+    "stem": "Em uma operação de soma com dois parâmetros executada na arquitetura de von Neumann, qual componente decodifica o código binário da instrução e por qual caminho os valores trafegam entre RAM e CPU?",
+    "options": [
+      "Quem decodifica é a Memória ROM; os valores trafegam exclusivamente pelo Barramento de Energia.",
+      "Quem decodifica é o Controlador de Periféricos; os dados vão direto da impressora para a ULA sem barramento.",
+      "Quem decodifica e comanda a execução é a Unidade de Controle (UC) da CPU; os dados trafegam pelo Barramento de Dados (acompanhados pelos barramentos de Endereço e Controle).",
+      "Quem decodifica é o aplicativo de backup incremental; a RAM só se comunica com a ROM.",
+      "Não existe decodificação em von Neumann porque instruções humanas em Java rodam sem conversão binária."
+    ],
+    "correct": 2,
+    "explanations": [
+      "ERRADA: A instrução é decodificada pela Unidade de Controle (UC) da CPU (Slide 32), e os três barramentos do Slide 31 são Controle, Endereço e Dados.",
+      "ERRADA: O Controlador de Periféricos gerencia dispositivos externos (mouse, impressora, HD), não a decodificação de instruções da CPU.",
+      "CERTA: Alinha perfeitamente o diagrama de von Neumann (Slide 31) com o texto sobre instruções da CPU (Slide 32).",
+      "ERRADA: Backup incremental é software utilitário em nível de usuário.",
+      "ERRADA: Toda operação da CPU possui código binário único de identificação (Slide 32)."
+    ]
+  },
+  {
+    "id": "db-42",
+    "module": "7. Software & Org. Computadores",
+    "moduleId": "mod7",
+    "slideRef": "FC 2 / Aula 11 — Slides 33–36 (RISC, CISC, MIPS e FLOPS)",
+    "stem": "Um supercomputador atual realiza trilhões a quatrilhões de operações de ponto flutuante por segundo (`teraFLOPS` e `petaFLOPS`). Sobre escalas FLOPS e tecnologias RISC/CISC (Slides 33–36), é CORRETO afirmar:",
+    "options": [
+      "teraFLOPS equivale a 10¹² e petaFLOPS a 10¹⁵ operações por segundo; processadores RISC (PowerPC, ARM) têm conjunto reduzido/otimizado de instruções e programas mais extensos que CISC (Intel, AMD).",
+      "teraFLOPS equivale a 10⁶ e petaFLOPS a 10⁹; processadores CISC nunca aceitam mais de 5 instruções distintas.",
+      "MIPS mede operações de ponto flutuante e é considerada pelos slides mais moderna que FLOPS.",
+      "RISC gera programas menores do que CISC porque armazena dezenas de instruções redundantes em hardware.",
+      "ARM e PowerPC são famílias exclusivas de arquitetura CISC usadas em placas-mãe de 1974."
+    ],
+    "correct": 0,
+    "explanations": [
+      "CERTA: Confere exatamente com a tabela de potências do Slide 36 e com os Slides 33–34 (RISC vs. CISC).",
+      "ERRADA: 10⁶ é megaFLOPS e 10⁹ é gigaFLOPS; e é o CISC quem possui conjunto AMPLO com redundância.",
+      "ERRADA: MIPS mede instruções por segundo; o Slide 35 destaca que FLOPS é mais moderna e significativa.",
+      "ERRADA: Pelo Slide 33, programas RISC são MAIS EXTENSOS; programas CISC são MENORES (Slide 34).",
+      "ERRADA: PowerPC e ARM são os dois exemplos oficiais de RISC citados no Slide 33."
+    ]
+  },
+  {
+    "id": "db-43",
+    "module": "7. Software & Org. Computadores",
+    "moduleId": "mod7",
+    "slideRef": "FC 2 / Aula 11 — Slide 37 (Microprocessador, Microcomputador e Microcontrolador)",
+    "stem": "Qual alternativa diferencia CORRETAMENTE Microprocessador, Microcomputador e Microcontrolador segundo o último slide da Aula 11?",
+    "options": [
+      "Microprocessador = computador completo com monitor; Microcomputador = apenas o chip sem placa; Microcontrolador = cabo serial externo.",
+      "Microprocessador = processador inteiro num único chip; Microcomputador = computador cuja CPU é um microprocessador; Microcontrolador = microprocessador + conversores AD e portas seriais/paralelas integrados para hardware embarcado.",
+      "Microprocessador e Microcontrolador são exatamente iguais, diferindo apenas pelo idioma inglês/português.",
+      "Microcontrolador não possui CPU interna, contendo apenas memória Flash para câmera digital.",
+      "Microcomputador é exclusivo de sistemas embarcados sem teclado nem tela."
+    ],
+    "correct": 1,
+    "explanations": [
+      "ERRADA: Inverteu Microprocessador com Microcomputador.",
+      "CERTA: Reproduz exatamente as três definições do Slide 37/37.",
+      "ERRADA: O Microcontrolador agrega no mesmo chip outros elementos integrados (conversores AD, portas seriais e paralelas).",
+      "ERRADA: O Microcontrolador É um microprocessador com periféricos integrados no chip.",
+      "ERRADA: Quem é voltado para hardware embarcado e sistemas portáteis de coleta é o Microcontrolador."
+    ]
+  },
+  {
+    "id": "db-44",
+    "module": "8. Redes e Internet",
+    "moduleId": "mod8",
+    "slideRef": "FC 2 / Aula 12 — Slides 3–4 (Elementos da Comunicação & Origem do OSI)",
+    "stem": "Quais são os 5 componentes essenciais representados no diagrama 'Elementos da Comunicação' e qual é a relação histórica entre o Modelo OSI e o TCP/IP?",
+    "options": [
+      "CPU, RAM, ROM, ULA e UC; o Modelo OSI foi criado em 2007 pela Microsoft para substituir a Internet.",
+      "Emissor, Receptor, Mensagem, Meio Físico e Protocolo; o Modelo OSI (ISO, 1977, 7 camadas) veio depois da realidade, tornando o TCP/IP o padrão de fato.",
+      "Barramento, Estrela, Anel, Malha e Repetidor; o Modelo OSI tem 3 camadas e domina todos os roteadores comerciais.",
+      "Simplex, Half-duplex, Full-duplex, LAN e WAN; não existe relação histórica entre OSI e TCP/IP.",
+      "Compilador, Montador, Interpretador, Protocolo e Fibra; o modelo TCP/IP tem 7 camadas e foi criado em 1977 pela ISO."
+    ],
+    "correct": 1,
+    "explanations": [
+      "ERRADA: CPU/RAM/ROM/ULA/UC pertencem à arquitetura interna do computador (von Neumann), não aos elementos de comunicação.",
+      "CERTA: Combina exatamente os diagramas e notas dos Slides 3 e 4 da Aula 12.",
+      "ERRADA: Barramento, Estrela, Anel e Malha são topologias (Slide 7), e o OSI tem 7 camadas.",
+      "ERRADA: Os três primeiros são modos de transmissão e os dois últimos são classificações por tamanho.",
+      "ERRADA: Quem foi criado em 1977 pela ISO com 7 camadas foi o Modelo OSI."
+    ]
+  },
+  {
+    "id": "db-45",
+    "module": "8. Redes e Internet",
+    "moduleId": "mod8",
+    "slideRef": "FC 2 / Aula 12 — Slide 5 (Camadas do Modelo OSI)",
+    "stem": "No Modelo OSI (7 camadas), se uma aplicação precisa garantir **criptografia/tradução de caracteres**, **autenticação de conexão** e **aspectos mecânicos/elétricos no cabo**, quais camadas respectivamente cuidam de cada tarefa?",
+    "options": [
+      "Física (1), Rede (3) e Transporte (4).",
+      "Aplicação (7), Enlace (2) e Rede (3).",
+      "Apresentação (6), Sessão (5) e Física (1).",
+      "Sessão (5), Apresentação (6) e Enlace (2).",
+      "Transporte (4), Física (1) e Apresentação (6)."
+    ],
+    "correct": 2,
+    "explanations": [
+      "ERRADA: Física não faz criptografia, e Transporte trata de QoS/sequenciamento.",
+      "ERRADA: Aplicação é o software final (browser/ERP) e Enlace faz controle de fluxo/erros.",
+      "CERTA: Criptografia/compressão/tradução = Apresentação; conexão/autenticação = Sessão; aspectos mecânicos e elétricos (Ethernet) = Física (Slide 5).",
+      "ERRADA: Trocou Sessão com Apresentação e colocou Enlace no lugar da camada Física.",
+      "ERRADA: Ordem e atribuições incorretas frente à tabela do Slide 5."
+    ]
+  },
+  {
+    "id": "db-46",
+    "module": "8. Redes e Internet",
+    "moduleId": "mod8",
+    "slideRef": "FC 2 / Aula 12 — Slides 5–6 (Mapeamento OSI ↔ TCP/IP)",
+    "stem": "No diagrama do Modelo TCP/IP apresentado no Slide 6 da Aula 12, as três camadas superiores do OSI (Aplicação, Apresentação e Sessão) condensam-se em qual camada, e quais protocolos identificam as camadas Transporte e Internet?",
+    "options": [
+      "Condensam-se na camada de Enlace; os protocolos identificadores são Ethernet e HTML.",
+      "Condensam-se na camada Física; os protocolos identificadores são Wi-Fi e Bluetooth.",
+      "Condensam-se na camada de Internet; os protocolos identificadores são MAC e CRC.",
+      "Condensam-se na camada de Aplicação; Transporte é associada ao TCP (QoS host-a-host) e Internet ao IP (inter-redes).",
+      "Permanecem separadas em 7 camadas distintas idênticas às da ISO."
+    ],
+    "correct": 3,
+    "explanations": [
+      "ERRADA: Enlace/Acesso à rede está na base da pilha (controle de fluxo e erros entre máquinas).",
+      "ERRADA: Camada Física lida com meio físico e aspectos elétricos/mecânicos.",
+      "ERRADA: Internet corresponde à camada de Rede do OSI (IP).",
+      "CERTA: Traduz com exatidão os rótulos e funções do diagrama comparativo do Slide 6.",
+      "ERRADA: O TCP/IP possui menos camadas ao agrupar Aplicação+Apresentação+Sessão."
+    ]
+  },
+  {
+    "id": "db-47",
+    "module": "8. Redes e Internet",
+    "moduleId": "mod8",
+    "slideRef": "FC 2 / Aula 12 — Slide 7 (Topologias Comuns de Rede)",
+    "stem": "Ao projetar uma rede corporativa local e um backbone resistente a rompimento de cabos, um analista escolhe ligar todas as estações a um switch central (no escritório) e múltiplos enlaces redundantes entre filiais. Quais duas topologias do Slide 7 ele utilizou?",
+    "options": [
+      "Anel (no escritório) e Barramento (entre filiais).",
+      "Estrela (no escritório, com nó central) e Malha (entre filiais, com caminhos redundantes).",
+      "Barramento (nó central) e Simplex (redundância múltipla).",
+      "WAN (no escritório) e Half-duplex (entre filiais).",
+      "Apenas Barramento em ambos os casos, pois Estrela não permite usar switches."
+    ],
+    "correct": 1,
+    "explanations": [
+      "ERRADA: Anel conecta em circuito fechado vizinho a vizinho, e Barramento usa um único cabo linear compartilhado.",
+      "CERTA: Estrela = todos os nós conectados a um concentrador central; Malha = múltiplos caminhos redundantes entre os nós (Slide 7).",
+      "ERRADA: Barramento não possui nó central e Simplex é modo de transmissão, não topologia.",
+      "ERRADA: WAN é tamanho geográfico e Half-duplex é modo de transmissão.",
+      "ERRADA: Pelo contrário, o switch/roteador central é justamente o núcleo típico da topologia Estrela (Slides 7 e 10)."
+    ]
+  },
+  {
+    "id": "db-48",
+    "module": "8. Redes e Internet",
+    "moduleId": "mod8",
+    "slideRef": "FC 2 / Aula 12 — Slides 8–10 (Redes Locais — LANs)",
+    "stem": "De acordo com o Slide 8 da Aula 12 ('Classificação pelo tamanho — LANs'), quais são os limites de distância e as três taxas padrão Ethernet citadas?",
+    "options": [
+      "10 km sem repetidor ou 100 km com repetidor; taxas de 1 Mbps, 2 Mbps e 5 Mbps.",
+      "Acima de 100 km sem fio; taxas exclusivas de 10 Tbps.",
+      "180 m sem usar repetidor ou até 10 km usando repetidores; taxas de 10 Mbps (Ethernet), 100 Mbps (Fast-Ethernet) e 1 Gbps (Gigabit).",
+      "10 a 100 km sem repetidores; exemplo típico de TV a cabo metropolitana.",
+      "Apenas 10 metros via cabo coaxial, incompatível com servidores ou roteadores Wi-Fi."
+    ],
+    "correct": 2,
+    "explanations": [
+      "ERRADA: Os valores oficiais do Slide 8 são 180 m sem repetidor / até 10 km com repetidores.",
+      "ERRADA: Acima de 100 km caracteriza uma WAN (Slide 11).",
+      "CERTA: Reproduz literalmente todos os números do Slide 8 sobre LANs.",
+      "ERRADA: 10 a 100 km e TV a cabo definem uma MAN (Slide 11).",
+      "ERRADA: Os Slides 9–10 ilustram LANs interligando clientes, servidores, tablets e smartphones via roteador Wi-Fi/switch."
+    ]
+  },
+  {
+    "id": "db-49",
+    "module": "8. Redes e Internet",
+    "moduleId": "mod8",
+    "slideRef": "FC 2 / Aula 12 — Slide 11 (MAN vs. WAN)",
+    "stem": "Uma rede cobre cerca de 45 km ligando bairros de uma cidade (similar à rede de TV a cabo), enquanto outra interconecta redes através de continentes (> 1.500 km, como a Internet). Como são classificadas, respectivamente?",
+    "options": [
+      "WAN e LAN.",
+      "MAN (Metropolitan Area Network, 10 a 100 km) e WAN (Wide Area Network, acima de 100 km).",
+      "LAN (180m) e MAN (10 a 100 km).",
+      "Ambas são LANs com repetidores em série.",
+      "Full-duplex e Half-duplex."
+    ],
+    "correct": 1,
+    "explanations": [
+      "ERRADA: Inverteu a escala de alcance.",
+      "CERTA: Corresponde exatamente ao Slide 11 da Aula 12 (MAN: 10 a 100 km, ex. TV a cabo; WAN: acima de 100 km, ex. Internet).",
+      "ERRADA: 45 km já entra na faixa de MAN (10–100 km), e 1.500 km excede 100 km (WAN).",
+      "ERRADA: LAN com repetidor chega até 10 km segundo o Slide 8.",
+      "ERRADA: Full-duplex e Half-duplex são modos de transmissão, não classificações por tamanho."
+    ]
+  },
+  {
+    "id": "db-50",
+    "module": "8. Redes e Internet",
+    "moduleId": "mod8",
+    "slideRef": "FC 2 / Aula 12 — Slides 13–15 (Simplex vs. Half-duplex vs. Full-duplex)",
+    "stem": "Em uma ligação telefônica convencional, duas pessoas conseguem falar e ouvir simultaneamente sem precisar dizer 'câmbio'. Qual modo de transmissão explica esse comportamento e qual seria o modo equivalente de um rádio FM comercial de música?",
+    "options": [
+      "Telefone = Half-duplex; Rádio FM = Full-duplex.",
+      "Telefone = Simplex; Rádio FM = Half-duplex.",
+      "Telefone = Full-duplex (duas direções ao mesmo tempo); Rádio FM = Simplex (uma única direção).",
+      "Ambos operam em modo Half-duplex porque usam ondas de rádio.",
+      "Telefone = Barramento; Rádio FM = Malha."
+    ],
+    "correct": 2,
+    "explanations": [
+      "ERRADA: Inverteu os modos: quem é simultâneo é Full-duplex, e transmissão unidirecional (rádio/TV) é Simplex.",
+      "ERRADA: Telefone não é unidirecional nem rádio FM permite resposta pelo mesmo canal.",
+      "CERTA: Traduz com exatidão os Slides 13 e 15 (Simplex = rádio/TV; Full-duplex = telefone; Half-duplex = rádio amador, um de cada vez).",
+      "ERRADA: Half-duplex transmite um de cada vez (ex.: rádio amador, Slide 14).",
+      "ERRADA: Barramento e Malha são topologias físicas/lógicas, não modos de transmissão."
+    ]
+  }
+]
