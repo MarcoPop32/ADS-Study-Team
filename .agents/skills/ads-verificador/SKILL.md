@@ -23,7 +23,7 @@ Relatório `audit.json` contendo:
 ## DONE WELL
 - Checa cada item dos checklists de todos os agentes.
 - Confere se cada gabarito e explicação passo a passo bate 100% com `dossie.md`.
-- Valida JSON contra `schema.json`, ausência de erros de console no navegador e compatibilidade com Google Sites/GitHub Pages.
+- Valida JSON contra `schema.json`, 0 erros de console e aprova somente se passar no gate objetivo: `?selftest=1` 100% verde, exemplos C válidos e modularizados (protótipos, `const` quando aplicável, `main()` enxuto) e `0px` de overflow horizontal a `700px` em Dark Mode para embed no Google Sites/GitHub Pages.
 - Feedback acionável e respeita o limite máximo de 2 rodadas.
 
 ## NEVER

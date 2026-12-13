@@ -101,6 +101,10 @@ def _create_agents() -> dict[str, Agent]:
         instruction=build_instruction(
             "ads-verificador",
             (
+                "GATE OBRIGATORIO DE AUDITORIA: so retorne status='APROVADO' quando confirmar "
+                "(1) ?selftest=1 100% aprovado e 0 erros de console/sintaxe C, "
+                "(2) exemplos C modularizados (prototipos, const quando aplicavel, main() enxuto) e "
+                "(3) 0px de overflow horizontal a 700px em Dark Mode (embed Google Sites). "
                 "Responda SEMPRE em JSON puro com as chaves: "
                 "status ('APROVADO' ou 'REPROVADO'), nota (0-100), "
                 "agente_responsavel ('pesquisador'|'conteudista'|'construtor'|'none'), "
