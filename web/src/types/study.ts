@@ -113,6 +113,8 @@ export const ATP_MODULES: AtpModuleMeta[] = [
   },
 ];
 
+export type CellVisualState = 'normal' | 'active' | 'modified' | 'eof';
+
 export interface MemoryCell {
   idx?: number;
   addr?: string;
@@ -120,6 +122,9 @@ export interface MemoryCell {
   val: string;
   tag?: string;
   active?: boolean;
+  changed?: boolean;
+  ptr?: boolean;
+  state?: CellVisualState;
   ptrs?: string[];
 }
 
@@ -133,8 +138,10 @@ export interface TracerStep {
   line: number;
   vars: Record<string, string>;
   note: string;
-  cells?: MemoryCell[];
-  grid?: string[][];
+  cells?: Array<MemoryCell | string | number>;
+  active?: number[];
+  ptrs?: Record<string, string>;
+  grid?: Array<Array<MemoryCell | string | number>>;
   active2d?: [number, number][];
 }
 

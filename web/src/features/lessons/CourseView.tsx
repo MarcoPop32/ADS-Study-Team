@@ -385,7 +385,7 @@ export function CourseView({
               {/* 3. Rastreio animado na memória */}
               {(lessonTab === 'completa' || lessonTab === 'rastreio') &&
                 (activeTopic.tracers && activeTopic.tracers.length > 0 ? (
-                  <MemoryTracer tracers={activeTopic.tracers} />
+                  <MemoryTracer key={activeTopic.id} tracers={activeTopic.tracers} />
                 ) : (
                   lessonTab === 'rastreio' && (
                     <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50/70 p-6 text-center text-sm text-slate-500 dark:border-slate-700 dark:bg-[#0A0F1C] dark:text-slate-400">

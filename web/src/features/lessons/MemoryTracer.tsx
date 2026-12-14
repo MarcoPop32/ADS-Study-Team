@@ -1,11 +1,24 @@
 import { useEffect, useId, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw } from 'lucide-react';
-import type { CodeTracer } from '../../types/study';
+import type { CodeTracer, MemoryCell, TracerStep } from '../../types/study';
 import { highlightCLine } from '../../components/ui/CodeBlock';
 
 interface MemoryTracerProps {
   tracers: CodeTracer[];
+}
+
+type CellTone = 'normal' | 'active' | 'modified' | 'eof' | 'ptr';
+
+interface NormalizedCell {
+  key: string;
+  label?: string;
+  addr?: string;
+  val: string;
+  tone: CellTone;
+  active: boolean;
+  ptrs?: string[];
+  isPtr?: boolean;
 }
 
 const SPEED_OPTIONS = [
@@ -15,6 +28,85 @@ const SPEED_OPTIONS = [
   { label: '2×', ms: 650 },
 ];
 
+const TONE_CLASS: Record<CellTone, string> = {
+  active:
+    'border-blue-500 bg-blue-50/90 shadow-sm shadow-blue-500/10 dark:border-blue-400/80 dark:bg-blue-950/45',
+  modified:
+    'border-amber-500/80 bg-amber-50/80 shadow-sm shadow-amber-500/10 dark:border-amber-400/80 dark:bg-amber-950/35',
+  eof:
+    'border-rose-500/70 bg-rose-50/80 dark:border-rose-500/70 dark:bg-rose-950/35',
+  ptr:
+    'border-violet-500/70 bg-violet-50/75 dark:border-violet-400/70 dark:bg-violet-950/35',
+  normal:
+    'border-slate-200 bg-white dark:border-slate-800 dark:bg-[#111829]',
+};
+
+function resolveObjectTone(cell: MemoryCell, forceActive = false): CellTone {
+  if (cell.state === 'eof') return 'eof';
+  if (cell.state === 'modified' || cell.changed) return 'modified';
+  if (cell.active || cell.state === 'active' || forceActive) return 'active';
+  if (cell.ptr) return 'ptr';
+  return 'normal';
+}
+
+function normalize1dCell(
+  raw: MemoryCell | string | number,
+  idx: number,
+  step: TracerStep,
+): NormalizedCell {
+  if (raw === null || typeof raw !== 'object') {
+    const isActive = Boolean(step.active?.includes(idx));
+    const ptrText = step.ptrs?.[String(idx)];
+    return {
+      key: `idx-${idx}`,
+      label: `[${idx}]`,
+      val: String(raw ?? ''),
+      tone: isActive ? 'active' : ptrText ? 'ptr' : 'normal',
+      active: isActive,
+      ptrs: ptrText ? [String(ptrText)] : undefined,
+    };
+  }
+
+  const tone = resolveObjectTone(raw);
+  return {
+    key: raw.addr ? `${raw.addr}-${raw.label ?? idx}` : raw.label ? `${raw.label}-${idx}` : `idx-${idx}`,
+    label: raw.label ?? raw.tag ?? `[${raw.idx ?? idx}]`,
+    addr: raw.addr ? String(raw.addr) : undefined,
+    val: String(raw.val ?? ''),
+    tone,
+    active: tone !== 'normal',
+    ptrs: Array.isArray(raw.ptrs) && raw.ptrs.length > 0 ? raw.ptrs.map(String) : undefined,
+    isPtr: Boolean(raw.ptr),
+  };
+}
+
+function normalize2dCell(
+  raw: MemoryCell | string | number,
+  r: number,
+  c: number,
+  active2dHit: boolean,
+): NormalizedCell {
+  if (raw === null || typeof raw !== 'object') {
+    const tone: CellTone = active2dHit ? 'active' : 'normal';
+    return {
+      key: `${r}-${c}`,
+      val: String(raw ?? ''),
+      tone,
+      active: active2dHit,
+    };
+  }
+
+  const tone = resolveObjectTone(raw, active2dHit);
+  return {
+    key: `${r}-${c}-${raw.label ?? ''}`,
+    label: raw.label ? String(raw.label) : undefined,
+    addr: raw.addr ? String(raw.addr) : undefined,
+    val: String(raw.val ?? ''),
+    tone,
+    active: tone !== 'normal',
+  };
+}
+
 export function MemoryTracer({ tracers }: MemoryTracerProps) {
   const uid = useId();
   const [activeIdx, setActiveIdx] = useState(0);
@@ -22,7 +114,10 @@ export function MemoryTracer({ tracers }: MemoryTracerProps) {
   const [playing, setPlaying] = useState(false);
   const [speedIdx, setSpeedIdx] = useState(1);
 
-  const tracer = tracers[activeIdx] ?? tracers[0];
+  const safeActiveIdx = activeIdx < tracers.length ? activeIdx : 0;
+  const tracer = tracers[safeActiveIdx] ?? tracers[0];
+  const stepsCount = tracer?.steps?.length ?? 0;
+  const safeStepIdx = stepsCount > 0 ? Math.min(stepIdx, stepsCount - 1) : 0;
 
   useEffect(() => {
     setStepIdx(0);
@@ -30,11 +125,11 @@ export function MemoryTracer({ tracers }: MemoryTracerProps) {
   }, [activeIdx, tracers]);
 
   useEffect(() => {
-    if (!playing || !tracer) return;
+    if (!playing || !tracer || stepsCount === 0) return;
     const ms = SPEED_OPTIONS[speedIdx]?.ms ?? 1450;
     const id = window.setInterval(() => {
       setStepIdx((prev) => {
-        if (prev >= tracer.steps.length - 1) {
+        if (prev >= stepsCount - 1) {
           setPlaying(false);
           return prev;
         }
@@ -42,31 +137,47 @@ export function MemoryTracer({ tracers }: MemoryTracerProps) {
       });
     }, ms);
     return () => window.clearInterval(id);
-  }, [playing, tracer, speedIdx]);
+  }, [playing, tracer, stepsCount, speedIdx]);
 
-  const step = tracer?.steps[stepIdx] ?? tracer?.steps[0];
-  const prevStep = stepIdx > 0 ? tracer?.steps[stepIdx - 1] : null;
+  const step = tracer?.steps?.[safeStepIdx] ?? tracer?.steps?.[0];
+  const prevStep = safeStepIdx > 0 ? tracer?.steps?.[safeStepIdx - 1] ?? null : null;
 
   const changedVarKeys = useMemo(() => {
     const changed = new Set<string>();
     if (!step || !prevStep) return changed;
     for (const [k, v] of Object.entries(step.vars ?? {})) {
-      if (prevStep.vars?.[k] !== v) changed.add(k);
+      if (String(prevStep.vars?.[k] ?? '') !== String(v ?? '')) changed.add(k);
     }
     return changed;
   }, [step, prevStep]);
 
+  const normalized1dCells = useMemo(() => {
+    if (!step?.cells) return [];
+    return step.cells.map((raw, ci) => normalize1dCell(raw, ci, step));
+  }, [step]);
+
+  const prev1dValues = useMemo(() => {
+    if (!prevStep?.cells) return [];
+    return prevStep.cells.map((raw, ci) => normalize1dCell(raw, ci, prevStep).val);
+  }, [prevStep]);
+
   if (!tracer || !step) return null;
 
-  const varEntries = Object.entries(step.vars ?? {});
+  const varEntries = Object.entries(step.vars ?? {}).map(
+    ([k, v]) => [String(k), typeof v === 'object' && v !== null ? JSON.stringify(v) : String(v ?? '')] as const,
+  );
+
   const isActive2d = (r: number, c: number) =>
-    Boolean(step.active2d?.some(([ar, ac]) => ar === r && ac === c));
+    Boolean(
+      Array.isArray(step.active2d) &&
+        step.active2d.some((pair) => Array.isArray(pair) && pair[0] === r && pair[1] === c),
+    );
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowRight') {
       e.preventDefault();
       setPlaying(false);
-      setStepIdx((p) => Math.min(tracer.steps.length - 1, p + 1));
+      setStepIdx((p) => Math.min(stepsCount - 1, p + 1));
     } else if (e.key === 'ArrowLeft') {
       e.preventDefault();
       setPlaying(false);
@@ -101,7 +212,7 @@ export function MemoryTracer({ tracers }: MemoryTracerProps) {
                   type="button"
                   onClick={() => setActiveIdx(i)}
                   className={`rounded-md px-3 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
-                    i === activeIdx
+                    i === safeActiveIdx
                       ? 'bg-white text-slate-900 shadow-xs dark:bg-blue-600 dark:text-white'
                       : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
                   }`}
@@ -158,7 +269,7 @@ export function MemoryTracer({ tracers }: MemoryTracerProps) {
                   )}
                   <span
                     className={`relative z-10 w-4 shrink-0 select-none text-xs ${
-                      isCurrent ? 'text-blue-400 font-bold' : 'text-transparent'
+                      isCurrent ? 'font-bold text-blue-400' : 'text-transparent'
                     }`}
                   >
                     ▸
@@ -185,32 +296,34 @@ export function MemoryTracer({ tracers }: MemoryTracerProps) {
                 Estado da Memória RAM
               </span>
               <span className="font-mono tabular-nums">
-                Passo {stepIdx + 1} de {tracer.steps.length}
+                Passo {safeStepIdx + 1} de {stepsCount}
               </span>
             </div>
 
-            {tracer.kind === '1d' && step.cells && (
+            {step.cells && normalized1dCells.length === 0 && (
+              <div className="rounded-lg border border-dashed border-slate-300 bg-white/60 px-4 py-5 text-center text-xs text-slate-500 dark:border-slate-700 dark:bg-[#111829]/50 dark:text-slate-400">
+                Nenhuma variável ou bloco alocado na memória ainda neste passo.
+              </div>
+            )}
+
+            {normalized1dCells.length > 0 && (
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                {step.cells.map((cell, ci) => {
-                  const prevVal = prevStep?.cells?.[ci]?.val;
-                  const valMutated = prevStep !== null && prevVal !== cell.val;
+                {normalized1dCells.map((cell, ci) => {
+                  const prevVal = prev1dValues[ci];
+                  const valMutated = prevStep !== null && prevVal !== undefined && prevVal !== cell.val;
                   return (
                     <motion.div
-                      key={cell.addr ?? cell.label ?? ci}
+                      key={cell.key}
                       layout
                       animate={{
                         scale: cell.active ? 1.02 : 1,
                       }}
                       transition={{ type: 'spring', stiffness: 420, damping: 30 }}
-                      className={`relative overflow-hidden rounded-xl border p-3 transition-colors duration-200 ${
-                        cell.active
-                          ? 'border-blue-500 bg-blue-50/90 shadow-sm shadow-blue-500/10 dark:border-blue-400/80 dark:bg-blue-950/45'
-                          : 'border-slate-200 bg-white dark:border-slate-800 dark:bg-[#111829]'
-                      }`}
+                      className={`relative overflow-hidden rounded-xl border p-3 transition-colors duration-200 ${TONE_CLASS[cell.tone]}`}
                     >
                       <div className="flex items-center justify-between gap-2 font-mono text-[11px] text-slate-500 dark:text-slate-400">
-                        <span className="font-semibold text-slate-700 dark:text-slate-300 truncate">
-                          {cell.label ?? `[${cell.idx ?? ci}]`}
+                        <span className="truncate font-semibold text-slate-700 dark:text-slate-300">
+                          {cell.label}
                         </span>
                         {cell.addr && <span className="tabular-nums opacity-80">{cell.addr}</span>}
                       </div>
@@ -244,45 +357,56 @@ export function MemoryTracer({ tracers }: MemoryTracerProps) {
                           ← {cell.ptrs.join(', ')}
                         </motion.div>
                       )}
+                      {cell.isPtr && !cell.ptrs && (
+                        <p className="mt-1 font-mono text-[10px] font-semibold text-violet-600 dark:text-violet-400">
+                          ponteiro (endereço)
+                        </p>
+                      )}
                     </motion.div>
                   );
                 })}
               </div>
             )}
 
-            {tracer.kind === '2d' && step.grid && (
+            {step.grid && step.grid.length > 0 && (
               <div className="overflow-x-auto">
                 <table className="w-full border-separate border-spacing-1.5 font-mono text-xs tabular-nums">
                   <tbody>
                     {step.grid.map((row, r) => (
                       <tr key={r}>
                         <td className="pr-2 text-[11px] text-slate-500">L{r}</td>
-                        {row.map((val, c) => {
-                          const hl = isActive2d(r, c);
-                          const prevVal = prevStep?.grid?.[r]?.[c];
-                          const mutated = prevStep !== null && prevVal !== val;
+                        {row.map((rawCell, c) => {
+                          const cell = normalize2dCell(rawCell, r, c, isActive2d(r, c));
+                          const prevRaw = prevStep?.grid?.[r]?.[c];
+                          const prevVal =
+                            prevRaw !== undefined ? normalize2dCell(prevRaw, r, c, false).val : undefined;
+                          const mutated = prevStep !== null && prevVal !== undefined && prevVal !== cell.val;
+
                           return (
-                            <td key={c} className="p-0">
+                            <td key={c} className="p-0 align-top">
                               <motion.div
-                                animate={{ scale: hl ? 1.04 : 1 }}
+                                animate={{ scale: cell.active ? 1.03 : 1 }}
                                 transition={{ type: 'spring', stiffness: 450, damping: 28 }}
-                                className={`rounded-lg border px-3 py-2.5 text-center font-bold transition-colors duration-200 ${
-                                  hl
-                                    ? 'border-blue-500 bg-blue-50 text-blue-900 dark:border-blue-400 dark:bg-blue-950/60 dark:text-blue-200'
-                                    : 'border-slate-200 bg-white text-slate-800 dark:border-slate-800 dark:bg-[#111829] dark:text-slate-200'
-                                }`}
+                                className={`rounded-lg border px-3 py-2 text-center transition-colors duration-200 ${TONE_CLASS[cell.tone]}`}
                               >
+                                {(cell.label || cell.addr) && (
+                                  <div className="mb-1 flex items-center justify-between gap-2 text-[10px] font-medium text-slate-500 dark:text-slate-400">
+                                    <span className="truncate">{cell.label ?? ''}</span>
+                                    {cell.addr && <span className="shrink-0 opacity-80">{cell.addr}</span>}
+                                  </div>
+                                )}
+
                                 <AnimatePresence mode="popLayout" initial={false}>
-                                  <motion.span
-                                    key={`${r}-${c}-${val}`}
+                                  <motion.div
+                                    key={`${r}-${c}-${cell.val}`}
                                     initial={mutated ? { opacity: 0, y: 6 } : false}
                                     animate={{ opacity: 1, y: 0 }}
                                     exit={{ opacity: 0, y: -6 }}
                                     transition={{ duration: 0.16 }}
-                                    className="inline-block"
+                                    className="font-bold text-slate-900 dark:text-slate-100 break-words"
                                   >
-                                    {val}
-                                  </motion.span>
+                                    {cell.val}
+                                  </motion.div>
                                 </AnimatePresence>
                               </motion.div>
                             </td>
@@ -308,7 +432,7 @@ export function MemoryTracer({ tracers }: MemoryTracerProps) {
                   setPlaying(false);
                   setStepIdx((p) => Math.max(0, p - 1));
                 }}
-                disabled={stepIdx === 0}
+                disabled={safeStepIdx === 0}
                 className="inline-flex min-h-[40px] items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 whitespace-nowrap shrink-0 transition-colors"
               >
                 <ChevronLeft className="h-4 w-4" />
@@ -317,7 +441,7 @@ export function MemoryTracer({ tracers }: MemoryTracerProps) {
               <button
                 type="button"
                 onClick={() => {
-                  if (stepIdx >= tracer.steps.length - 1) setStepIdx(0);
+                  if (safeStepIdx >= stepsCount - 1) setStepIdx(0);
                   setPlaying((p) => !p);
                 }}
                 className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-blue-500 whitespace-nowrap shrink-0 transition-colors"
@@ -329,9 +453,9 @@ export function MemoryTracer({ tracers }: MemoryTracerProps) {
                 type="button"
                 onClick={() => {
                   setPlaying(false);
-                  setStepIdx((p) => Math.min(tracer.steps.length - 1, p + 1));
+                  setStepIdx((p) => Math.min(stepsCount - 1, p + 1));
                 }}
-                disabled={stepIdx === tracer.steps.length - 1}
+                disabled={safeStepIdx >= stepsCount - 1}
                 className="inline-flex min-h-[40px] items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 whitespace-nowrap shrink-0 transition-colors"
               >
                 Próximo
@@ -363,9 +487,9 @@ export function MemoryTracer({ tracers }: MemoryTracerProps) {
                     }}
                     aria-label={`Ir para passo ${i + 1}`}
                     className={`h-2 flex-1 rounded-full transition-all duration-200 ${
-                      i === stepIdx
+                      i === safeStepIdx
                         ? 'bg-blue-600 dark:bg-blue-400'
-                        : i < stepIdx
+                        : i < safeStepIdx
                           ? 'bg-blue-300 dark:bg-blue-800'
                           : 'bg-slate-200 dark:bg-slate-800'
                     }`}
@@ -384,7 +508,7 @@ export function MemoryTracer({ tracers }: MemoryTracerProps) {
               </p>
               <AnimatePresence mode="wait">
                 <motion.p
-                  key={`${tracer.id}-note-${stepIdx}`}
+                  key={`${tracer.id}-note-${safeStepIdx}`}
                   initial={{ opacity: 0, y: 5 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -5 }}
@@ -417,8 +541,8 @@ export function MemoryTracer({ tracers }: MemoryTracerProps) {
                           : 'border-slate-200 bg-white text-slate-800 dark:border-slate-800 dark:bg-[#111829] dark:text-slate-200'
                       }`}
                     >
-                      <span className="text-slate-500 dark:text-slate-400 truncate">{k}</span>
-                      <span className="font-bold tabular-nums truncate">{v}</span>
+                      <span className="truncate text-slate-500 dark:text-slate-400">{k}</span>
+                      <span className="truncate font-bold tabular-nums">{v}</span>
                     </motion.div>
                   );
                 })}

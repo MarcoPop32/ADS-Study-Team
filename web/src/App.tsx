@@ -6,6 +6,7 @@ import { useStudyAnalytics } from './hooks/useStudyAnalytics';
 import { AppShell } from './components/layout/AppShell';
 import { SearchModal } from './components/layout/SearchModal';
 import { PlaygroundDrawer } from './components/ui/PlaygroundDrawer';
+import { ErrorBoundary } from './components/ui/ErrorBoundary';
 import { DashboardSkeleton, LessonSkeleton } from './components/ui/Skeletons';
 import { LandingView } from './features/landing/LandingView';
 import { DashboardView } from './features/dashboard/DashboardView';
@@ -192,7 +193,10 @@ export default function App() {
         )}
 
         {!datasets.loading && !datasets.error && datasets.atp2 && datasets.atp1 && (
-          <>
+          <ErrorBoundary
+            key={section}
+            onResetToDashboard={() => handleNavigate('dashboard')}
+          >
             {section === 'dashboard' && (
               <DashboardView
                 atp1={datasets.atp1}
@@ -267,7 +271,7 @@ export default function App() {
                 onNavigate={handleNavigate}
               />
             )}
-          </>
+          </ErrorBoundary>
         )}
       </AppShell>
 
