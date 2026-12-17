@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
-import { ATP_MODULES, type AppSection, type AtpModuleKey } from './types/study';
+import { getSubjectMeta, type AppSection, type SubjectKey } from './types/study';
 import { useStudyState } from './hooks/useStudyState';
 import { useStudyAnalytics } from './hooks/useStudyAnalytics';
+import { useHashRoute } from './hooks/useHashRoute';
 import { AppShell } from './components/layout/AppShell';
 import { SearchModal } from './components/layout/SearchModal';
 import { PlaygroundDrawer } from './components/ui/PlaygroundDrawer';
 import { ErrorBoundary } from './components/ui/ErrorBoundary';
+import { SubjectComingSoon } from './components/ui/SubjectComingSoon';
 import { DashboardSkeleton, LessonSkeleton } from './components/ui/Skeletons';
 import { LandingView } from './features/landing/LandingView';
 import { DashboardView } from './features/dashboard/DashboardView';
@@ -20,8 +22,12 @@ import { PerformanceView } from './features/performance/PerformanceView';
 export default function App() {
   const {
     progress,
-    datasets,
-    reloadDatasets,
+    subjectDataMap,
+    loadingSubjects,
+    errorBySubject,
+    reloadSubject,
+    ensureSubjectLoaded,
+    setActiveSubject,
     toggleTopicCompleted,
     toggleBookmark,
     recordMcqAnswer,
@@ -36,11 +42,32 @@ export default function App() {
     pomodoro,
   } = useStudyState();
 
-  const analytics = useStudyAnalytics(datasets.atp1, datasets.atp2, progress);
+  const { route, navigateHash } = useHashRoute();
 
-  const [section, setSection] = useState<AppSection>('landing');
-  const [activeModule, setActiveModule] = useState<AtpModuleKey>('ponteiros');
-  const [questionsModule, setQuestionsModule] = useState<AtpModuleKey>('ponteiros');
+  const activeSubjectKey: SubjectKey = route.subject ?? progress.activeSubject ?? 'atp';
+  const activeSubject = getSubjectMeta(activeSubjectKey);
+  const activeData = subjectDataMap[activeSubjectKey];
+  const isSubjectLoading = Boolean(loadingSubjects[activeSubjectKey]);
+  const subjectError = errorBySubject[activeSubjectKey] ?? null;
+
+  const analytics = useStudyAnalytics(
+    activeSubjectKey,
+    activeData,
+    subjectDataMap,
+    progress,
+  );
+
+  const section: AppSection = route.section;
+
+  const defaultModForActive =
+    activeSubject.key === 'atp' ? 'ponteiros' : activeSubject.modules[0]?.key ?? '';
+
+  const [activeModuleBySubject, setActiveModuleBySubject] = useState<Record<string, string>>({
+    atp: 'ponteiros',
+  });
+  const [questionsModuleBySubject, setQuestionsModuleBySubject] = useState<Record<string, string>>({
+    atp: 'ponteiros',
+  });
   const [selectedQuestionId, setSelectedQuestionId] = useState<string | undefined>(undefined);
   const [questionsFilter, setQuestionsFilter] = useState<
     'all' | 'pending' | 'wrong' | 'bookmarked' | undefined
@@ -50,6 +77,38 @@ export default function App() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerCode, setDrawerCode] = useState<string | undefined>(undefined);
   const [searchOpen, setSearchOpen] = useState(false);
+
+  // Sync incoming hash route parameters with subject/module/topic state
+  useEffect(() => {
+    if (route.subject && route.subject !== progress.activeSubject) {
+      setActiveSubject(route.subject);
+    } else if (route.subject) {
+      void ensureSubjectLoaded(route.subject);
+    }
+
+    if (route.section === 'aulas' && route.moduleKey) {
+      setActiveModuleBySubject((prev) => ({
+        ...prev,
+        [activeSubjectKey]: route.moduleKey!,
+      }));
+      setSelectedTopicId(route.targetId);
+    } else if (route.section === 'questoes' && route.moduleKey) {
+      setQuestionsModuleBySubject((prev) => ({
+        ...prev,
+        [activeSubjectKey]: route.moduleKey!,
+      }));
+      setSelectedQuestionId(route.targetId);
+    }
+  }, [
+    route.subject,
+    route.section,
+    route.moduleKey,
+    route.targetId,
+    activeSubjectKey,
+    progress.activeSubject,
+    setActiveSubject,
+    ensureSubjectLoaded,
+  ]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -72,26 +131,57 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  const handleOpenModule = useCallback((moduleKey: AtpModuleKey, topicId?: string) => {
-    setActiveModule(moduleKey);
-    setSelectedTopicId(topicId);
-    setSection('aulas');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
+  const activeModule = activeModuleBySubject[activeSubjectKey] ?? defaultModForActive;
+  const questionsModule = questionsModuleBySubject[activeSubjectKey] ?? defaultModForActive;
+
+  const handleSelectSubject = useCallback(
+    (subjectKey: SubjectKey) => {
+      setActiveSubject(subjectKey);
+      const nextSection = section === 'landing' ? 'dashboard' : section;
+      navigateHash({ section: nextSection, subject: subjectKey });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    [section, setActiveSubject, navigateHash],
+  );
+
+  const handleOpenModule = useCallback(
+    (moduleKey: string, topicId?: string, targetSubject: SubjectKey = activeSubjectKey) => {
+      setActiveSubject(targetSubject);
+      setActiveModuleBySubject((prev) => ({ ...prev, [targetSubject]: moduleKey }));
+      setSelectedTopicId(topicId);
+      navigateHash({
+        section: 'aulas',
+        subject: targetSubject,
+        moduleKey,
+        targetId: topicId,
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    [activeSubjectKey, setActiveSubject, navigateHash],
+  );
 
   const handleOpenQuestions = useCallback(
     (
-      moduleKey?: AtpModuleKey,
+      moduleKey?: string,
       questionId?: string,
       statusFilter?: 'all' | 'pending' | 'wrong' | 'bookmarked',
+      targetSubject: SubjectKey = activeSubjectKey,
     ) => {
-      if (moduleKey) setQuestionsModule(moduleKey);
+      setActiveSubject(targetSubject);
+      if (moduleKey) {
+        setQuestionsModuleBySubject((prev) => ({ ...prev, [targetSubject]: moduleKey }));
+      }
       setSelectedQuestionId(questionId);
       setQuestionsFilter(statusFilter);
-      setSection('questoes');
+      navigateHash({
+        section: 'questoes',
+        subject: targetSubject,
+        moduleKey,
+        targetId: questionId,
+      });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
-    [],
+    [activeSubjectKey, setActiveSubject, navigateHash],
   );
 
   const handleOpenQuickPlayground = useCallback((code: string) => {
@@ -99,54 +189,78 @@ export default function App() {
     setDrawerOpen(true);
   }, []);
 
-  const handleOpenFullPlayground = useCallback((code: string) => {
-    setPlaygroundCode(code);
-    setSection('playground');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
+  const handleOpenFullPlayground = useCallback(
+    (code: string) => {
+      setPlaygroundCode(code);
+      navigateHash({ section: 'playground', subject: activeSubjectKey });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    [activeSubjectKey, navigateHash],
+  );
 
-  const handleNavigate = useCallback((next: AppSection) => {
-    setSection(next);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
+  const handleNavigate = useCallback(
+    (next: AppSection, targetSubject: SubjectKey = activeSubjectKey) => {
+      if (next === 'landing') {
+        navigateHash({ section: 'landing' });
+      } else {
+        setActiveSubject(targetSubject);
+        navigateHash({ section: next, subject: targetSubject });
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    [activeSubjectKey, setActiveSubject, navigateHash],
+  );
 
   const breadcrumbs = useMemo(() => {
-    const activeModMeta = ATP_MODULES.find((m) => m.key === activeModule) ?? ATP_MODULES[3];
+    const modMeta =
+      activeSubject.modules.find((m) => m.key === activeModule) ?? activeSubject.modules[0];
+    const lastVisitedForSubj =
+      progress.lastVisitedBySubject?.[activeSubjectKey] ??
+      (activeSubjectKey === 'atp' ? progress.lastVisited : undefined);
+
     if (section === 'dashboard') return ['Dashboard'];
     if (section === 'aulas') {
-      if (progress.lastVisited && progress.lastVisited.moduleKey === activeModule) {
-        return ['Trilha de Aulas', progress.lastVisited.label];
+      if (lastVisitedForSubj && lastVisitedForSubj.moduleKey === activeModule) {
+        return ['Trilha de Aulas', lastVisitedForSubj.label];
       }
-      return ['Trilha de Aulas', activeModMeta.shortTitle];
+      return ['Trilha de Aulas', modMeta?.shortTitle ?? activeSubject.shortTitle];
     }
     if (section === 'questoes') return ['Banco de Questões'];
     if (section === 'simulados') return ['Simulados Oficiais'];
-    if (section === 'laboratorio') return ['Laboratório C'];
-    if (section === 'playground') return ['Playground C'];
+    if (section === 'laboratorio') return [activeSubject.labLabel];
+    if (section === 'playground') return [activeSubject.playgroundLabel];
     if (section === 'desempenho') return ['Meu Desempenho'];
     return ['Início'];
-  }, [section, activeModule, progress.lastVisited]);
+  }, [
+    section,
+    activeSubject,
+    activeSubjectKey,
+    activeModule,
+    progress.lastVisited,
+    progress.lastVisitedBySubject,
+  ]);
 
   if (section === 'landing') {
     return (
       <>
         <LandingView
-          atp1={datasets.atp1}
-          atp2={datasets.atp2}
+          hubProgress={analytics.hubProgress}
           progress={progress}
           onToggleTheme={toggleTheme}
-          onEnterStudentArea={() => handleNavigate('dashboard')}
-          onOpenModule={(modKey) => handleOpenModule(modKey)}
-          onOpenPlayground={() => handleNavigate('playground')}
-          onOpenSimulados={() => handleNavigate('simulados')}
+          onEnterStudentArea={(subjKey) => handleNavigate('dashboard', subjKey ?? 'atp')}
+          onOpenPlayground={() => handleNavigate('playground', 'atp')}
+          onOpenSimulados={() => handleNavigate('simulados', 'atp')}
         />
         <SearchModal
           open={searchOpen}
-          atp2={datasets.atp2}
-          atp1={datasets.atp1}
+          subjectDataMap={subjectDataMap}
           onClose={() => setSearchOpen(false)}
-          onSelectLesson={(modKey, topicId) => handleOpenModule(modKey, topicId)}
-          onSelectQuestion={(modKey, qId) => handleOpenQuestions(modKey, qId)}
+          onSelectLesson={(subjKey, modKey, topicId) =>
+            handleOpenModule(modKey, topicId, subjKey)
+          }
+          onSelectQuestion={(subjKey, modKey, qId) =>
+            handleOpenQuestions(modKey, qId, undefined, subjKey)
+          }
         />
       </>
     );
@@ -155,35 +269,38 @@ export default function App() {
   return (
     <>
       <AppShell
+        activeSubject={activeSubject}
         activeSection={section}
         breadcrumbs={breadcrumbs}
         sidebarCollapsed={progress.sidebarCollapsed}
         completedTopics={analytics.completedCount}
         totalTopics={analytics.totalTopics}
         totalMcqs={analytics.totalMcqs}
+        totalSimulados={analytics.simuladosCount}
         theme={progress.theme}
         fontScale={progress.fontScale}
         streakDays={progress.streakDays}
         xp={progress.xp}
         level={analytics.level}
         pomodoro={pomodoro}
-        onNavigate={handleNavigate}
+        onSelectSubject={handleSelectSubject}
+        onNavigate={(next) => handleNavigate(next)}
         onToggleSidebar={toggleSidebar}
         onOpenSearch={() => setSearchOpen(true)}
         onToggleTheme={toggleTheme}
         onChangeFontScale={setFontScale}
       >
-        {datasets.loading && (section === 'aulas' ? <LessonSkeleton /> : <DashboardSkeleton />)}
+        {activeSubject.ready && isSubjectLoading && (section === 'aulas' ? <LessonSkeleton /> : <DashboardSkeleton />)}
 
-        {!datasets.loading && datasets.error && (
+        {activeSubject.ready && !isSubjectLoading && subjectError && (
           <div className="mx-auto max-w-lg rounded-2xl border border-rose-200 bg-white p-8 text-center dark:border-rose-900/70 dark:bg-[#0E1422]">
             <h1 className="text-lg font-bold text-slate-900 dark:text-slate-100">
-              Erro ao carregar os módulos de ATP
+              Erro ao carregar os módulos de {activeSubject.code}
             </h1>
-            <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{datasets.error}</p>
+            <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{subjectError}</p>
             <button
               type="button"
-              onClick={() => void reloadDatasets()}
+              onClick={() => void reloadSubject(activeSubjectKey)}
               className="mt-5 inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-500"
             >
               <RefreshCw className="h-3.5 w-3.5" />
@@ -192,84 +309,96 @@ export default function App() {
           </div>
         )}
 
-        {!datasets.loading && !datasets.error && datasets.atp2 && datasets.atp1 && (
+        {(!activeSubject.ready || (!isSubjectLoading && !subjectError && activeData)) && (
           <ErrorBoundary
-            key={section}
+            key={`${activeSubjectKey}-${section}`}
             onResetToDashboard={() => handleNavigate('dashboard')}
           >
             {section === 'dashboard' && (
               <DashboardView
-                atp1={datasets.atp1}
-                atp2={datasets.atp2}
+                subject={activeSubject}
+                data={activeData}
+                subjectDataMap={subjectDataMap}
                 progress={progress}
-                onOpenModule={handleOpenModule}
+                onSelectSubject={handleSelectSubject}
+                onOpenModule={(modKey, tid) => handleOpenModule(modKey, tid)}
                 onOpenQuestions={(modKey, qId) => handleOpenQuestions(modKey, qId)}
-                onNavigate={handleNavigate}
+                onNavigate={(next) => handleNavigate(next)}
                 onUpdateDailyGoalTargets={updateDailyGoalTargets}
               />
             )}
 
-            {section === 'aulas' && (
-              <CourseView
-                moduleKey={activeModule}
-                initialTopicId={selectedTopicId}
-                atp2={datasets.atp2}
-                atp1={datasets.atp1}
-                progress={progress}
-                onChangeModule={(m, tid) => {
-                  setActiveModule(m);
-                  setSelectedTopicId(tid);
-                }}
-                onToggleComplete={toggleTopicCompleted}
-                onOpenInPlayground={handleOpenQuickPlayground}
-                onOpenQuestions={(m) => handleOpenQuestions(m)}
-                onTrackVisit={setLastVisited}
-              />
+            {section !== 'dashboard' && (!activeSubject.ready || !activeData) && (
+              <SubjectComingSoon subject={activeSubject} onSwitchSubject={handleSelectSubject} />
             )}
 
-            {section === 'questoes' && (
-              <QuestoesView
-                initialModuleKey={questionsModule}
-                initialQuestionId={selectedQuestionId}
-                initialFilter={questionsFilter}
-                atp2={datasets.atp2}
-                atp1={datasets.atp1}
-                progress={progress}
-                onToggleBookmark={toggleBookmark}
-                onRecordMcq={recordMcqAnswer}
-                onClearMcq={clearMcqAnswer}
-                onRecordCe={recordCeAnswer}
-                onOpenInPlayground={handleOpenQuickPlayground}
-              />
-            )}
+            {activeSubject.ready && activeData && (
+              <>
+                {section === 'aulas' && (
+                  <CourseView
+                    subject={activeSubject}
+                    data={activeData}
+                    moduleKey={activeModule}
+                    initialTopicId={selectedTopicId}
+                    progress={progress}
+                    onChangeModule={(m, tid) => handleOpenModule(m, tid)}
+                    onToggleComplete={(modKey, tid) =>
+                      toggleTopicCompleted(activeSubjectKey, modKey, tid)
+                    }
+                    onOpenInPlayground={handleOpenQuickPlayground}
+                    onOpenQuestions={(m) => handleOpenQuestions(m)}
+                    onTrackVisit={(modKey, tid, label) =>
+                      setLastVisited(activeSubjectKey, modKey, tid, label)
+                    }
+                  />
+                )}
 
-            {section === 'simulados' && (
-              <SimuladosView
-                atp2={datasets.atp2}
-                atp1={datasets.atp1}
-                onRecordAttempt={recordSimuladoAttempt}
-                onOpenInPlayground={handleOpenQuickPlayground}
-              />
-            )}
+                {section === 'questoes' && (
+                  <QuestoesView
+                    subject={activeSubject}
+                    data={activeData}
+                    initialModuleKey={questionsModule}
+                    initialQuestionId={selectedQuestionId}
+                    initialFilter={questionsFilter}
+                    progress={progress}
+                    onToggleBookmark={toggleBookmark}
+                    onRecordMcq={recordMcqAnswer}
+                    onClearMcq={clearMcqAnswer}
+                    onRecordCe={recordCeAnswer}
+                    onOpenInPlayground={handleOpenQuickPlayground}
+                  />
+                )}
 
-            {section === 'laboratorio' && (
-              <LabSandboxesView
-                cheatsheet={datasets.atp2.cheatsheet}
-                onOpenInPlayground={handleOpenQuickPlayground}
-              />
-            )}
+                {section === 'simulados' && (
+                  <SimuladosView
+                    subject={activeSubject}
+                    data={activeData}
+                    onRecordAttempt={recordSimuladoAttempt}
+                    onOpenInPlayground={handleOpenQuickPlayground}
+                  />
+                )}
 
-            {section === 'playground' && <PlaygroundView initialCode={playgroundCode} />}
+                {section === 'laboratorio' && (
+                  <LabSandboxesView
+                    cheatsheet={activeData.cheatsheet}
+                    onOpenInPlayground={handleOpenQuickPlayground}
+                  />
+                )}
 
-            {section === 'desempenho' && (
-              <PerformanceView
-                atp1={datasets.atp1}
-                atp2={datasets.atp2}
-                progress={progress}
-                onOpenModule={handleOpenModule}
-                onOpenWrongQuestions={(m) => handleOpenQuestions(m, undefined, 'wrong')}
-                onNavigate={handleNavigate}
-              />
+                {section === 'playground' && <PlaygroundView initialCode={playgroundCode} />}
+
+                {section === 'desempenho' && (
+                  <PerformanceView
+                    subject={activeSubject}
+                    data={activeData}
+                    subjectDataMap={subjectDataMap}
+                    progress={progress}
+                    onOpenModule={(modKey, tid) => handleOpenModule(modKey, tid)}
+                    onOpenWrongQuestions={(m) => handleOpenQuestions(m, undefined, 'wrong')}
+                    onNavigate={(next) => handleNavigate(next)}
+                  />
+                )}
+              </>
             )}
           </ErrorBoundary>
         )}
@@ -277,11 +406,14 @@ export default function App() {
 
       <SearchModal
         open={searchOpen}
-        atp2={datasets.atp2}
-        atp1={datasets.atp1}
+        subjectDataMap={subjectDataMap}
         onClose={() => setSearchOpen(false)}
-        onSelectLesson={(modKey, topicId) => handleOpenModule(modKey, topicId)}
-        onSelectQuestion={(modKey, qId) => handleOpenQuestions(modKey, qId)}
+        onSelectLesson={(subjKey, modKey, topicId) =>
+          handleOpenModule(modKey, topicId, subjKey)
+        }
+        onSelectQuestion={(subjKey, modKey, qId) =>
+          handleOpenQuestions(modKey, qId, undefined, subjKey)
+        }
       />
 
       <PlaygroundDrawer

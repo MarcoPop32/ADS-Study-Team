@@ -16,7 +16,7 @@ if (!fs.existsSync(distDir)) {
 const protectedEntries = new Set(['fundamentos-computacao', 'guia-c']);
 
 // Clean only generated root build artifacts in docs/ without touching protected subdirectories
-for (const entry of ['assets', 'data']) {
+for (const entry of ['assets', 'data', 'wasm']) {
   const target = path.join(docsDir, entry);
   if (fs.existsSync(target)) {
     fs.rmSync(target, { recursive: true, force: true });

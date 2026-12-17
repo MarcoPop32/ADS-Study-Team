@@ -1,45 +1,47 @@
 import { AlertCircle, Award, BarChart3, Flame, PlayCircle, RotateCcw } from 'lucide-react';
 import type {
   AppSection,
-  Atp1Dataset,
-  Atp2Dataset,
-  AtpModuleKey,
+  NormalizedSubjectData,
   StudyProgressState,
+  SubjectKey,
+  SubjectMeta,
 } from '../../types/study';
 import { useStudyAnalytics } from '../../hooks/useStudyAnalytics';
 import { ProgressBar } from '../../components/ui/ProgressBar';
 
 interface PerformanceViewProps {
-  atp1: Atp1Dataset;
-  atp2: Atp2Dataset;
+  subject: SubjectMeta;
+  data: NormalizedSubjectData;
+  subjectDataMap: Partial<Record<SubjectKey, NormalizedSubjectData>>;
   progress: StudyProgressState;
-  onOpenModule: (moduleKey: AtpModuleKey, topicId?: string) => void;
-  onOpenWrongQuestions: (moduleKey: AtpModuleKey) => void;
+  onOpenModule: (moduleKey: string, topicId?: string) => void;
+  onOpenWrongQuestions: (moduleKey: string) => void;
   onNavigate: (section: AppSection) => void;
 }
 
 export function PerformanceView({
-  atp1,
-  atp2,
+  subject,
+  data,
+  subjectDataMap,
   progress,
   onOpenModule,
   onOpenWrongQuestions,
   onNavigate,
 }: PerformanceViewProps) {
-  const analytics = useStudyAnalytics(atp1, atp2, progress);
+  const analytics = useStudyAnalytics(subject.key, data, subjectDataMap, progress);
 
   return (
     <div className="space-y-8">
       <div className="border-b border-slate-200 pb-5 dark:border-slate-800">
-        <p className="text-xs font-semibold text-blue-600 dark:text-blue-400">
-          Diagnóstico Individual · Estatísticas e Revisão
+        <p className={`text-xs font-semibold ${subject.accent.text}`}>
+          Diagnóstico Individual · Estatísticas e Revisão ({subject.code})
         </p>
         <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
-          Meu Desempenho em ATP
+          Meu Desempenho em {subject.shortTitle}
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-slate-600 dark:text-slate-400">
-          Acompanhe sua evolução aula a aula, taxa de acerto por tópico em C e histórico de
-          simulados oficiais.
+          Acompanhe sua evolução aula a aula, taxa de acerto por módulo em {subject.code} e
+          histórico de simulados oficiais.
         </p>
       </div>
 
@@ -60,7 +62,7 @@ export function PerformanceView({
 
         <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#0E1422]">
           <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-            <span>Trilha completa</span>
+            <span>Trilha {subject.code}</span>
             <BarChart3 className="h-4 w-4 text-blue-500" />
           </div>
           <p className="mt-2 font-mono text-2xl font-bold tabular-nums text-slate-900 dark:text-slate-50">
@@ -93,7 +95,7 @@ export function PerformanceView({
             {analytics.ceCorrectCount}/{analytics.ceAnsweredCount}
           </p>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            de {atp2.certoErrado.length} itens oficiais
+            de {analytics.ceTotalCount} itens oficiais
           </p>
         </div>
       </div>
@@ -101,7 +103,7 @@ export function PerformanceView({
       {/* Accuracy Breakdown by Module */}
       <section className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-[#0E1422]">
         <h2 className="text-lg font-bold text-slate-900 dark:text-slate-50">
-          Desempenho Detalhado por Tópico
+          Desempenho Detalhado por Tópico ({subject.code})
         </h2>
         <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
           Identifique onde concentrar revisões antes das provas.
@@ -189,12 +191,12 @@ export function PerformanceView({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-lg font-bold text-slate-900 dark:text-slate-50">
-              Histórico e Evolução nos Simulados
+              Histórico e Evolução nos Simulados ({subject.code})
             </h2>
             <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
               {analytics.simuladosSummary.count > 0
                 ? `${analytics.simuladosSummary.count} tentativa(s) · Média ${analytics.simuladosSummary.avgPct}% · Melhor nota ${analytics.simuladosSummary.bestPct}%`
-                : 'Seus resultados dos 6 simulados oficiais ficarão registrados aqui.'}
+                : `Seus resultados dos ${analytics.simuladosCount} simulados oficiais ficarão registrados aqui.`}
             </p>
           </div>
           <button

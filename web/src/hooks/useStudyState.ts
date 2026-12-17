@@ -1,14 +1,28 @@
-import { useCallback, useEffect, useState } from 'react';
-import type {
-  Atp1Dataset,
-  Atp2Dataset,
-  AtpModuleKey,
-  DailyGoalState,
-  SimuladoAttemptRecord,
-  StudyProgressState,
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  SUBJECT_MAP,
+  SUBJECTS,
+  isSubjectKey,
+  makeTopicProgressKey,
+  type LastVisitedEntry,
+  type NormalizedSubjectData,
+  type SimuladoAttemptRecord,
+  type StudyProgressState,
+  type SubjectKey,
+  type DailyGoalState,
 } from '../types/study';
+import { adaptSubjectDatasets } from '../utils/datasetAdapter';
 
 const STORAGE_KEY = 'ads_atp_platform_v2';
+
+const LEGACY_ATP_PREFIX_MAP: Array<[string, string]> = [
+  ['vet-', 'vetores'],
+  ['mat-', 'matrizes'],
+  ['str-', 'strings'],
+  ['ptr-', 'ponteiros'],
+  ['strc-', 'structs'],
+  ['arq-', 'arquivos'],
+];
 
 function getLocalDateIso(date = new Date()): string {
   const y = date.getFullYear();
@@ -34,6 +48,7 @@ function buildDefaultDailyGoal(today = getLocalDateIso()): DailyGoalState {
 }
 
 const DEFAULT_STATE: StudyProgressState = {
+  activeSubject: 'atp',
   completedTopics: [],
   bookmarkedMcqs: [],
   answeredMcqs: {},
@@ -45,7 +60,30 @@ const DEFAULT_STATE: StudyProgressState = {
   xp: 0,
   simuladoHistory: [],
   sidebarCollapsed: false,
+  lastVisitedBySubject: {},
 };
+
+function migrateLegacyCompletedTopics(rawList: string[]): string[] {
+  const seen = new Set<string>();
+  const migrated: string[] = [];
+
+  for (const entry of rawList) {
+    if (typeof entry !== 'string' || !entry) continue;
+    let normalized = entry;
+    if (!entry.includes(':')) {
+      const match = LEGACY_ATP_PREFIX_MAP.find(([prefix]) => entry.startsWith(prefix));
+      if (match) {
+        normalized = makeTopicProgressKey('atp', match[1], entry);
+      }
+    }
+    if (!seen.has(normalized)) {
+      seen.add(normalized);
+      migrated.push(normalized);
+    }
+  }
+
+  return migrated;
+}
 
 function normalizeDailyGoal(raw?: Partial<DailyGoalState>): DailyGoalState {
   const today = getLocalDateIso();
@@ -107,25 +145,41 @@ function loadInitialState(): StudyProgressState {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return DEFAULT_STATE;
     const parsed = JSON.parse(raw) as Partial<StudyProgressState>;
-    const completedTopics = Array.isArray(parsed.completedTopics) ? parsed.completedTopics : [];
+    const rawCompleted = Array.isArray(parsed.completedTopics) ? parsed.completedTopics : [];
+    const completedTopics = migrateLegacyCompletedTopics(rawCompleted);
+
     const answeredMcqs =
       parsed.answeredMcqs && typeof parsed.answeredMcqs === 'object' ? parsed.answeredMcqs : {};
     const answeredCe =
       parsed.answeredCe && typeof parsed.answeredCe === 'object' ? parsed.answeredCe : {};
 
-    // Retroactive XP seed for users migrating from v2 prior to XP field
     const legacyXp =
       completedTopics.length * 25 +
       Object.keys(answeredMcqs).length * 10 +
       Object.keys(answeredCe).length * 5;
 
+    const activeSubject: SubjectKey = isSubjectKey(parsed.activeSubject)
+      ? parsed.activeSubject
+      : 'atp';
+
+    const lastVisitedBySubject: Partial<Record<SubjectKey, LastVisitedEntry>> =
+      parsed.lastVisitedBySubject && typeof parsed.lastVisitedBySubject === 'object'
+        ? { ...parsed.lastVisitedBySubject }
+        : {};
+
+    if (parsed.lastVisited && !lastVisitedBySubject.atp && !parsed.lastVisited.subject) {
+      lastVisitedBySubject.atp = { ...parsed.lastVisited, subject: 'atp' };
+    }
+
     return {
       ...DEFAULT_STATE,
       ...parsed,
+      activeSubject,
       completedTopics,
       bookmarkedMcqs: Array.isArray(parsed.bookmarkedMcqs) ? parsed.bookmarkedMcqs : [],
       answeredMcqs,
       answeredCe,
+      lastVisitedBySubject,
       streakDays: typeof parsed.streakDays === 'number' ? parsed.streakDays : 0,
       dailyGoal: normalizeDailyGoal(parsed.dailyGoal),
       xp: typeof parsed.xp === 'number' ? parsed.xp : legacyXp,
@@ -137,21 +191,18 @@ function loadInitialState(): StudyProgressState {
   }
 }
 
-export interface AtpDatasets {
-  atp2: Atp2Dataset | null;
-  atp1: Atp1Dataset | null;
-  loading: boolean;
-  error: string | null;
-}
-
 export function useStudyState() {
   const [progress, setProgress] = useState<StudyProgressState>(loadInitialState);
-  const [datasets, setDatasets] = useState<AtpDatasets>({
-    atp2: null,
-    atp1: null,
-    loading: true,
-    error: null,
+  const [subjectDataMap, setSubjectDataMap] = useState<
+    Partial<Record<SubjectKey, NormalizedSubjectData>>
+  >({});
+  const [loadingSubjects, setLoadingSubjects] = useState<Partial<Record<SubjectKey, boolean>>>({
+    atp: true,
   });
+  const [errorBySubject, setErrorBySubject] = useState<Partial<Record<SubjectKey, string | null>>>(
+    {},
+  );
+  const inFlightRef = useRef<Set<SubjectKey>>(new Set());
 
   // Pomodoro state
   const [pomoMode, setPomoMode] = useState<'focus' | 'break'>('focus');
@@ -191,63 +242,96 @@ export function useStudyState() {
     return () => window.clearInterval(id);
   }, [pomoRunning, pomoMode]);
 
-  const loadDatasets = useCallback(async () => {
-    setDatasets((d) => ({ ...d, loading: true, error: null }));
-    try {
-      const base = import.meta.env.BASE_URL || './';
-      const [resAtp2, resAtp1] = await Promise.all([
-        fetch(`${base}data/atp2.json`),
-        fetch(`${base}data/atp1.json`),
-      ]);
-      if (!resAtp2.ok || !resAtp1.ok) {
-        throw new Error('Não foi possível carregar os módulos de ATP.');
+  const loadSubject = useCallback(
+    async (subjectKey: SubjectKey, force = false) => {
+      const meta = SUBJECT_MAP[subjectKey];
+      if (!meta || !meta.ready) return;
+      if (!force && (subjectDataMap[subjectKey] || inFlightRef.current.has(subjectKey))) {
+        return;
       }
-      const [atp2, atp1] = await Promise.all([
-        resAtp2.json() as Promise<Atp2Dataset>,
-        resAtp1.json() as Promise<Atp1Dataset>,
-      ]);
-      setDatasets({
-        atp2,
-        atp1,
-        loading: false,
-        error: null,
-      });
-    } catch (err) {
-      setDatasets((d) => ({
-        ...d,
-        loading: false,
-        error: err instanceof Error ? err.message : 'Erro ao carregar o acervo de ATP.',
-      }));
-    }
-  }, []);
 
+      inFlightRef.current.add(subjectKey);
+      setLoadingSubjects((prev) => ({ ...prev, [subjectKey]: true }));
+      setErrorBySubject((prev) => ({ ...prev, [subjectKey]: null }));
+
+      try {
+        const base = import.meta.env.BASE_URL || './';
+        const responses = await Promise.all(
+          meta.dataFiles.map((file) => fetch(`${base}${file}`)),
+        );
+        if (responses.some((r) => !r.ok)) {
+          throw new Error(`Não foi possível carregar os módulos de ${meta.code}.`);
+        }
+        const rawPayloads = await Promise.all(responses.map((r) => r.json() as Promise<unknown>));
+        const normalized = adaptSubjectDatasets(subjectKey, rawPayloads);
+
+        setSubjectDataMap((prev) => ({ ...prev, [subjectKey]: normalized }));
+        setLoadingSubjects((prev) => ({ ...prev, [subjectKey]: false }));
+      } catch (err) {
+        setLoadingSubjects((prev) => ({ ...prev, [subjectKey]: false }));
+        setErrorBySubject((prev) => ({
+          ...prev,
+          [subjectKey]:
+            err instanceof Error ? err.message : `Erro ao carregar o acervo de ${meta.code}.`,
+        }));
+      } finally {
+        inFlightRef.current.delete(subjectKey);
+      }
+    },
+    [subjectDataMap],
+  );
+
+  // Preload all ready subjects lazily on mount / readiness
   useEffect(() => {
-    void loadDatasets();
-  }, [loadDatasets]);
-
-  const toggleTopicCompleted = useCallback((topicId: string) => {
-    setProgress((prev) => {
-      const exists = prev.completedTopics.includes(topicId);
-      const nextCompleted = exists
-        ? prev.completedTopics.filter((id) => id !== topicId)
-        : [...prev.completedTopics, topicId];
-
-      if (exists) {
-        return {
-          ...prev,
-          completedTopics: nextCompleted,
-        };
+    for (const subj of SUBJECTS) {
+      if (subj.ready) {
+        void loadSubject(subj.key);
       }
+    }
+  }, [loadSubject]);
 
-      return registerStudyActivity(
-        {
-          ...prev,
-          completedTopics: nextCompleted,
-        },
-        { xpDelta: 25, lessonsDelta: 1 },
+  const setActiveSubject = useCallback(
+    (subjectKey: SubjectKey) => {
+      setProgress((prev) =>
+        prev.activeSubject === subjectKey ? prev : { ...prev, activeSubject: subjectKey },
       );
-    });
-  }, []);
+      void loadSubject(subjectKey);
+    },
+    [loadSubject],
+  );
+
+  const toggleTopicCompleted = useCallback(
+    (subject: SubjectKey, moduleKey: string, topicId: string) => {
+      const storageId = makeTopicProgressKey(subject, moduleKey, topicId);
+      setProgress((prev) => {
+        const hasNamespaced = prev.completedTopics.includes(storageId);
+        const hasLegacy = subject === 'atp' && prev.completedTopics.includes(topicId);
+        const exists = hasNamespaced || hasLegacy;
+
+        const nextCompleted = exists
+          ? prev.completedTopics.filter(
+              (id) => id !== storageId && !(subject === 'atp' && id === topicId),
+            )
+          : [...prev.completedTopics, storageId];
+
+        if (exists) {
+          return {
+            ...prev,
+            completedTopics: nextCompleted,
+          };
+        }
+
+        return registerStudyActivity(
+          {
+            ...prev,
+            completedTopics: nextCompleted,
+          },
+          { xpDelta: 25, lessonsDelta: 1 },
+        );
+      });
+    },
+    [],
+  );
 
   const toggleBookmark = useCallback((mcqId: string) => {
     setProgress((prev) => {
@@ -345,10 +429,15 @@ export function useStudyState() {
   }, []);
 
   const setLastVisited = useCallback(
-    (moduleKey: AtpModuleKey, topicId: string, label: string) => {
+    (subject: SubjectKey, moduleKey: string, topicId: string, label: string) => {
+      const entry: LastVisitedEntry = { subject, moduleKey, topicId, label };
       setProgress((prev) => ({
         ...prev,
-        lastVisited: { moduleKey, topicId, label },
+        lastVisited: entry,
+        lastVisitedBySubject: {
+          ...(prev.lastVisitedBySubject ?? {}),
+          [subject]: entry,
+        },
       }));
     },
     [],
@@ -377,8 +466,12 @@ export function useStudyState() {
 
   return {
     progress,
-    datasets,
-    reloadDatasets: loadDatasets,
+    subjectDataMap,
+    loadingSubjects,
+    errorBySubject,
+    reloadSubject: (s: SubjectKey) => loadSubject(s, true),
+    ensureSubjectLoaded: (s: SubjectKey) => loadSubject(s, false),
+    setActiveSubject,
     toggleTopicCompleted,
     toggleBookmark,
     recordMcqAnswer,

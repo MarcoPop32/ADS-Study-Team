@@ -1,18 +1,20 @@
 import { useMemo } from 'react';
 import {
-  ATP_MODULES,
-  type Atp1Dataset,
-  type Atp2Dataset,
-  type AtpModuleKey,
-  type AtpModuleMeta,
-  type CTopic,
+  SUBJECTS,
+  getSubjectMeta,
+  isTopicDone,
   type McqQuestion,
+  type ModuleMeta,
+  type NormalizedSubjectData,
   type StudyProgressState,
+  type StudyTopic,
+  type SubjectKey,
+  type SubjectMeta,
 } from '../types/study';
 
 export interface ModuleAnalytics {
-  meta: AtpModuleMeta;
-  topics: CTopic[];
+  meta: ModuleMeta;
+  topics: StudyTopic[];
   mcqs: McqQuestion[];
   doneTopics: number;
   totalTopics: number;
@@ -22,82 +24,145 @@ export interface ModuleAnalytics {
   wrongMcqs: number;
   totalMcqs: number;
   accuracyPct: number;
-  nextPendingTopic: CTopic | null;
+  nextPendingTopic: StudyTopic | null;
 }
 
 export interface RecommendedReviewItem {
   id: string;
   kind: 'wrong_mcq' | 'bookmarked_mcq' | 'next_lesson';
-  moduleKey: AtpModuleKey;
+  moduleKey: string;
   moduleLabel: string;
   title: string;
   subtitle: string;
   targetId: string;
 }
 
+export interface SubjectHubProgress {
+  meta: SubjectMeta;
+  totalTopics: number;
+  completedTopics: number;
+  topicPct: number;
+  totalMcqs: number;
+  answeredMcqs: number;
+  simuladosCount: number;
+}
+
 const XP_PER_LEVEL = 250;
+
+export function computeHubProgress(
+  subjectDataMap: Partial<Record<SubjectKey, NormalizedSubjectData>>,
+  progress: StudyProgressState,
+): SubjectHubProgress[] {
+  return SUBJECTS.map((meta) => {
+    const data = subjectDataMap[meta.key];
+    if (!data) {
+      return {
+        meta,
+        totalTopics: meta.plannedCounts.topics,
+        completedTopics: 0,
+        topicPct: 0,
+        totalMcqs: meta.plannedCounts.mcqs,
+        answeredMcqs: 0,
+        simuladosCount: meta.plannedCounts.simulados,
+      };
+    }
+
+    let totalTopics = 0;
+    let completedTopics = 0;
+    let totalMcqs = 0;
+    let answeredMcqs = 0;
+
+    for (const mod of meta.modules) {
+      const topics = data.modules[mod.key] ?? [];
+      totalTopics += topics.length;
+      completedTopics += topics.filter((t) =>
+        isTopicDone(progress.completedTopics, meta.key, mod.key, t.id),
+      ).length;
+
+      const mcqs = data.categoryExercises[mod.key] ?? [];
+      totalMcqs += mcqs.length;
+      answeredMcqs += mcqs.filter((q) => progress.answeredMcqs[q.id] !== undefined).length;
+    }
+
+    const topicPct = totalTopics > 0 ? Math.round((completedTopics / totalTopics) * 100) : 0;
+
+    return {
+      meta,
+      totalTopics,
+      completedTopics,
+      topicPct,
+      totalMcqs,
+      answeredMcqs,
+      simuladosCount: data.simulados.length,
+    };
+  });
+}
 
 /**
  * Derives module-by-module progress, accuracy rates, XP/level metrics,
- * and prioritized review recommendations from the bundled ATP datasets.
+ * and prioritized review recommendations for the active subject.
  */
 export function useStudyAnalytics(
-  atp1: Atp1Dataset | null,
-  atp2: Atp2Dataset | null,
+  subjectKey: SubjectKey,
+  data: NormalizedSubjectData | undefined,
+  subjectDataMap: Partial<Record<SubjectKey, NormalizedSubjectData>>,
   progress: StudyProgressState,
 ) {
   return useMemo(() => {
-    if (!atp1 || !atp2) {
+    const subjectMeta = getSubjectMeta(subjectKey);
+    const hubProgress = computeHubProgress(subjectDataMap, progress);
+
+    const xp = progress.xp || 0;
+    const level = Math.floor(xp / XP_PER_LEVEL) + 1;
+    const currentLevelXp = xp % XP_PER_LEVEL;
+    const levelProgressPct = Math.round((currentLevelXp / XP_PER_LEVEL) * 100);
+
+    const history = (progress.simuladoHistory ?? []).filter(
+      (h) => (h.subject ?? 'atp') === subjectKey,
+    );
+    const avgPct =
+      history.length > 0
+        ? Math.round(history.reduce((acc, h) => acc + h.pct, 0) / history.length)
+        : 0;
+    const bestPct = history.length > 0 ? Math.max(...history.map((h) => h.pct)) : 0;
+
+    if (!data) {
       return {
-        totalTopics: 91,
+        subjectMeta,
+        totalTopics: subjectMeta.plannedCounts.topics,
         completedCount: 0,
         overallPct: 0,
-        totalMcqs: 180,
+        totalMcqs: subjectMeta.plannedCounts.mcqs,
         totalAnsweredMcqs: 0,
         totalCorrectMcqs: 0,
         totalWrongMcqs: 0,
         overallAccuracyPct: 0,
         ceAnsweredCount: 0,
         ceCorrectCount: 0,
-        level: 1,
-        currentLevelXp: 0,
+        ceTotalCount: 0,
+        simuladosCount: subjectMeta.plannedCounts.simulados,
+        level,
+        currentLevelXp,
         nextLevelXp: XP_PER_LEVEL,
-        levelProgressPct: 0,
+        levelProgressPct,
         moduleStats: [] as ModuleAnalytics[],
         recommendedReviews: [] as RecommendedReviewItem[],
         simuladosSummary: {
-          count: 0,
-          avgPct: 0,
-          bestPct: 0,
-          history: progress.simuladoHistory ?? [],
+          count: history.length,
+          avgPct,
+          bestPct,
+          history,
         },
+        hubProgress,
       };
     }
 
-    const topicsByMod: Record<AtpModuleKey, CTopic[]> = {
-      vetores: atp1.vetores,
-      matrizes: atp1.matrizes,
-      strings: atp1.strings,
-      ponteiros: atp2.ponteiros,
-      structs: atp2.structs,
-      arquivos: atp2.arquivos,
-    };
-
-    const mcqsByMod: Record<AtpModuleKey, McqQuestion[]> = {
-      vetores: atp1.categoryExercises.vetores,
-      matrizes: atp1.categoryExercises.matrizes,
-      strings: atp1.categoryExercises.strings,
-      ponteiros: atp2.categoryExercises.ponteiros,
-      structs: atp2.categoryExercises.structs,
-      arquivos: atp2.categoryExercises.arquivos,
-    };
-
-    const doneSet = new Set(progress.completedTopics);
-
-    const moduleStats: ModuleAnalytics[] = ATP_MODULES.map((meta) => {
-      const topics = topicsByMod[meta.key] ?? [];
-      const mcqs = mcqsByMod[meta.key] ?? [];
-      const doneTopics = topics.filter((t) => doneSet.has(t.id)).length;
+    const moduleStats: ModuleAnalytics[] = subjectMeta.modules.map((meta) => {
+      const topics = data.modules[meta.key] ?? [];
+      const mcqs = data.categoryExercises[meta.key] ?? [];
+      const doneTopics = topics.filter((t) =>
+        isTopicDone(progress.completedTopics, subjectKey, modKeyOrMeta(meta.key), t.id),
+      ).length;
       const topicPct = topics.length > 0 ? Math.round((doneTopics / topics.length) * 100) : 0;
 
       const answeredList = mcqs.filter((q) => progress.answeredMcqs[q.id] !== undefined);
@@ -108,7 +173,10 @@ export function useStudyAnalytics(
       const accuracyPct =
         answeredList.length > 0 ? Math.round((correctCount / answeredList.length) * 100) : 0;
 
-      const nextPendingTopic = topics.find((t) => !doneSet.has(t.id)) ?? topics[0] ?? null;
+      const nextPendingTopic =
+        topics.find((t) => !isTopicDone(progress.completedTopics, subjectKey, meta.key, t.id)) ??
+        topics[0] ??
+        null;
 
       return {
         meta,
@@ -137,17 +205,13 @@ export function useStudyAnalytics(
     const overallAccuracyPct =
       totalAnsweredMcqs > 0 ? Math.round((totalCorrectMcqs / totalAnsweredMcqs) * 100) : 0;
 
-    const ceAnsweredList = atp2.certoErrado.filter((item) => progress.answeredCe[item.id] !== undefined);
+    const ceAnsweredList = data.certoErrado.filter(
+      (item) => progress.answeredCe[item.id] !== undefined,
+    );
     const ceCorrectCount = ceAnsweredList.filter(
       (item) => progress.answeredCe[item.id] === item.answer,
     ).length;
 
-    const xp = progress.xp || 0;
-    const level = Math.floor(xp / XP_PER_LEVEL) + 1;
-    const currentLevelXp = xp % XP_PER_LEVEL;
-    const levelProgressPct = Math.round((currentLevelXp / XP_PER_LEVEL) * 100);
-
-    // Build prioritized next reviews: wrong MCQs -> bookmarked MCQs -> next pending lesson
     const recommendedReviews: RecommendedReviewItem[] = [];
 
     for (const mod of moduleStats) {
@@ -190,13 +254,18 @@ export function useStudyAnalytics(
       if (recommendedReviews.length >= 3) break;
     }
 
-    const focusModKey = progress.lastVisited?.moduleKey ?? 'ponteiros';
+    const lastVisitedForSubj =
+      progress.lastVisitedBySubject?.[subjectKey] ??
+      (subjectKey === 'atp' ? progress.lastVisited : undefined);
+    const focusModKey = lastVisitedForSubj?.moduleKey ?? subjectMeta.modules[0]?.key ?? '';
     const orderedMods = [
       ...moduleStats.filter((m) => m.meta.key === focusModKey),
       ...moduleStats.filter((m) => m.meta.key !== focusModKey),
     ];
     for (const mod of orderedMods) {
-      const candidate = mod.topics.find((t) => !doneSet.has(t.id));
+      const candidate = mod.topics.find(
+        (t) => !isTopicDone(progress.completedTopics, subjectKey, mod.meta.key, t.id),
+      );
       if (candidate) {
         recommendedReviews.push({
           id: `rev-lesson-${candidate.id}`,
@@ -211,15 +280,8 @@ export function useStudyAnalytics(
       if (recommendedReviews.length >= 4) break;
     }
 
-    const history = progress.simuladoHistory ?? [];
-    const avgPct =
-      history.length > 0
-        ? Math.round(history.reduce((acc, h) => acc + h.pct, 0) / history.length)
-        : 0;
-    const bestPct =
-      history.length > 0 ? Math.max(...history.map((h) => h.pct)) : 0;
-
     return {
+      subjectMeta,
       totalTopics,
       completedCount,
       overallPct,
@@ -230,6 +292,8 @@ export function useStudyAnalytics(
       overallAccuracyPct,
       ceAnsweredCount: ceAnsweredList.length,
       ceCorrectCount,
+      ceTotalCount: data.certoErrado.length,
+      simuladosCount: data.simulados.length,
       level,
       currentLevelXp,
       nextLevelXp: XP_PER_LEVEL,
@@ -242,6 +306,11 @@ export function useStudyAnalytics(
         bestPct,
         history,
       },
+      hubProgress,
     };
-  }, [atp1, atp2, progress]);
+  }, [subjectKey, data, subjectDataMap, progress]);
+}
+
+function modKeyOrMeta(key: string): string {
+  return key;
 }

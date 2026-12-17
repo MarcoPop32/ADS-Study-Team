@@ -9,23 +9,20 @@ import {
   Timer,
   XCircle,
 } from 'lucide-react';
-import {
-  ATP_MODULES,
-  type Atp1Dataset,
-  type Atp2Dataset,
-  type AtpModuleKey,
-  type ClassicalProblem,
-  type McqQuestion,
-  type StudyProgressState,
+import type {
+  McqQuestion,
+  NormalizedSubjectData,
+  StudyProgressState,
+  SubjectMeta,
 } from '../../types/study';
 import { CodeBlock } from '../../components/ui/CodeBlock';
 
 interface QuestoesViewProps {
-  initialModuleKey: AtpModuleKey;
+  subject: SubjectMeta;
+  data: NormalizedSubjectData;
+  initialModuleKey: string;
   initialQuestionId?: string;
   initialFilter?: 'all' | 'pending' | 'wrong' | 'bookmarked';
-  atp2: Atp2Dataset;
-  atp1: Atp1Dataset;
   progress: StudyProgressState;
   onToggleBookmark: (mcqId: string) => void;
   onRecordMcq: (mcqId: string, idx: number, isCorrect?: boolean) => void;
@@ -39,7 +36,7 @@ type LevelFilter = 'all' | 'Básico' | 'Intermediário' | 'Avançado';
 type McqStudyMode = 'treino' | 'simulado';
 
 interface DrillQuestionItem {
-  moduleKey: AtpModuleKey;
+  moduleKey: string;
   moduleTitle: string;
   question: McqQuestion;
 }
@@ -51,11 +48,11 @@ function formatDrillClock(sec: number): string {
 }
 
 export function QuestoesView({
+  subject,
+  data,
   initialModuleKey,
   initialQuestionId,
   initialFilter,
-  atp2,
-  atp1,
   progress,
   onToggleBookmark,
   onRecordMcq,
@@ -63,15 +60,20 @@ export function QuestoesView({
   onRecordCe,
   onOpenInPlayground,
 }: QuestoesViewProps) {
+  const fallbackModKey = subject.modules[0]?.key ?? '';
+  const validInitialMod = subject.modules.some((m) => m.key === initialModuleKey)
+    ? initialModuleKey
+    : fallbackModKey;
+
   const [mode, setMode] = useState<'mcq' | 'ce' | 'classical'>('mcq');
   const [mcqStudyMode, setMcqStudyMode] = useState<McqStudyMode>('treino');
-  const [cat, setCat] = useState<AtpModuleKey>(initialModuleKey);
+  const [cat, setCat] = useState<string>(validInitialMod);
   const [mcqIdx, setMcqIdx] = useState(0);
   const [filter, setFilter] = useState<StatusFilter>(initialFilter ?? 'all');
   const [levelFilter, setLevelFilter] = useState<LevelFilter>('all');
-  const [ceCatFilter, setCeCatFilter] = useState<'all' | 'ponteiros' | 'structs' | 'arquivos'>('all');
+  const [ceCatFilter, setCeCatFilter] = useState<string>('all');
 
-  // Quick Timed Simulado state (Modo Simulado dentro do Banco)
+  // Quick Timed Simulado state
   const [drillScope, setDrillScope] = useState<'module' | 'mixed'>('module');
   const [drillActive, setDrillActive] = useState(false);
   const [drillItems, setDrillItems] = useState<DrillQuestionItem[]>([]);
@@ -80,20 +82,14 @@ export function QuestoesView({
   const [drillSubmitted, setDrillSubmitted] = useState(false);
   const [drillRemainingSec, setDrillRemainingSec] = useState(600);
 
-  const mcqsByCat: Record<AtpModuleKey, McqQuestion[]> = useMemo(
-    () => ({
-      vetores: atp1.categoryExercises.vetores,
-      matrizes: atp1.categoryExercises.matrizes,
-      strings: atp1.categoryExercises.strings,
-      ponteiros: atp2.categoryExercises.ponteiros,
-      structs: atp2.categoryExercises.structs,
-      arquivos: atp2.categoryExercises.arquivos,
-    }),
-    [atp1, atp2],
-  );
-
   useEffect(() => {
-    setCat(initialModuleKey);
+    const nextCat = subject.modules.some((m) => m.key === initialModuleKey)
+      ? initialModuleKey
+      : subject.modules[0]?.key ?? '';
+    setCat(nextCat);
+    setCeCatFilter('all');
+    setDrillActive(false);
+
     if (initialFilter) {
       setFilter(initialFilter);
       setLevelFilter('all');
@@ -103,13 +99,13 @@ export function QuestoesView({
       setMcqStudyMode('treino');
       setFilter('all');
       setLevelFilter('all');
-      const targetList = mcqsByCat[initialModuleKey] ?? [];
+      const targetList = data.categoryExercises[nextCat] ?? [];
       const foundIdx = targetList.findIndex((q) => q.id === initialQuestionId);
       setMcqIdx(foundIdx >= 0 ? foundIdx : 0);
     } else {
       setMcqIdx(0);
     }
-  }, [initialModuleKey, initialQuestionId, initialFilter, mcqsByCat]);
+  }, [subject.key, subject.modules, data.categoryExercises, initialModuleKey, initialQuestionId, initialFilter]);
 
   useEffect(() => {
     if (!drillActive || drillSubmitted) return;
@@ -119,7 +115,16 @@ export function QuestoesView({
     return () => window.clearInterval(id);
   }, [drillActive, drillSubmitted]);
 
-  const rawMcqs = mcqsByCat[cat] ?? [];
+  const totalSubjectMcqs = useMemo(
+    () =>
+      subject.modules.reduce(
+        (acc, m) => acc + (data.categoryExercises[m.key]?.length ?? 0),
+        0,
+      ),
+    [subject.modules, data.categoryExercises],
+  );
+
+  const rawMcqs = data.categoryExercises[cat] ?? [];
 
   const filteredMcqs = useMemo(() => {
     return rawMcqs.filter((q) => {
@@ -143,27 +148,34 @@ export function QuestoesView({
   const catAccuracy =
     catAnswered.length > 0 ? Math.round((catCorrect.length / catAnswered.length) * 100) : 0;
 
-  const classicalAll: ClassicalProblem[] = useMemo(
-    () => [...atp1.exercises, ...atp2.classical],
-    [atp1, atp2],
-  );
+  const ceCategories = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const item of data.certoErrado) {
+      counts[item.category] = (counts[item.category] ?? 0) + 1;
+    }
+    return Object.entries(counts);
+  }, [data.certoErrado]);
 
   const filteredCe = useMemo(() => {
-    if (ceCatFilter === 'all') return atp2.certoErrado;
-    return atp2.certoErrado.filter((item) => item.category === ceCatFilter);
-  }, [atp2.certoErrado, ceCatFilter]);
+    if (ceCatFilter === 'all') return data.certoErrado;
+    return data.certoErrado.filter((item) => item.category === ceCatFilter);
+  }, [data.certoErrado, ceCatFilter]);
 
   const startQuickDrill = (scope: 'module' | 'mixed') => {
     const pool: DrillQuestionItem[] = [];
     if (scope === 'module') {
-      const modMeta = ATP_MODULES.find((m) => m.key === cat) ?? ATP_MODULES[3];
+      const modMeta = subject.modules.find((m) => m.key === cat) ?? subject.modules[0];
       const baseList = filteredMcqs.length >= 5 ? filteredMcqs : rawMcqs;
       for (const q of baseList) {
-        pool.push({ moduleKey: cat, moduleTitle: modMeta.shortTitle, question: q });
+        pool.push({
+          moduleKey: cat,
+          moduleTitle: modMeta?.shortTitle ?? cat,
+          question: q,
+        });
       }
     } else {
-      for (const m of ATP_MODULES) {
-        for (const q of mcqsByCat[m.key]) {
+      for (const m of subject.modules) {
+        for (const q of data.categoryExercises[m.key] ?? []) {
           if (levelFilter === 'all' || q.level === levelFilter) {
             pool.push({ moduleKey: m.key, moduleTitle: m.shortTitle, question: q });
           }
@@ -223,8 +235,9 @@ export function QuestoesView({
       {/* Header */}
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-5 dark:border-slate-800">
         <div>
-          <p className="text-xs font-semibold text-blue-600 dark:text-blue-400">
-            Banco Oficial ATP · 180 Questões A–E · 30 Certo/Errado · 12 Clássicos
+          <p className={`text-xs font-semibold ${subject.accent.text}`}>
+            Banco Oficial {subject.code} · {totalSubjectMcqs} Questões A–E ·{' '}
+            {data.certoErrado.length} Certo/Errado · {data.classical.length} Clássicos
           </p>
           <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
             Central de Questões Comentadas
@@ -235,9 +248,9 @@ export function QuestoesView({
         <div className="inline-flex flex-wrap rounded-lg border border-slate-200 bg-white p-1 dark:border-slate-800 dark:bg-[#0E1422]">
           {(
             [
-              { id: 'mcq', label: 'Objetivas A–E (180)' },
-              { id: 'ce', label: `Certo / Errado (${atp2.certoErrado.length})` },
-              { id: 'classical', label: `Clássicos (${classicalAll.length})` },
+              { id: 'mcq', label: `Objetivas A–E (${totalSubjectMcqs})` },
+              { id: 'ce', label: `Certo / Errado (${data.certoErrado.length})` },
+              { id: 'classical', label: `Clássicos (${data.classical.length})` },
             ] as const
           ).map((tab) => (
             <button
@@ -256,15 +269,14 @@ export function QuestoesView({
         </div>
       </div>
 
-      {/* MODE 1: MCQ BANK (180 Questions across 6 modules) */}
+      {/* MODE 1: MCQ BANK */}
       {mode === 'mcq' && (
         <div className="space-y-5">
-          {/* Category Ribbon + Treino vs Simulado Switch */}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap gap-1.5">
-              {ATP_MODULES.map((m) => {
+              {subject.modules.map((m) => {
                 const isCurr = cat === m.key;
-                const list = mcqsByCat[m.key];
+                const list = data.categoryExercises[m.key] ?? [];
                 const done = list.filter((q) => progress.answeredMcqs[q.id] !== undefined).length;
                 return (
                   <button
@@ -326,11 +338,10 @@ export function QuestoesView({
             </div>
           </div>
 
-          {/* SUBMODE A: MODO TREINO */}
           {mcqStudyMode === 'treino' && (
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
-              {/* Minimap 1..30 + Filters */}
-              <aside className="lg:col-span-4 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#0E1422] lg:sticky lg:top-20">
+              {/* Minimap + Filters */}
+              <aside className="lg:col-span-4 min-w-0 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#0E1422] lg:sticky lg:top-20">
                 <div className="space-y-3 border-b border-slate-200 pb-3.5 dark:border-slate-800">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-bold text-slate-900 dark:text-slate-100">
@@ -468,7 +479,7 @@ export function QuestoesView({
                     {activeMcq.code && (
                       <CodeBlock
                         code={activeMcq.code}
-                        filename={`questao_${mcqIdx + 1}.c`}
+                        filename={`questao_${mcqIdx + 1}.${subject.language === 'math' ? 'txt' : subject.language}`}
                         onOpenPlayground={onOpenInPlayground}
                       />
                     )}
@@ -570,7 +581,7 @@ export function QuestoesView({
                               {activeMcq.solutionCode && (
                                 <CodeBlock
                                   code={activeMcq.solutionCode}
-                                  filename="solucao.c"
+                                  filename={`solucao.${subject.language === 'math' ? 'txt' : subject.language}`}
                                   onOpenPlayground={onOpenInPlayground}
                                 />
                               )}
@@ -608,7 +619,6 @@ export function QuestoesView({
             </div>
           )}
 
-          {/* SUBMODE B: MODO SIMULADO RÁPIDO (Cronômetro + Relatório Final por Assunto) */}
           {mcqStudyMode === 'simulado' && (
             <div className="space-y-5">
               {!drillActive ? (
@@ -619,7 +629,7 @@ export function QuestoesView({
                     </p>
                     <h2 className="mt-1.5 text-xl font-bold text-slate-900 dark:text-slate-50">
                       Bateria do módulo atual (
-                      {ATP_MODULES.find((m) => m.key === cat)?.shortTitle})
+                      {subject.modules.find((m) => m.key === cat)?.shortTitle})
                     </h2>
                     <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
                       Responda 10 questões cronometradas sem ver o gabarito imediato e receba o
@@ -640,11 +650,11 @@ export function QuestoesView({
                       Simulado Geral · 10 questões · 15 min
                     </p>
                     <h2 className="mt-1.5 text-xl font-bold text-slate-900 dark:text-slate-50">
-                      Bateria Mista (todos os 6 assuntos)
+                      Bateria Mista ({subject.modules.length} módulos de {subject.code})
                     </h2>
                     <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-                      Sorteia 10 questões entre Vetores, Matrizes, Strings, Ponteiros, Structs e
-                      Arquivos com relatório final por assunto.
+                      Sorteia 10 questões entre todos os módulos de {subject.code} com relatório
+                      final por assunto.
                     </p>
                     <button
                       type="button"
@@ -658,7 +668,6 @@ export function QuestoesView({
                 </div>
               ) : (
                 <div className="space-y-5">
-                  {/* Drill Bar */}
                   <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-[#0E1422]">
                     <div className="flex items-center gap-3">
                       <button
@@ -669,7 +678,9 @@ export function QuestoesView({
                         Encerrar
                       </button>
                       <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
-                        {drillScope === 'mixed' ? 'Simulado Rápido Misto' : 'Simulado Rápido do Módulo'}
+                        {drillScope === 'mixed'
+                          ? `Simulado Rápido Misto (${subject.code})`
+                          : 'Simulado Rápido do Módulo'}
                       </span>
                     </div>
 
@@ -699,18 +710,15 @@ export function QuestoesView({
                     </div>
                   </div>
 
-                  {/* Final Report by Subject */}
                   {drillSubmitted && drillReport && (
-                    <div className="rounded-2xl border border-blue-500/40 bg-blue-50/60 p-5 dark:bg-blue-950/30 space-y-4">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                          <p className="text-xs font-semibold text-blue-700 dark:text-blue-400">
-                            Relatório Final por Assunto
-                          </p>
-                          <p className="mt-0.5 font-mono text-2xl font-bold tabular-nums text-slate-900 dark:text-slate-50">
-                            {drillReport.correct}/{drillReport.total} acertos ({drillReport.pct}%)
-                          </p>
-                        </div>
+                    <div className="space-y-4 rounded-2xl border border-blue-500/40 bg-blue-50/60 p-5 dark:bg-blue-950/30">
+                      <div>
+                        <p className="text-xs font-semibold text-blue-700 dark:text-blue-400">
+                          Relatório Final por Assunto
+                        </p>
+                        <p className="mt-0.5 font-mono text-2xl font-bold tabular-nums text-slate-900 dark:text-slate-50">
+                          {drillReport.correct}/{drillReport.total} acertos ({drillReport.pct}%)
+                        </p>
                       </div>
 
                       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-6">
@@ -731,7 +739,6 @@ export function QuestoesView({
                     </div>
                   )}
 
-                  {/* Active Drill Question */}
                   {activeDrillItem && (
                     <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
                       <aside className="lg:col-span-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-[#0E1422]">
@@ -768,7 +775,7 @@ export function QuestoesView({
                         </div>
                       </aside>
 
-                      <article className="lg:col-span-9 space-y-5 rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-[#0E1422]">
+                      <article className="lg:col-span-9 min-w-0 space-y-5 rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-[#0E1422]">
                         <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
                           Item {drillIdx + 1} de {drillItems.length} · {activeDrillItem.moduleTitle} ·{' '}
                           {activeDrillItem.question.level}
@@ -783,7 +790,7 @@ export function QuestoesView({
                         {activeDrillItem.question.code && (
                           <CodeBlock
                             code={activeDrillItem.question.code}
-                            filename={`simulado_rapido_${drillIdx + 1}.c`}
+                            filename={`simulado_rapido_${drillIdx + 1}.${subject.language === 'math' ? 'txt' : subject.language}`}
                             onOpenPlayground={onOpenInPlayground}
                           />
                         )}
@@ -876,25 +883,29 @@ export function QuestoesView({
       {mode === 'ce' && (
         <div className="space-y-5">
           <div className="flex flex-wrap gap-2">
-            {(
-              [
-                { id: 'all', label: 'Todos (30)' },
-                { id: 'ponteiros', label: 'Ponteiros (10)' },
-                { id: 'structs', label: 'Structs (10)' },
-                { id: 'arquivos', label: 'Arquivos (10)' },
-              ] as const
-            ).map((f) => (
+            <button
+              type="button"
+              onClick={() => setCeCatFilter('all')}
+              className={`rounded-lg border px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+                ceCatFilter === 'all'
+                  ? 'border-blue-600 bg-blue-600 text-white'
+                  : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-800 dark:bg-[#0E1422] dark:text-slate-300'
+              }`}
+            >
+              Todos ({data.certoErrado.length})
+            </button>
+            {ceCategories.map(([categoryName, count]) => (
               <button
-                key={f.id}
+                key={categoryName}
                 type="button"
-                onClick={() => setCeCatFilter(f.id)}
-                className={`rounded-lg border px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
-                  ceCatFilter === f.id
+                onClick={() => setCeCatFilter(categoryName)}
+                className={`rounded-lg border px-3.5 py-1.5 text-xs font-semibold capitalize transition-colors whitespace-nowrap ${
+                  ceCatFilter === categoryName
                     ? 'border-blue-600 bg-blue-600 text-white'
                     : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-800 dark:bg-[#0E1422] dark:text-slate-300'
                 }`}
               >
-                {f.label}
+                {categoryName} ({count})
               </button>
             ))}
           </div>
@@ -965,7 +976,7 @@ export function QuestoesView({
       {/* MODE 3: CLASSICAL RESOLVED PROBLEMS */}
       {mode === 'classical' && (
         <div className="space-y-6">
-          {classicalAll.map((prob, idx) => (
+          {data.classical.map((prob, idx) => (
             <article
               key={prob.id}
               className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-[#0E1422]"
@@ -989,7 +1000,7 @@ export function QuestoesView({
 
               <CodeBlock
                 code={prob.code}
-                filename={`classico_${idx + 1}.c`}
+                filename={`classico_${idx + 1}.${subject.language === 'math' ? 'txt' : subject.language}`}
                 onOpenPlayground={onOpenInPlayground}
               />
 

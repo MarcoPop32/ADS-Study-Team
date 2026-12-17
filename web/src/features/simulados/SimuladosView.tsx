@@ -9,29 +9,35 @@ import {
   XCircle,
 } from 'lucide-react';
 import type {
-  Atp1Dataset,
-  Atp2Dataset,
+  NormalizedSubjectData,
   SimuladoAttemptRecord,
   SimuladoExam,
   SimuladoQuestion,
+  SimuladoQuestionType,
+  SubjectMeta,
 } from '../../types/study';
 import { sanitizeStudyHtml } from '../../utils/safeHtml';
 import { runCCode } from '../../utils/cRunner';
 import { CodeBlock, highlightCLine } from '../../components/ui/CodeBlock';
 
 interface SimuladosViewProps {
-  atp2: Atp2Dataset;
-  atp1: Atp1Dataset;
+  subject: SubjectMeta;
+  data: NormalizedSubjectData;
   onRecordAttempt: (attempt: SimuladoAttemptRecord) => void;
   onOpenInPlayground: (code: string) => void;
 }
 
-const QUESTION_TYPE_LABELS: Record<SimuladoQuestion['type'], string> = {
+const QUESTION_TYPE_LABELS: Record<SimuladoQuestionType, string> = {
   mcq: 'Objetiva A–E',
   trace: 'Teste de Mesa',
   bughunt: 'Caça aos Bugs',
   step_code: 'Raciocínio + Código',
-  code: 'Implementação em C',
+  code: 'Implementação',
+  calc: 'Cálculo Numérico',
+  interpret: 'Interpretação',
+  sql: 'Consulta SQL',
+  algebra: 'Álgebra Relacional',
+  model: 'Modelagem',
 };
 
 function formatClock(sec: number): string {
@@ -42,8 +48,8 @@ function formatClock(sec: number): string {
 }
 
 export function SimuladosView({
-  atp2,
-  atp1,
+  subject,
+  data,
   onRecordAttempt,
   onOpenInPlayground,
 }: SimuladosViewProps) {
@@ -59,6 +65,10 @@ export function SimuladosView({
   const [codeOutputs, setCodeOutputs] = useState<Record<string, string>>({});
 
   useEffect(() => {
+    setActiveExam(null);
+  }, [subject.key]);
+
+  useEffect(() => {
     if (!activeExam || submitted) return;
     const id = window.setInterval(() => {
       setRemainingSec((s) => (s > 0 ? s - 1 : 0));
@@ -66,7 +76,7 @@ export function SimuladosView({
     return () => window.clearInterval(id);
   }, [activeExam, submitted]);
 
-  const startAtpExam = (exam: SimuladoExam, groupLabel: string) => {
+  const startExam = (exam: SimuladoExam, groupLabel: string) => {
     setActiveExam(exam);
     setExamGroupLabel(groupLabel);
     setQIdx(0);
@@ -83,7 +93,24 @@ export function SimuladosView({
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const gradeAtpExam = useMemo(() => {
+  const examGroups = useMemo(() => {
+    const map = new Map<string, { frontId: string; groupLabel: string; exams: SimuladoExam[] }>();
+    for (const entry of data.simulados) {
+      const existing = map.get(entry.groupLabel);
+      if (existing) {
+        existing.exams.push(entry.exam);
+      } else {
+        map.set(entry.groupLabel, {
+          frontId: entry.frontId,
+          groupLabel: entry.groupLabel,
+          exams: [entry.exam],
+        });
+      }
+    }
+    return Array.from(map.values());
+  }, [data.simulados]);
+
+  const gradeExam = useMemo(() => {
     if (!activeExam) {
       return {
         earned: 0,
@@ -102,18 +129,25 @@ export function SimuladosView({
       let pts = 0;
       if (q.type === 'mcq') {
         if (mcqAnswers[q.id] === q.correct) pts = q.points;
-      } else if (q.type === 'trace') {
+      } else if (q.type === 'calc' && typeof q.numericAnswer === 'number') {
+        const raw = (textAnswers[q.id]?.a ?? '').replace(',', '.').trim();
+        const parsed = Number(raw);
+        const tol = q.tolerance ?? 0.01;
+        if (raw !== '' && !Number.isNaN(parsed) && Math.abs(parsed - q.numericAnswer) <= tol) {
+          pts = q.points;
+        }
+      } else if (q.type === 'trace' || q.type === 'interpret' || q.type === 'model' || q.type === 'algebra') {
         const ans = textAnswers[q.id] ?? { a: '', b: '' };
         const normA = ans.a.trim().replace(/\s+/g, ' ');
         const normExp = (q.expectedOutput ?? '').trim().replace(/\s+/g, ' ');
         if (normExp && normA.includes(normExp)) {
           pts += q.partAPoints ?? q.points * 0.6;
         }
-        const kw = q.partBKeywords ?? [];
-        const lowB = ans.b.toLowerCase();
-        const hits = kw.filter((k) => lowB.includes(k.toLowerCase())).length;
+        const kw = q.partBKeywords ?? q.partAKeywords ?? [];
+        const targetTxt = `${ans.a} ${ans.b}`.toLowerCase();
+        const hits = kw.filter((k) => targetTxt.includes(k.toLowerCase())).length;
         if (kw.length > 0 && hits >= Math.max(1, Math.ceil(kw.length * 0.35))) {
-          pts += q.partBPoints ?? q.points * 0.4;
+          pts += normExp ? q.partBPoints ?? q.points * 0.4 : q.points;
         }
       } else if (q.type === 'bughunt') {
         const ans = (textAnswers[q.id]?.a ?? '').toLowerCase();
@@ -126,7 +160,7 @@ export function SimuladosView({
           ).length;
           pts = Number(((matched / bugs.length) * q.points).toFixed(2));
         }
-      } else if (q.type === 'step_code' || q.type === 'code') {
+      } else if (q.type === 'step_code' || q.type === 'code' || q.type === 'sql') {
         const ansA = (textAnswers[q.id]?.a ?? '').toLowerCase();
         if (q.type === 'step_code' && q.partAKeywords?.length) {
           const hits = q.partAKeywords.filter((k) => ansA.includes(k.toLowerCase())).length;
@@ -137,7 +171,7 @@ export function SimuladosView({
         const userCode = codeAnswers[q.id] ?? '';
         const tests = q.tests ?? [];
         const codeBudget = q.type === 'step_code' ? q.partBPoints ?? q.points * 0.6 : q.points;
-        if (tests.length > 0 && userCode.trim().length > 25) {
+        if (tests.length > 0 && userCode.trim().length > 25 && subject.language === 'c') {
           let passed = 0;
           for (const t of tests) {
             const stdin = t.stdin ?? t.input ?? '';
@@ -176,23 +210,23 @@ export function SimuladosView({
       perQuestion,
       byPart,
     };
-  }, [activeExam, mcqAnswers, textAnswers, codeAnswers]);
+  }, [activeExam, mcqAnswers, textAnswers, codeAnswers, subject.language]);
 
   const handleSubmitExam = () => {
     if (!activeExam || submitted) return;
     setSubmitted(true);
-    const pct =
-      gradeAtpExam.max > 0 ? Math.round((gradeAtpExam.earned / gradeAtpExam.max) * 100) : 0;
+    const pct = gradeExam.max > 0 ? Math.round((gradeExam.earned / gradeExam.max) * 100) : 0;
     onRecordAttempt({
       id: `sim-${Date.now()}`,
+      subject: subject.key,
       examId: activeExam.id,
       title: activeExam.title,
       groupLabel: examGroupLabel,
-      earned: gradeAtpExam.earned,
-      max: gradeAtpExam.max,
+      earned: gradeExam.earned,
+      max: gradeExam.max,
       pct,
       finishedAt: new Date().toISOString(),
-      topicBreakdown: gradeAtpExam.byPart,
+      topicBreakdown: gradeExam.byPart,
     });
   };
 
@@ -211,104 +245,70 @@ export function SimuladosView({
     return (
       <div className="space-y-10">
         <div className="border-b border-slate-200 pb-5 dark:border-slate-800">
-          <p className="text-xs font-semibold text-blue-600 dark:text-blue-400">
+          <p className={`text-xs font-semibold ${subject.accent.text}`}>
             Provas Cronometradas · Padrão Oficial IFAM TADS
           </p>
           <h1 className="mt-1.5 text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
-            Central de Simulados ATP
+            Central de Simulados — {subject.code}
           </h1>
           <p className="mt-2 max-w-2xl text-sm sm:text-base text-slate-600 dark:text-slate-400">
-            Escolha uma das 6 provas completas no formato oficial de Algoritmos e Técnicas de
-            Programação: questões objetivas A–E, teste de mesa, caça aos bugs e implementação em C
+            Escolha uma das {data.simulados.length} provas completas no formato oficial de{' '}
+            {subject.title}: questões objetivas A–E, rastreio/análise, caça aos bugs e resolução
             com corretor automático.
           </p>
         </div>
 
-        {/* ATP II Simulados */}
-        <section className="space-y-4">
-          <div>
-            <p className="text-xs font-semibold text-blue-600 dark:text-blue-400">
-              Frente 2 · ATP II
-            </p>
-            <h2 className="mt-0.5 text-xl font-bold text-slate-900 dark:text-slate-50">
-              Ponteiros, Structs e Arquivos
-            </h2>
-          </div>
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-            {atp2.simulados.map((sim, idx) => (
-              <article
-                key={sim.id}
-                className="flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#0E1422]"
-              >
-                <div className="h-1 w-full bg-blue-500" />
-                <div className="flex flex-1 flex-col justify-between p-6">
-                  <div>
-                    <p className="font-mono text-xs text-slate-500 dark:text-slate-400">
-                      Prova 0{idx + 1} · {sim.questions.length} questões ·{' '}
-                      {Math.round(sim.durationSec / 60)} min
-                    </p>
-                    <h3 className="mt-2 text-base font-bold text-slate-900 dark:text-slate-50">
-                      {sim.title}
-                    </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                      {sim.subtitle}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => startAtpExam(sim, 'ATP II')}
-                    className="mt-6 inline-flex min-h-[42px] w-full items-center justify-center rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-500 transition-colors"
-                  >
-                    Iniciar simulado
-                  </button>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
+        {examGroups.map((group, gi) => {
+          const frontMeta = subject.fronts.find((f) => f.id === group.frontId);
+          return (
+            <section key={group.groupLabel} className="space-y-4">
+              <div>
+                <p className={`text-xs font-semibold ${subject.accent.text}`}>
+                  {group.groupLabel}
+                </p>
+                <h2 className="mt-0.5 text-xl font-bold text-slate-900 dark:text-slate-50">
+                  {frontMeta?.label ?? group.groupLabel}
+                </h2>
+              </div>
 
-        {/* ATP I Simulados */}
-        <section className="space-y-4">
-          <div>
-            <p className="text-xs font-semibold text-sky-600 dark:text-sky-400">
-              Frente 1 · ATP I
-            </p>
-            <h2 className="mt-0.5 text-xl font-bold text-slate-900 dark:text-slate-50">
-              Vetores, Matrizes e Strings
-            </h2>
-          </div>
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-            {atp1.simulados.map((sim, idx) => (
-              <article
-                key={sim.id}
-                className="flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#0E1422]"
-              >
-                <div className="h-1 w-full bg-sky-500" />
-                <div className="flex flex-1 flex-col justify-between p-6">
-                  <div>
-                    <p className="font-mono text-xs text-slate-500 dark:text-slate-400">
-                      Prova 0{idx + 1} · {sim.questions.length} questões ·{' '}
-                      {Math.round(sim.durationSec / 60)} min
-                    </p>
-                    <h3 className="mt-2 text-base font-bold text-slate-900 dark:text-slate-50">
-                      {sim.title}
-                    </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                      {sim.subtitle}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => startAtpExam(sim, 'ATP I')}
-                    className="mt-6 inline-flex min-h-[42px] w-full items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-900 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800 transition-colors"
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+                {group.exams.map((sim, idx) => (
+                  <article
+                    key={sim.id}
+                    className="flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#0E1422]"
                   >
-                    Iniciar simulado
-                  </button>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
+                    <div className={`h-1 w-full ${gi === 0 ? 'bg-blue-500' : 'bg-sky-500'}`} />
+                    <div className="flex flex-1 flex-col justify-between p-6">
+                      <div>
+                        <p className="font-mono text-xs text-slate-500 dark:text-slate-400">
+                          Prova 0{idx + 1} · {sim.questions.length} questões ·{' '}
+                          {Math.round(sim.durationSec / 60)} min
+                        </p>
+                        <h3 className="mt-2 text-base font-bold text-slate-900 dark:text-slate-50">
+                          {sim.title}
+                        </h3>
+                        <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                          {sim.subtitle}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => startExam(sim, group.groupLabel)}
+                        className={`mt-6 inline-flex min-h-[42px] w-full items-center justify-center rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${
+                          gi === 0
+                            ? 'bg-blue-600 text-white hover:bg-blue-500'
+                            : 'border border-slate-300 bg-white text-slate-900 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800'
+                        }`}
+                      >
+                        Iniciar simulado
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </section>
+          );
+        })}
       </div>
     );
   }
@@ -317,7 +317,6 @@ export function SimuladosView({
 
   return (
     <div className="space-y-6">
-      {/* Top Exam Control Bar */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4 dark:border-slate-800">
         <div className="flex items-center gap-3">
           <button
@@ -329,7 +328,9 @@ export function SimuladosView({
             Voltar ao Lobby
           </button>
           <div>
-            <p className="text-xs text-slate-500 dark:text-slate-400">{examGroupLabel}</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              {subject.code} · {examGroupLabel}
+            </p>
             <h1 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-50">
               {activeExam.title}
             </h1>
@@ -352,7 +353,7 @@ export function SimuladosView({
           ) : (
             <button
               type="button"
-              onClick={() => startAtpExam(activeExam, examGroupLabel)}
+              onClick={() => startExam(activeExam, examGroupLabel)}
               className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-[#0E1422] dark:text-slate-200 whitespace-nowrap"
             >
               <RotateCcw className="h-3.5 w-3.5" />
@@ -362,7 +363,6 @@ export function SimuladosView({
         </div>
       </div>
 
-      {/* Final Score Summary + Breakdown by Part */}
       {submitted && (
         <div className="space-y-4 rounded-2xl border border-blue-500/40 bg-blue-50/70 p-5 dark:bg-blue-950/35">
           <div>
@@ -370,13 +370,13 @@ export function SimuladosView({
               Correção Automática Concluída · Resultado registrado em Meu Desempenho
             </p>
             <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-slate-900 dark:text-slate-50">
-              {gradeAtpExam.earned.toFixed(2).replace('.', ',')} /{' '}
-              {gradeAtpExam.max.toFixed(1).replace('.', ',')} pontos
+              {gradeExam.earned.toFixed(2).replace('.', ',')} /{' '}
+              {gradeExam.max.toFixed(1).replace('.', ',')} pontos
             </p>
           </div>
 
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-            {gradeAtpExam.byPart.map((p) => (
+            {gradeExam.byPart.map((p) => (
               <div
                 key={p.label}
                 className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-[#0E1422]"
@@ -393,7 +393,6 @@ export function SimuladosView({
         </div>
       )}
 
-      {/* Question Navigator + Active Question */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
         <aside className="lg:col-span-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-[#0E1422] lg:sticky lg:top-20">
           <p className="text-xs font-bold text-slate-900 dark:text-slate-100">
@@ -406,7 +405,7 @@ export function SimuladosView({
                 mcqAnswers[q.id] !== undefined ||
                 Boolean(textAnswers[q.id]?.a?.trim()) ||
                 (Boolean(codeAnswers[q.id]) && codeAnswers[q.id] !== q.starter);
-              const pts = gradeAtpExam.perQuestion[q.id] ?? 0;
+              const pts = gradeExam.perQuestion[q.id] ?? 0;
 
               let cls =
                 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-800 dark:bg-[#090D16] dark:text-slate-300';
@@ -436,17 +435,16 @@ export function SimuladosView({
           </div>
         </aside>
 
-        {/* Question Card */}
-        <article className="lg:col-span-9 space-y-5 rounded-2xl border border-slate-200 bg-white p-6 sm:p-7 dark:border-slate-800 dark:bg-[#0E1422] min-w-0">
+        <article className="lg:col-span-9 min-w-0 space-y-5 rounded-2xl border border-slate-200 bg-white p-6 sm:p-7 dark:border-slate-800 dark:bg-[#0E1422]">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
             <span>
               Questão {qIdx + 1} de {activeExam.questions.length} · Parte {currentQ.part} (
-              {QUESTION_TYPE_LABELS[currentQ.type]}) ·{' '}
+              {QUESTION_TYPE_LABELS[currentQ.type] ?? currentQ.type}) ·{' '}
               <span className="font-mono tabular-nums">{currentQ.points.toFixed(1)} pt</span>
             </span>
             {submitted && (
               <span className="font-mono font-semibold text-blue-600 dark:text-blue-400">
-                Nota: {(gradeAtpExam.perQuestion[currentQ.id] ?? 0).toFixed(2)} /{' '}
+                Nota: {(gradeExam.perQuestion[currentQ.id] ?? 0).toFixed(2)} /{' '}
                 {currentQ.points.toFixed(1)}
               </span>
             )}
@@ -462,13 +460,13 @@ export function SimuladosView({
           {currentQ.code && (
             <CodeBlock
               code={currentQ.code}
-              filename={`simulado_q${qIdx + 1}.c`}
+              filename={`simulado_q${qIdx + 1}.${subject.language === 'math' ? 'txt' : subject.language}`}
               onOpenPlayground={onOpenInPlayground}
             />
           )}
 
           {currentQ.numberedCode && (
-            <div className="overflow-x-auto rounded-xl border border-slate-800 bg-[#080C15] p-4 font-mono text-xs sm:text-[13px]">
+            <div className="overflow-x-auto rounded-xl border border-slate-800 bg-[#080C15] p-4 font-mono text-xs sm:text-[13px] text-slate-200">
               {currentQ.numberedCode.map((ln, i) => (
                 <div key={i} className="flex gap-3">
                   <span className="w-6 shrink-0 select-none text-right tabular-nums text-slate-600">
@@ -542,12 +540,12 @@ export function SimuladosView({
             </div>
           )}
 
-          {/* Type: Trace */}
-          {currentQ.type === 'trace' && (
+          {/* Type: Numeric / Calc */}
+          {currentQ.type === 'calc' && (
             <div className="space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
-                  {currentQ.partAPrompt ?? 'Saída exata impressa:'}
+                  Resposta numérica (use ponto ou vírgula):
                 </label>
                 <input
                   type="text"
@@ -559,7 +557,43 @@ export function SimuladosView({
                       [currentQ.id]: { a: e.target.value, b: p[currentQ.id]?.b ?? '' },
                     }))
                   }
-                  placeholder="Digite a saída exata do console..."
+                  placeholder="Ex.: 0.8413"
+                  className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 font-mono text-sm text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-[#090D16] dark:text-slate-100"
+                />
+              </div>
+              {submitted && (
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm dark:border-slate-800 dark:bg-[#090D16]">
+                  <p>
+                    <strong>Valor esperado: </strong>
+                    <code className="font-mono">{currentQ.numericAnswer}</code> (±
+                    {currentQ.tolerance ?? 0.01})
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Type: Trace / Interpret / Model / Algebra */}
+          {(currentQ.type === 'trace' ||
+            currentQ.type === 'interpret' ||
+            currentQ.type === 'model' ||
+            currentQ.type === 'algebra') && (
+            <div className="space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
+                  {currentQ.partAPrompt ?? 'Resposta:'}
+                </label>
+                <input
+                  type="text"
+                  disabled={submitted}
+                  value={textAnswers[currentQ.id]?.a ?? ''}
+                  onChange={(e) =>
+                    setTextAnswers((p) => ({
+                      ...p,
+                      [currentQ.id]: { a: e.target.value, b: p[currentQ.id]?.b ?? '' },
+                    }))
+                  }
+                  placeholder="Digite sua resposta..."
                   className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 font-mono text-sm text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-[#090D16] dark:text-slate-100"
                 />
               </div>
@@ -587,10 +621,14 @@ export function SimuladosView({
 
               {submitted && (
                 <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm dark:border-slate-800 dark:bg-[#090D16]">
-                  <p>
-                    <strong className="text-slate-900 dark:text-slate-100">Saída esperada: </strong>
-                    <code className="font-mono">{currentQ.expectedOutput}</code>
-                  </p>
+                  {currentQ.expectedOutput && (
+                    <p>
+                      <strong className="text-slate-900 dark:text-slate-100">
+                        Saída esperada:{' '}
+                      </strong>
+                      <code className="font-mono">{currentQ.expectedOutput}</code>
+                    </p>
+                  )}
                   {currentQ.partBModel && (
                     <p className="text-slate-700 dark:text-slate-300">
                       <strong className="text-slate-900 dark:text-slate-100">
@@ -621,7 +659,7 @@ export function SimuladosView({
                       [currentQ.id]: { a: e.target.value, b: '' },
                     }))
                   }
-                  placeholder="Ex.: Linha 5: i <= n invade memória, corrigir para i < n..."
+                  placeholder="Ex.: Linha 5: corrigir condição..."
                   className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-[#090D16] dark:text-slate-100"
                 />
               </div>
@@ -644,8 +682,8 @@ export function SimuladosView({
             </div>
           )}
 
-          {/* Type: Step Code or Full Code */}
-          {(currentQ.type === 'step_code' || currentQ.type === 'code') && (
+          {/* Type: Step Code, Full Code or SQL */}
+          {(currentQ.type === 'step_code' || currentQ.type === 'code' || currentQ.type === 'sql') && (
             <div className="space-y-4">
               {currentQ.partAPrompt && (
                 <div>
@@ -676,7 +714,7 @@ export function SimuladosView({
               <div>
                 <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">
-                    Editor C
+                    Editor {subject.language.toUpperCase()}
                   </span>
                   <div className="flex items-center gap-2">
                     <button
@@ -687,14 +725,16 @@ export function SimuladosView({
                       <Code2 className="h-3 w-3" />
                       Abrir no Playground
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => handleTestCode(currentQ)}
-                      className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-500"
-                    >
-                      <Play className="h-3 w-3" />
-                      Testar execução
-                    </button>
+                    {subject.language === 'c' && (
+                      <button
+                        type="button"
+                        onClick={() => handleTestCode(currentQ)}
+                        className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-500"
+                      >
+                        <Play className="h-3 w-3" />
+                        Testar execução
+                      </button>
+                    )}
                   </div>
                 </div>
                 <textarea
@@ -719,14 +759,16 @@ export function SimuladosView({
                 <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm dark:border-slate-800 dark:bg-[#090D16]">
                   {currentQ.partAModel && (
                     <p className="text-slate-700 dark:text-slate-300">
-                      <strong className="text-slate-900 dark:text-slate-100">Gabarito Parte A: </strong>
+                      <strong className="text-slate-900 dark:text-slate-100">
+                        Gabarito Parte A:{' '}
+                      </strong>
                       {currentQ.partAModel}
                     </p>
                   )}
                   {currentQ.modelCode && (
                     <CodeBlock
                       code={currentQ.modelCode}
-                      filename="solucao_modelo.c"
+                      filename={`solucao_modelo.${subject.language === 'math' ? 'txt' : subject.language}`}
                       onOpenPlayground={onOpenInPlayground}
                     />
                   )}

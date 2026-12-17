@@ -1,9 +1,10 @@
 import { ArrowRight } from 'lucide-react';
 import type { ModuleAnalytics } from '../../hooks/useStudyAnalytics';
-import type { AppSection, AtpModuleKey } from '../../types/study';
+import type { AppSection, SubjectMeta } from '../../types/study';
 import { ProgressBar } from '../../components/ui/ProgressBar';
 
 interface PerformanceStripProps {
+  subject: SubjectMeta;
   completedCount: number;
   totalTopics: number;
   overallPct: number;
@@ -11,16 +12,18 @@ interface PerformanceStripProps {
   totalMcqs: number;
   overallAccuracyPct: number;
   simuladosCount: number;
+  simuladosDoneCount: number;
   simuladosAvgPct: number;
   level: number;
   xp: number;
   levelProgressPct: number;
   moduleStats: ModuleAnalytics[];
   onNavigate: (section: AppSection) => void;
-  onOpenQuestions: (moduleKey: AtpModuleKey) => void;
+  onOpenQuestions: (moduleKey: string) => void;
 }
 
 export function PerformanceStrip({
+  subject,
   completedCount,
   totalTopics,
   overallPct,
@@ -28,6 +31,7 @@ export function PerformanceStrip({
   totalMcqs,
   overallAccuracyPct,
   simuladosCount,
+  simuladosDoneCount,
   simuladosAvgPct,
   level,
   xp,
@@ -41,13 +45,13 @@ export function PerformanceStrip({
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#0E1422]">
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            Aulas concluídas
+            Aulas concluídas ({subject.code})
           </p>
           <p className="mt-1.5 font-mono text-2xl font-bold tabular-nums text-slate-900 dark:text-slate-50">
             {completedCount}/{totalTopics}
           </p>
           <div className="mt-2.5">
-            <ProgressBar value={overallPct} height="xs" />
+            <ProgressBar value={overallPct} barClassName={subject.accent.bar} height="xs" />
           </div>
         </div>
 
@@ -72,11 +76,11 @@ export function PerformanceStrip({
             Evolução em simulados
           </p>
           <p className="mt-1.5 font-mono text-2xl font-bold tabular-nums text-slate-900 dark:text-slate-50">
-            {simuladosCount > 0 ? `${simuladosAvgPct}%` : '6 provas'}
+            {simuladosDoneCount > 0 ? `${simuladosAvgPct}%` : `${simuladosCount} provas`}
           </p>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            {simuladosCount > 0
-              ? `Média em ${simuladosCount} tentativa(s)`
+            {simuladosDoneCount > 0
+              ? `Média em ${simuladosDoneCount} tentativa(s)`
               : 'Iniciar primeiro simulado →'}
           </p>
         </button>
@@ -89,20 +93,20 @@ export function PerformanceStrip({
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
             Nível & Experiência
           </p>
-          <p className="mt-1.5 font-mono text-2xl font-bold tabular-nums text-blue-600 dark:text-blue-400">
+          <p className={`mt-1.5 font-mono text-2xl font-bold tabular-nums ${subject.accent.text}`}>
             Nv. {level} · {xp} XP
           </p>
           <div className="mt-2.5">
-            <ProgressBar value={levelProgressPct} height="xs" />
+            <ProgressBar value={levelProgressPct} barClassName={subject.accent.bar} height="xs" />
           </div>
         </button>
       </div>
 
       {/* Topic Accuracy Strip */}
       <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#0E1422]">
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200 dark:border-slate-800">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3 dark:border-slate-800">
           <p className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
-            Acurácia por Tópico em C
+            Acurácia por Tópico em {subject.code}
           </p>
           <button
             type="button"
@@ -123,7 +127,7 @@ export function PerformanceStrip({
               className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 text-left transition-colors hover:border-blue-500/50 dark:border-slate-800 dark:bg-[#090D16]"
             >
               <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-slate-800 dark:text-slate-200 truncate">
+                <span className="truncate font-semibold text-slate-800 dark:text-slate-200">
                   {mod.meta.shortTitle}
                 </span>
                 <span className="font-mono font-bold tabular-nums text-slate-900 dark:text-slate-50">

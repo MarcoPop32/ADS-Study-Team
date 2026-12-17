@@ -242,7 +242,7 @@ function transpileCToJs(rawCode: string): string {
 
   // Strip C forward declarations (prototypes) ending with ';' before function definition rewrite
   code = code.replace(
-    new RegExp(`^[ \\t]*${typePattern}\\s*\\**\\s+\\w+\\s*\\([^;{}]*\\)\\s*;`, 'gm'),
+    new RegExp(`^[ \\t]*${typePattern}\\s*\\**\\s+\\w+\\s*\\((?:\\([^)]*\\)|[^;{}])*\\)\\s*;`, 'gm'),
     '',
   );
 
@@ -251,13 +251,13 @@ function transpileCToJs(rawCode: string): string {
 
   // Function definitions: ReturnType name(params) {
   code = code.replace(
-    new RegExp(`\\b${typePattern}\\s*\\**\\s+(\\w+)\\s*\\(([^)]*)\\)\\s*\\{`, 'g'),
+    new RegExp(`\\b${typePattern}\\s*\\**\\s+(\\w+)\\s*\\(((?:\\([^)]*\\)|[^)])*)\\)\\s*\\{`, 'g'),
     (_m, fnName: string, rawParams: string) => {
       if (rawParams.trim() === '' || rawParams.trim() === 'void') {
         return `function ${fnName}() {`;
       }
       const params = rawParams.split(',').map((p) => {
-        return p.replace(/\[.*?\]/g, '').replace(/\*/g, '').trim().split(/\s+/).pop() ?? 'arg';
+        return p.replace(/\[.*?\]/g, '').replace(/[()*]/g, '').trim().split(/\s+/).pop() ?? 'arg';
       });
       return `function ${fnName}(${params.join(', ')}) {`;
     },
@@ -276,7 +276,7 @@ function transpileCToJs(rawCode: string): string {
 
   // Handle 2D array declarations with initializer
   code = code.replace(
-    new RegExp(`\\b${typePattern}\\s+(\\w+)\\s*\\[(\\d+)\\]\\s*\\[(\\d+)\\]\\s*=\\s*\\{([\\s\\S]*?)\\}\\s*;`, 'g'),
+    new RegExp(`\\b${typePattern}\\s+(\\w+)\\s*\\[(\\d+)\\]\\s*\\[(\\d+)\\]\\s*=\\s*\\{((?:\\{[^}]*\\}|[^}])*)\\}\\s*;`, 'g'),
     (_m, name: string, _r: string, _c: string, init: string) => {
       const jsArr = init.replace(/\{/g, '[').replace(/\}/g, ']');
       return `let ${name} = [${jsArr}];`;
@@ -371,6 +371,17 @@ function transpileCToJs(rawCode: string): string {
   for (const bv of boxedVars) {
     code = code.replace(new RegExp(`&\\b${bv}\\b`, 'g'), `__REF_${bv}__`);
   }
+
+  // Handle 2D & 1D pointer arithmetic: *(*(m + i) + j) and *(v + i)
+  code = code.replace(
+    /\*\s*\(\s*\*\s*\(\s*(\w+)\s*\+\s*([^)]+)\s*\)\s*\+\s*([^)=;]+)\s*\)\s*=\s*([^;]+);/g,
+    '$1[$2][$3] = ($4);',
+  );
+  code = code.replace(
+    /\*\s*\(\s*\*\s*\(\s*(\w+)\s*\+\s*([^)]+)\s*\)\s*\+\s*([^)]+)\s*\)/g,
+    '$1[$2][$3]',
+  );
+  code = code.replace(/\*\s*\(\s*(\w+)\s*\+\s*([^)]+)\s*\)/g, '$1[$2]');
 
   // Handle *ptr = expr; -> __writePtr(ptr, expr);
   code = code.replace(/\*(\w+)\s*=\s*([^;]+);/g, '__writePtr($1, ($2));');

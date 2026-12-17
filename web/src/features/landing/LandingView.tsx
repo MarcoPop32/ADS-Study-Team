@@ -1,73 +1,35 @@
-import { ArrowRight, BookOpen, Code2, Cpu, FileCheck2, ListChecks } from 'lucide-react';
-import {
-  ATP_MODULES,
-  type Atp1Dataset,
-  type Atp2Dataset,
-  type AtpModuleKey,
-  type StudyProgressState,
-} from '../../types/study';
+import { ArrowRight, BookOpen, Code2, Cpu, FileCheck2, GraduationCap, ListChecks } from 'lucide-react';
+import type { SubjectHubProgress } from '../../hooks/useStudyAnalytics';
+import type { StudyProgressState, SubjectKey } from '../../types/study';
 import { PublicHeader } from '../../components/layout/PublicHeader';
+import { ProgressBar } from '../../components/ui/ProgressBar';
+import { SubjectIcon } from '../../components/ui/SubjectIcon';
 import { HeroPointerStage } from './HeroPointerStage';
 
 interface LandingViewProps {
-  atp1: Atp1Dataset | null;
-  atp2: Atp2Dataset | null;
+  hubProgress: SubjectHubProgress[];
   progress: StudyProgressState;
   onToggleTheme: () => void;
-  onEnterStudentArea: () => void;
-  onOpenModule: (moduleKey: AtpModuleKey) => void;
+  onEnterStudentArea: (subjectKey?: SubjectKey) => void;
   onOpenPlayground: () => void;
   onOpenSimulados: () => void;
 }
 
 /**
- * High-conversion public showcase view separated from the internal Student Shell.
+ * Public Hub showcase featuring all 5 ADS subjects across 1st and 2nd semesters.
  */
 export function LandingView({
-  atp1,
-  atp2,
+  hubProgress,
   progress,
   onToggleTheme,
   onEnterStudentArea,
-  onOpenModule,
   onOpenPlayground,
   onOpenSimulados,
 }: LandingViewProps) {
-  const totalTopics =
-    atp1 && atp2
-      ? atp1.vetores.length +
-        atp1.matrizes.length +
-        atp1.strings.length +
-        atp2.ponteiros.length +
-        atp2.structs.length +
-        atp2.arquivos.length
-      : 91;
-
-  const totalMcqs =
-    atp1 && atp2
-      ? Object.values(atp1.categoryExercises).reduce((a, b) => a + b.length, 0) +
-        Object.values(atp2.categoryExercises).reduce((a, b) => a + b.length, 0)
-      : 180;
-
-  const totalSimulados = atp1 && atp2 ? atp1.simulados.length + atp2.simulados.length : 6;
-
-  const topicCountByMod: Record<AtpModuleKey, number> = {
-    vetores: atp1?.vetores.length ?? 12,
-    matrizes: atp1?.matrizes.length ?? 14,
-    strings: atp1?.strings.length ?? 12,
-    ponteiros: atp2?.ponteiros.length ?? 18,
-    structs: atp2?.structs.length ?? 18,
-    arquivos: atp2?.arquivos.length ?? 17,
-  };
-
-  const mcqCountByMod: Record<AtpModuleKey, number> = {
-    vetores: atp1?.categoryExercises.vetores.length ?? 30,
-    matrizes: atp1?.categoryExercises.matrizes.length ?? 30,
-    strings: atp1?.categoryExercises.strings.length ?? 30,
-    ponteiros: atp2?.categoryExercises.ponteiros.length ?? 30,
-    structs: atp2?.categoryExercises.structs.length ?? 30,
-    arquivos: atp2?.categoryExercises.arquivos.length ?? 30,
-  };
+  const readySubjects = hubProgress.filter((s) => s.meta.ready);
+  const totalTopicsReady = readySubjects.reduce((acc, s) => acc + s.totalTopics, 0);
+  const totalMcqsReady = readySubjects.reduce((acc, s) => acc + s.totalMcqs, 0);
+  const totalSimuladosReady = readySubjects.reduce((acc, s) => acc + s.simuladosCount, 0);
 
   const hasSessionProgress =
     progress.completedTopics.length > 0 ||
@@ -80,7 +42,7 @@ export function LandingView({
         theme={progress.theme}
         hasSessionProgress={hasSessionProgress}
         onToggleTheme={onToggleTheme}
-        onEnterStudentArea={onEnterStudentArea}
+        onEnterStudentArea={() => onEnterStudentArea(progress.activeSubject)}
         onOpenPlayground={onOpenPlayground}
       />
 
@@ -90,32 +52,32 @@ export function LandingView({
           <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-7 sm:p-10 lg:col-span-7 dark:border-slate-800 dark:bg-[#0E1422]">
             <div>
               <span className="inline-flex items-center gap-2 rounded-full border border-blue-500/30 bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 dark:bg-blue-950/50 dark:text-blue-300">
-                IFAM TADS · Algoritmos e Técnicas de Programação em C
+                IFAM TADS · Plataforma Multimateria (1º & 2º Período)
               </span>
 
               <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl lg:text-[2.8rem] lg:leading-[1.1] dark:text-slate-50">
-                Domine Linguagem C enxergando cada endereço de memória na prática
+                Domine computação enxergando memória, estruturas, dados e modelos na prática
               </h1>
 
               <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-600 dark:text-slate-300">
-                Uma plataforma preparatória completa — de Vetores, Matrizes e Strings até Ponteiros,
-                Structs e Arquivos — com rastreio animado de RAM linha por linha, banco de questões
-                comentadas, simulados cronometrados e Playground C local.
+                Um hub preparatório estruturado por matéria — começando com ATP completo em C e
+                expandindo para o 2º período (ED, MPIBD, POO e PE) com rastreio animado, questões
+                comentadas, simulados cronometrados e playgrounds locais.
               </p>
 
               {/* Proof Metrics Grid */}
               <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-4">
                 <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-3.5 dark:border-slate-800 dark:bg-[#090D16]">
                   <p className="font-mono text-xl font-bold tabular-nums text-slate-900 dark:text-slate-50">
-                    {totalTopics}
+                    {totalTopicsReady}
                   </p>
                   <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                    Aulas com rastreio
+                    Aulas publicadas
                   </p>
                 </div>
                 <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-3.5 dark:border-slate-800 dark:bg-[#090D16]">
                   <p className="font-mono text-xl font-bold tabular-nums text-slate-900 dark:text-slate-50">
-                    {totalMcqs}
+                    {totalMcqsReady}
                   </p>
                   <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                     Questões A–E
@@ -123,7 +85,7 @@ export function LandingView({
                 </div>
                 <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-3.5 dark:border-slate-800 dark:bg-[#090D16]">
                   <p className="font-mono text-xl font-bold tabular-nums text-slate-900 dark:text-slate-50">
-                    {totalSimulados}
+                    {totalSimuladosReady}
                   </p>
                   <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                     Simulados oficiais
@@ -131,10 +93,10 @@ export function LandingView({
                 </div>
                 <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-3.5 dark:border-slate-800 dark:bg-[#090D16]">
                   <p className="font-mono text-xl font-bold text-blue-600 dark:text-blue-400">
-                    C99
+                    5 matérias
                   </p>
                   <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                    Playground local
+                    Hub 1º & 2º Período
                   </p>
                 </div>
               </div>
@@ -143,7 +105,7 @@ export function LandingView({
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <button
                 type="button"
-                onClick={onEnterStudentArea}
+                onClick={() => onEnterStudentArea(progress.activeSubject)}
                 className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white hover:bg-blue-500 transition-colors whitespace-nowrap"
               >
                 <span>{hasSessionProgress ? 'Entrar na Área do Aluno' : 'Acessar Área de Estudos'}</span>
@@ -166,59 +128,87 @@ export function LandingView({
           </div>
         </section>
 
-        {/* Featured 6-Module Curriculum */}
+        {/* 5-Subject Hub Grid */}
         <section id="vitrine-trilha" className="space-y-6">
           <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-4 dark:border-slate-800">
             <div>
               <p className="text-xs font-semibold text-blue-600 dark:text-blue-400">
-                Grade Estruturada · ATP I e ATP II
+                Catálogo de Disciplinas · Tecnologia em ADS (IFAM)
               </p>
               <h2 className="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
-                Trilha Completa em 6 Módulos Progressivos
+                5 Matérias em Trilha Progressiva
               </h2>
             </div>
             <button
               type="button"
-              onClick={onEnterStudentArea}
+              onClick={() => onEnterStudentArea('atp')}
               className="text-xs font-semibold text-blue-600 hover:underline dark:text-blue-400"
             >
-              Ver dashboard completo do aluno →
+              Entrar na área do aluno →
             </button>
           </div>
 
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {ATP_MODULES.map((mod) => (
+            {hubProgress.map(({ meta, totalTopics, completedTopics, topicPct, totalMcqs }) => (
               <article
-                key={mod.key}
+                key={meta.key}
                 className="flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white transition-colors hover:border-slate-300 dark:border-slate-800 dark:bg-[#0E1422] dark:hover:border-slate-700"
               >
-                <div className={`h-1 w-full ${mod.accentBar}`} />
+                <div className={`h-1 w-full ${meta.accent.bar}`} />
                 <div className="flex flex-1 flex-col justify-between p-6">
                   <div>
                     <div className="flex items-center justify-between gap-2 text-xs">
-                      <span className={`font-mono font-bold ${mod.accentText}`}>
-                        Módulo {mod.order} · {mod.front.toUpperCase()}
+                      <span
+                        className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 font-mono font-bold ${meta.accent.badge}`}
+                      >
+                        <SubjectIcon name={meta.icon} className="h-3.5 w-3.5" />
+                        {meta.code} · {meta.period} Período
                       </span>
-                      <span className="font-mono text-slate-500 dark:text-slate-400 tabular-nums">
-                        {topicCountByMod[mod.key]} aulas · {mcqCountByMod[mod.key]} Q
+                      <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
+                        {meta.ready ? 'Disponível' : 'Ementa & Grade'}
                       </span>
                     </div>
-                    <h3 className="mt-2.5 text-lg font-bold text-slate-900 dark:text-slate-50">
-                      {mod.title}
+
+                    <h3 className="mt-3 text-lg font-bold text-slate-900 dark:text-slate-50">
+                      {meta.title}
                     </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                      {mod.subtitle}
+
+                    <p className="mt-1.5 flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+                      <GraduationCap className="h-3.5 w-3.5 shrink-0" />
+                      <span className="truncate">{meta.teacher}</span>
+                    </p>
+
+                    <p className="mt-2.5 line-clamp-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                      {meta.objective}
                     </p>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => onOpenModule(mod.key)}
-                    className="mt-6 inline-flex min-h-[40px] w-full items-center justify-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-800 hover:border-blue-500/60 hover:bg-blue-50 hover:text-blue-700 dark:border-slate-800 dark:bg-[#090D16] dark:text-slate-200 dark:hover:border-blue-500/60 dark:hover:text-blue-300 transition-colors"
-                  >
-                    <BookOpen className="h-3.5 w-3.5" />
-                    <span>Explorar módulo</span>
-                  </button>
+                  <div className="mt-5 space-y-3.5">
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                        <span>
+                          {totalTopics} aulas · {totalMcqs} questões
+                        </span>
+                        <span className="font-bold text-slate-800 dark:text-slate-200 tabular-nums">
+                          {meta.ready ? `${completedTopics}/${totalTopics} (${topicPct}%)` : '6 módulos'}
+                        </span>
+                      </div>
+                      <ProgressBar
+                        value={meta.ready ? topicPct : 0}
+                        barClassName={meta.accent.bar}
+                        height="xs"
+                      />
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => onEnterStudentArea(meta.key)}
+                      className="inline-flex min-h-[40px] w-full items-center justify-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-800 hover:border-blue-500/60 hover:bg-blue-50 hover:text-blue-700 dark:border-slate-800 dark:bg-[#090D16] dark:text-slate-200 dark:hover:border-blue-500/60 dark:hover:text-blue-300 transition-colors"
+                    >
+                      <BookOpen className="h-3.5 w-3.5" />
+                      <span>{meta.ready ? `Estudar ${meta.code}` : `Ver grade de ${meta.code}`}</span>
+                    </button>
+                  </div>
                 </div>
               </article>
             ))}
@@ -229,7 +219,7 @@ export function LandingView({
         <section id="vitrine-recursos" className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <button
             type="button"
-            onClick={onEnterStudentArea}
+            onClick={() => onEnterStudentArea('atp')}
             className="flex flex-col items-start rounded-2xl border border-slate-200 bg-white p-6 text-left transition-colors hover:border-blue-500/60 dark:border-slate-800 dark:bg-[#0E1422]"
           >
             <ListChecks className="h-5 w-5 text-blue-600 dark:text-blue-400" />
@@ -237,8 +227,8 @@ export function LandingView({
               Banco Comentado + Simulado Rápido
             </h3>
             <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-              {totalMcqs} questões A–E com explicação alternativa por alternativa, 30 itens Certo/Errado
-              e 12 problemas clássicos resolvidos.
+              Questões A–E comentadas alternativa por alternativa, itens Certo/Errado e problemas
+              clássicos resolvidos passo a passo.
             </p>
           </button>
 
@@ -249,11 +239,11 @@ export function LandingView({
           >
             <FileCheck2 className="h-5 w-5 text-blue-600 dark:text-blue-400" />
             <h3 className="mt-3 text-base font-bold text-slate-900 dark:text-slate-50">
-              6 Simulados Oficiais Cronometrados
+              Simulados Oficiais Cronometrados
             </h3>
             <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-              Provas completas no padrão ATP com teste de mesa, caça aos bugs e código C avaliado por
-              casos de teste automáticos.
+              Provas completas com cronômetro de 2 horas, teste de mesa, caça aos bugs e corretor
+              automático integrado.
             </p>
           </button>
 
@@ -264,11 +254,11 @@ export function LandingView({
           >
             <Cpu className="h-5 w-5 text-blue-600 dark:text-blue-400" />
             <h3 className="mt-3 text-base font-bold text-slate-900 dark:text-slate-50">
-              Sandboxes de Memória & FILE*
+              Sandboxes Interativos & Rastreio
             </h3>
             <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-              Visualize Heap, padding de Struct vs. Union, cursores de fseek e teste qualquer trecho em
-              C direto no navegador.
+              Visualize Stack/Heap, padding de Struct vs. Union, cursores de fseek e execute código
+              diretamente no navegador.
             </p>
           </button>
         </section>
@@ -276,10 +266,10 @@ export function LandingView({
 
       <footer className="border-t border-slate-200 bg-white py-7 dark:border-slate-800/90 dark:bg-[#090D16]">
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-3 px-4 text-xs text-slate-500 sm:flex-row sm:items-center sm:px-6 lg:px-8 dark:text-slate-400">
-          <p>ADS Study Hub · Plataforma de Algoritmos e Técnicas de Programação (IFAM TADS)</p>
+          <p>ADS Study Hub · Plataforma Multimateria de Estudos (IFAM TADS)</p>
           <button
             type="button"
-            onClick={onEnterStudentArea}
+            onClick={() => onEnterStudentArea(progress.activeSubject)}
             className="font-semibold text-blue-600 hover:underline dark:text-blue-400"
           >
             Acessar Área do Aluno →

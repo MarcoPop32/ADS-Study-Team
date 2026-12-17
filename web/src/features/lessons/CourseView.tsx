@@ -10,12 +10,11 @@ import {
   Search,
 } from 'lucide-react';
 import {
-  ATP_MODULES,
-  type Atp1Dataset,
-  type Atp2Dataset,
-  type AtpModuleKey,
-  type CTopic,
+  isTopicDone,
+  type NormalizedSubjectData,
   type StudyProgressState,
+  type SubjectLanguage,
+  type SubjectMeta,
 } from '../../types/study';
 import { sanitizeStudyHtml } from '../../utils/safeHtml';
 import { CodeBlock } from '../../components/ui/CodeBlock';
@@ -23,23 +22,30 @@ import { ProgressBar } from '../../components/ui/ProgressBar';
 import { MemoryTracer } from './MemoryTracer';
 
 interface CourseViewProps {
-  moduleKey: AtpModuleKey;
+  subject: SubjectMeta;
+  data: NormalizedSubjectData;
+  moduleKey: string;
   initialTopicId?: string;
-  atp2: Atp2Dataset;
-  atp1: Atp1Dataset;
   progress: StudyProgressState;
-  onChangeModule: (moduleKey: AtpModuleKey, topicId?: string) => void;
-  onToggleComplete: (topicId: string) => void;
+  onChangeModule: (moduleKey: string, topicId?: string) => void;
+  onToggleComplete: (moduleKey: string, topicId: string) => void;
   onOpenInPlayground: (code: string) => void;
-  onOpenQuestions: (moduleKey: AtpModuleKey) => void;
-  onTrackVisit: (moduleKey: AtpModuleKey, topicId: string, label: string) => void;
+  onOpenQuestions: (moduleKey: string) => void;
+  onTrackVisit: (moduleKey: string, topicId: string, label: string) => void;
 }
 
+const FILE_EXT_BY_LANG: Record<SubjectLanguage, string> = {
+  c: 'c',
+  java: 'java',
+  sql: 'sql',
+  math: 'txt',
+};
+
 export function CourseView({
+  subject,
+  data,
   moduleKey,
   initialTopicId,
-  atp2,
-  atp1,
   progress,
   onChangeModule,
   onToggleComplete,
@@ -50,32 +56,24 @@ export function CourseView({
   const [sidebarQuery, setSidebarQuery] = useState('');
   const [onlyPending, setOnlyPending] = useState(false);
   const [focusMode, setFocusMode] = useState(false);
-  const [lessonTab, setLessonTab] = useState<'completa' | 'rastreio' | 'codigo'>('completa');
+  const [lessonTab, setLessonTab] = useState<'completa' | 'codigo' | 'rastreio'>('completa');
   const [selectedTopicId, setSelectedTopicId] = useState<string | undefined>(initialTopicId);
 
   useEffect(() => {
     setSelectedTopicId(initialTopicId);
-  }, [initialTopicId, moduleKey]);
+  }, [initialTopicId, moduleKey, subject.key]);
 
-  const topicsByMod: Record<AtpModuleKey, CTopic[]> = useMemo(
-    () => ({
-      vetores: atp1.vetores,
-      matrizes: atp1.matrizes,
-      strings: atp1.strings,
-      ponteiros: atp2.ponteiros,
-      structs: atp2.structs,
-      arquivos: atp2.arquivos,
-    }),
-    [atp1, atp2],
-  );
-
-  const activeModMeta = ATP_MODULES.find((m) => m.key === moduleKey) ?? ATP_MODULES[3];
-  const topics = topicsByMod[moduleKey] ?? [];
+  const activeModMeta =
+    subject.modules.find((m) => m.key === moduleKey) ?? subject.modules[0];
+  const resolvedModKey = activeModMeta?.key ?? moduleKey;
+  const topics = data.modules[resolvedModKey] ?? [];
 
   const filteredTopics = useMemo(() => {
     const q = sidebarQuery.trim().toLowerCase();
     return topics.filter((t) => {
-      if (onlyPending && progress.completedTopics.includes(t.id)) return false;
+      if (onlyPending && isTopicDone(progress.completedTopics, subject.key, resolvedModKey, t.id)) {
+        return false;
+      }
       if (!q) return true;
       return (
         t.title.toLowerCase().includes(q) ||
@@ -83,7 +81,7 @@ export function CourseView({
         t.summary.toLowerCase().includes(q)
       );
     });
-  }, [topics, sidebarQuery, onlyPending, progress.completedTopics]);
+  }, [topics, sidebarQuery, onlyPending, progress.completedTopics, subject.key, resolvedModKey]);
 
   const activeTopic = useMemo(() => {
     if (!topics.length) return null;
@@ -92,31 +90,35 @@ export function CourseView({
 
   const activeIndex = activeTopic ? topics.findIndex((t) => t.id === activeTopic.id) : -1;
 
-  const doneInModule = topics.filter((t) => progress.completedTopics.includes(t.id)).length;
+  const doneInModule = topics.filter((t) =>
+    isTopicDone(progress.completedTopics, subject.key, resolvedModKey, t.id),
+  ).length;
   const modPct = topics.length > 0 ? Math.round((doneInModule / topics.length) * 100) : 0;
 
   useEffect(() => {
-    if (activeTopic) {
+    if (activeTopic && activeModMeta) {
       onTrackVisit(
-        moduleKey,
+        resolvedModKey,
         activeTopic.id,
         `${activeModMeta.shortTitle} · ${activeTopic.num} ${activeTopic.title}`,
       );
     }
-  }, [activeTopic, moduleKey, activeModMeta.shortTitle, onTrackVisit]);
+  }, [activeTopic, resolvedModKey, activeModMeta, onTrackVisit]);
 
   const handleSelectTopic = (id: string) => {
     setSelectedTopicId(id);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const ext = FILE_EXT_BY_LANG[activeTopic?.language ?? subject.language] ?? 'c';
+
   return (
     <div className="space-y-6">
-      {/* Top 6-Module Curriculum Ribbon */}
+      {/* Top Module Curriculum Ribbon */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4 dark:border-slate-800">
         <div className="flex flex-wrap items-center gap-1.5">
-          {ATP_MODULES.map((m) => {
-            const isCurr = m.key === moduleKey;
+          {subject.modules.map((m) => {
+            const isCurr = m.key === resolvedModKey;
             return (
               <button
                 key={m.key}
@@ -139,25 +141,27 @@ export function CourseView({
           })}
         </div>
 
-        <button
-          type="button"
-          onClick={() => onOpenQuestions(moduleKey)}
-          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:border-blue-500/60 hover:text-blue-600 dark:border-slate-800 dark:bg-[#0E1422] dark:text-slate-200 dark:hover:text-blue-400 whitespace-nowrap shrink-0 transition-colors"
-        >
-          <ListChecks className="h-3.5 w-3.5" />
-          Praticar questões de {activeModMeta.shortTitle}
-        </button>
+        {activeModMeta && (
+          <button
+            type="button"
+            onClick={() => onOpenQuestions(resolvedModKey)}
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:border-blue-500/60 hover:text-blue-600 dark:border-slate-800 dark:bg-[#0E1422] dark:text-slate-200 dark:hover:text-blue-400 whitespace-nowrap shrink-0 transition-colors"
+          >
+            <ListChecks className="h-3.5 w-3.5" />
+            Praticar questões de {activeModMeta.shortTitle}
+          </button>
+        )}
       </div>
 
       {/* Focused Classroom Split Layout */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
         {/* Module Playlist Sidebar */}
-        {!focusMode && (
-          <aside className="lg:col-span-4 xl:col-span-3 lg:sticky lg:top-20 overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#0E1422]">
+        {!focusMode && activeModMeta && (
+          <aside className="lg:col-span-4 xl:col-span-3 lg:sticky lg:top-20 min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#0E1422]">
             <div className={`h-1 w-full ${activeModMeta.accentBar}`} />
             <div className="p-4">
               <div className="flex items-start justify-between gap-2">
-                <div>
+                <div className="min-w-0">
                   <p className={`font-mono text-[11px] font-bold ${activeModMeta.accentText}`}>
                     Módulo {activeModMeta.order} · {activeModMeta.front.toUpperCase()}
                   </p>
@@ -213,7 +217,12 @@ export function CourseView({
                 ) : (
                   filteredTopics.map((item) => {
                     const isCurr = activeTopic?.id === item.id;
-                    const isDone = progress.completedTopics.includes(item.id);
+                    const isDone = isTopicDone(
+                      progress.completedTopics,
+                      subject.key,
+                      resolvedModKey,
+                      item.id,
+                    );
                     return (
                       <button
                         key={item.id}
@@ -226,7 +235,7 @@ export function CourseView({
                         }`}
                       >
                         <span
-                          className={`mt-0.5 font-mono text-[11px] tabular-nums shrink-0 ${
+                          className={`mt-0.5 shrink-0 font-mono text-[11px] tabular-nums ${
                             isDone
                               ? 'font-bold text-emerald-600 dark:text-emerald-400'
                               : isCurr
@@ -248,7 +257,7 @@ export function CourseView({
 
         {/* Main Lesson Content Stage */}
         <div className={`${focusMode ? 'lg:col-span-12' : 'lg:col-span-8 xl:col-span-9'} min-w-0`}>
-          {activeTopic && (
+          {activeTopic && activeModMeta && (
             <article className="space-y-7 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 dark:border-slate-800 dark:bg-[#0E1422]">
               {/* Lesson Header */}
               <div className="space-y-4 border-b border-slate-200 pb-6 dark:border-slate-800">
@@ -277,15 +286,25 @@ export function CourseView({
 
                     <button
                       type="button"
-                      onClick={() => onToggleComplete(activeTopic.id)}
+                      onClick={() => onToggleComplete(resolvedModKey, activeTopic.id)}
                       className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                        progress.completedTopics.includes(activeTopic.id)
+                        isTopicDone(
+                          progress.completedTopics,
+                          subject.key,
+                          resolvedModKey,
+                          activeTopic.id,
+                        )
                           ? 'border-emerald-500/60 bg-emerald-50 text-emerald-800 dark:border-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300'
                           : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800'
                       }`}
                     >
                       <CheckCircle2 className="h-4 w-4" />
-                      {progress.completedTopics.includes(activeTopic.id)
+                      {isTopicDone(
+                        progress.completedTopics,
+                        subject.key,
+                        resolvedModKey,
+                        activeTopic.id,
+                      )
                         ? 'Aula concluída'
                         : 'Concluir aula'}
                     </button>
@@ -358,7 +377,7 @@ export function CourseView({
                               {cell.addr && <span className="tabular-nums">{cell.addr}</span>}
                             </div>
                             <p className="mt-1 font-mono text-sm font-bold tabular-nums text-slate-900 dark:text-slate-50">
-                              {cell.val}
+                              {String(cell.val ?? '')}
                             </p>
                           </div>
                         ))}
@@ -368,15 +387,17 @@ export function CourseView({
                 </>
               )}
 
-              {/* 2. Código em C para demonstração */}
+              {/* 2. Código / Resolução para demonstração */}
               {(lessonTab === 'completa' || lessonTab === 'codigo') && (
                 <div className="space-y-2.5">
                   <h3 className="text-base font-bold text-slate-900 dark:text-slate-50">
-                    Implementação Comentada em C
+                    {subject.language === 'math'
+                      ? 'Resolução Estruturada Passo a Passo'
+                      : `Implementação Comentada em ${subject.language.toUpperCase()}`}
                   </h3>
                   <CodeBlock
                     code={activeTopic.code}
-                    filename={`aula_${activeTopic.num.replace('.', '_')}.c`}
+                    filename={`aula_${activeTopic.num.replace('.', '_')}.${ext}`}
                     onOpenPlayground={onOpenInPlayground}
                   />
                 </div>
@@ -426,7 +447,7 @@ export function CourseView({
                     <div className="rounded-xl border border-amber-300/80 bg-amber-50/70 p-5 dark:border-amber-800/70 dark:bg-amber-950/25">
                       <div className="flex items-center gap-2 text-xs font-bold text-amber-800 dark:text-amber-300">
                         <AlertTriangle className="h-4 w-4 shrink-0" />
-                        <span>Atenção — Pegadinha de Prova ATP</span>
+                        <span>Atenção — Pegadinha de Prova {subject.code}</span>
                       </div>
                       <div
                         className="study-prose mt-2 text-sm leading-relaxed text-amber-950 dark:text-amber-100/90"
@@ -454,8 +475,15 @@ export function CourseView({
                 <button
                   type="button"
                   onClick={() => {
-                    if (!progress.completedTopics.includes(activeTopic.id)) {
-                      onToggleComplete(activeTopic.id);
+                    if (
+                      !isTopicDone(
+                        progress.completedTopics,
+                        subject.key,
+                        resolvedModKey,
+                        activeTopic.id,
+                      )
+                    ) {
+                      onToggleComplete(resolvedModKey, activeTopic.id);
                     }
                     if (activeIndex < topics.length - 1) {
                       handleSelectTopic(topics[activeIndex + 1].id);

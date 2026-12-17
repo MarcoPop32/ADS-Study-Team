@@ -1,18 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, BookOpen, ListChecks, Search, X } from 'lucide-react';
 import {
-  ATP_MODULES,
-  type Atp1Dataset,
-  type Atp2Dataset,
-  type AtpModuleKey,
-  type CTopic,
-  type McqQuestion,
+  SUBJECTS,
+  type NormalizedSubjectData,
+  type SubjectKey,
 } from '../../types/study';
 
 interface SearchEntry {
   id: string;
   kind: 'lesson' | 'question';
-  moduleKey: AtpModuleKey;
+  subjectKey: SubjectKey;
+  subjectCode: string;
+  subjectBadgeClass: string;
+  moduleKey: string;
   targetId: string;
   moduleLabel: string;
   title: string;
@@ -21,32 +21,32 @@ interface SearchEntry {
 
 interface SearchModalProps {
   open: boolean;
-  atp2: Atp2Dataset | null;
-  atp1: Atp1Dataset | null;
+  subjectDataMap: Partial<Record<SubjectKey, NormalizedSubjectData>>;
   onClose: () => void;
-  onSelectLesson: (moduleKey: AtpModuleKey, topicId: string) => void;
-  onSelectQuestion: (moduleKey: AtpModuleKey, questionId: string) => void;
+  onSelectLesson: (subjectKey: SubjectKey, moduleKey: string, topicId: string) => void;
+  onSelectQuestion: (subjectKey: SubjectKey, moduleKey: string, questionId: string) => void;
 }
 
 /**
- * Unified instant search across all 91 C lessons and 180 commented MCQ questions.
+ * Unified instant search across all loaded subjects, lessons, and commented MCQ questions.
  */
 export function SearchModal({
   open,
-  atp2,
-  atp1,
+  subjectDataMap,
   onClose,
   onSelectLesson,
   onSelectQuestion,
 }: SearchModalProps) {
   const [query, setQuery] = useState('');
   const [scope, setScope] = useState<'all' | 'lesson' | 'question'>('all');
+  const [subjectFilter, setSubjectFilter] = useState<SubjectKey | 'all'>('all');
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (open) {
       setQuery('');
       setScope('all');
+      setSubjectFilter('all');
       window.setTimeout(() => inputRef.current?.focus(), 40);
     }
   }, [open]);
@@ -61,66 +61,77 @@ export function SearchModal({
   }, [open, onClose]);
 
   const index = useMemo<SearchEntry[]>(() => {
-    if (!atp1 || !atp2) return [];
-    const topicMap: Record<AtpModuleKey, CTopic[]> = {
-      vetores: atp1.vetores,
-      matrizes: atp1.matrizes,
-      strings: atp1.strings,
-      ponteiros: atp2.ponteiros,
-      structs: atp2.structs,
-      arquivos: atp2.arquivos,
-    };
-
-    const mcqMap: Record<AtpModuleKey, McqQuestion[]> = {
-      vetores: atp1.categoryExercises.vetores,
-      matrizes: atp1.categoryExercises.matrizes,
-      strings: atp1.categoryExercises.strings,
-      ponteiros: atp2.categoryExercises.ponteiros,
-      structs: atp2.categoryExercises.structs,
-      arquivos: atp2.categoryExercises.arquivos,
-    };
-
     const items: SearchEntry[] = [];
-    for (const meta of ATP_MODULES) {
-      for (const t of topicMap[meta.key]) {
-        items.push({
-          id: `lesson-${meta.key}-${t.id}`,
-          kind: 'lesson',
-          moduleKey: meta.key,
-          targetId: t.id,
-          moduleLabel: `Aula · ${meta.order} ${meta.shortTitle}`,
-          title: `${t.num} ${t.title}`,
-          summary: t.summary,
-        });
-      }
-      for (const q of mcqMap[meta.key]) {
-        items.push({
-          id: `mcq-${meta.key}-${q.id}`,
-          kind: 'question',
-          moduleKey: meta.key,
-          targetId: q.id,
-          moduleLabel: `Questão · ${meta.shortTitle} · ${q.level}`,
-          title: q.title,
-          summary: q.stem,
-        });
+    for (const subj of SUBJECTS) {
+      const data = subjectDataMap[subj.key];
+      if (!data) continue;
+
+      for (const mod of subj.modules) {
+        for (const t of data.modules[mod.key] ?? []) {
+          items.push({
+            id: `${subj.key}-lesson-${mod.key}-${t.id}`,
+            kind: 'lesson',
+            subjectKey: subj.key,
+            subjectCode: subj.code,
+            subjectBadgeClass: subj.accent.badge,
+            moduleKey: mod.key,
+            targetId: t.id,
+            moduleLabel: `Aula · ${mod.order} ${mod.shortTitle}`,
+            title: `${t.num} ${t.title}`,
+            summary: t.summary,
+          });
+        }
+
+        for (const q of data.categoryExercises[mod.key] ?? []) {
+          items.push({
+            id: `${subj.key}-mcq-${mod.key}-${q.id}`,
+            kind: 'question',
+            subjectKey: subj.key,
+            subjectCode: subj.code,
+            subjectBadgeClass: subj.accent.badge,
+            moduleKey: mod.key,
+            targetId: q.id,
+            moduleLabel: `Questão · ${mod.shortTitle} · ${q.level}`,
+            title: q.title,
+            summary: q.stem,
+          });
+        }
       }
     }
     return items;
-  }, [atp2, atp1]);
+  }, [subjectDataMap]);
+
+  const loadedSubjects = useMemo(
+    () => SUBJECTS.filter((s) => Boolean(subjectDataMap[s.key])),
+    [subjectDataMap],
+  );
+
+  const counts = useMemo(() => {
+    const bySubj =
+      subjectFilter === 'all' ? index : index.filter((i) => i.subjectKey === subjectFilter);
+    return {
+      all: bySubj.length,
+      lesson: bySubj.filter((i) => i.kind === 'lesson').length,
+      question: bySubj.filter((i) => i.kind === 'question').length,
+    };
+  }, [index, subjectFilter]);
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const scoped = scope === 'all' ? index : index.filter((item) => item.kind === scope);
-    if (!q) return scoped.slice(0, 12);
+    const bySubj =
+      subjectFilter === 'all' ? index : index.filter((it) => it.subjectKey === subjectFilter);
+    const scoped = scope === 'all' ? bySubj : bySubj.filter((it) => it.kind === scope);
+    if (!q) return scoped.slice(0, 14);
     return scoped
       .filter(
         (it) =>
           it.title.toLowerCase().includes(q) ||
           it.summary.toLowerCase().includes(q) ||
-          it.moduleLabel.toLowerCase().includes(q),
+          it.moduleLabel.toLowerCase().includes(q) ||
+          it.subjectCode.toLowerCase().includes(q),
       )
-      .slice(0, 20);
-  }, [index, query, scope]);
+      .slice(0, 24);
+  }, [index, query, scope, subjectFilter]);
 
   if (!open) return null;
 
@@ -128,7 +139,7 @@ export function SearchModal({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Busca global de aulas e questões ATP"
+      aria-label="Busca global no ADS Study Hub"
       className="fixed inset-0 z-50 flex items-start justify-center bg-slate-950/75 px-4 pt-[8vh] backdrop-blur-xs"
       onClick={onClose}
     >
@@ -137,13 +148,13 @@ export function SearchModal({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-3 border-b border-slate-200 px-4 py-3.5 dark:border-slate-800">
-          <Search className="h-4 w-4 text-slate-400 shrink-0" />
+          <Search className="h-4 w-4 shrink-0 text-slate-400" />
           <input
             ref={inputRef}
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Buscar em 91 aulas e 180 questões (ex.: malloc, struct, fseek, matriz)..."
+            placeholder="Buscar aulas e questões em todas as matérias..."
             className="w-full bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none dark:text-slate-100"
           />
           <button
@@ -156,28 +167,60 @@ export function SearchModal({
           </button>
         </div>
 
-        {/* Scope tabs */}
-        <div className="flex items-center gap-1.5 border-b border-slate-200 bg-slate-50/80 px-4 py-2 dark:border-slate-800 dark:bg-[#090D16]">
-          {(
-            [
-              { id: 'all', label: 'Tudo (271)' },
-              { id: 'lesson', label: 'Aulas (91)' },
-              { id: 'question', label: 'Questões (180)' },
-            ] as const
-          ).map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setScope(tab.id)}
-              className={`rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
-                scope === tab.id
-                  ? 'bg-slate-900 text-white dark:bg-blue-600 dark:text-white'
-                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
+        {/* Scope + Subject Filters */}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50/80 px-4 py-2 dark:border-slate-800 dark:bg-[#090D16]">
+          <div className="flex items-center gap-1.5">
+            {(
+              [
+                { id: 'all', label: `Tudo (${counts.all})` },
+                { id: 'lesson', label: `Aulas (${counts.lesson})` },
+                { id: 'question', label: `Questões (${counts.question})` },
+              ] as const
+            ).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setScope(tab.id)}
+                className={`rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
+                  scope === tab.id
+                    ? 'bg-slate-900 text-white dark:bg-blue-600 dark:text-white'
+                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          {loadedSubjects.length > 1 && (
+            <div className="flex flex-wrap items-center gap-1">
+              <button
+                type="button"
+                onClick={() => setSubjectFilter('all')}
+                className={`rounded px-2 py-0.5 font-mono text-[11px] font-semibold ${
+                  subjectFilter === 'all'
+                    ? 'bg-slate-800 text-white dark:bg-slate-700'
+                    : 'text-slate-500 hover:text-slate-800 dark:text-slate-400'
+                }`}
+              >
+                Todas
+              </button>
+              {loadedSubjects.map((s) => (
+                <button
+                  key={s.key}
+                  type="button"
+                  onClick={() => setSubjectFilter(s.key)}
+                  className={`rounded border px-2 py-0.5 font-mono text-[11px] font-bold ${
+                    subjectFilter === s.key
+                      ? s.accent.badge
+                      : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400'
+                  }`}
+                >
+                  {s.code}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="thin-scroll max-h-[58vh] overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800/80">
@@ -192,9 +235,9 @@ export function SearchModal({
                 type="button"
                 onClick={() => {
                   if (item.kind === 'lesson') {
-                    onSelectLesson(item.moduleKey, item.targetId);
+                    onSelectLesson(item.subjectKey, item.moduleKey, item.targetId);
                   } else {
-                    onSelectQuestion(item.moduleKey, item.targetId);
+                    onSelectQuestion(item.subjectKey, item.moduleKey, item.targetId);
                   }
                   onClose();
                 }}
@@ -209,9 +252,16 @@ export function SearchModal({
                     )}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-[11px] font-semibold text-blue-600 dark:text-blue-400">
-                      {item.moduleLabel}
-                    </p>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span
+                        className={`rounded border px-1.5 py-0.5 font-mono text-[10px] font-bold ${item.subjectBadgeClass}`}
+                      >
+                        {item.subjectCode}
+                      </span>
+                      <span className="text-[11px] font-semibold text-blue-600 dark:text-blue-400">
+                        {item.moduleLabel}
+                      </span>
+                    </div>
                     <p className="mt-0.5 truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
                       {item.title}
                     </p>

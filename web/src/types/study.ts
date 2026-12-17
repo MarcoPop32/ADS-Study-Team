@@ -1,12 +1,32 @@
-export type AtpModuleKey =
-  | 'vetores'
-  | 'matrizes'
-  | 'strings'
-  | 'ponteiros'
-  | 'structs'
-  | 'arquivos';
+import {
+  SUBJECT_MAP,
+  SUBJECTS,
+  getSubjectMeta,
+  isSubjectKey,
+  type ModuleMeta,
+  type SubjectIconName,
+  type SubjectKey,
+  type SubjectLanguage,
+  type SubjectMeta,
+} from './subjects';
 
-export type AtpFront = 'atp1' | 'atp2';
+export {
+  SUBJECTS,
+  SUBJECT_MAP,
+  getSubjectMeta,
+  isSubjectKey,
+  type ModuleMeta,
+  type SubjectIconName,
+  type SubjectKey,
+  type SubjectLanguage,
+  type SubjectMeta,
+};
+
+export type AtpModuleKey = string;
+export type AtpFront = string;
+export type AtpModuleMeta = ModuleMeta;
+
+export const ATP_MODULES: ModuleMeta[] = SUBJECT_MAP.atp.modules;
 
 export type AppSection =
   | 'landing'
@@ -17,101 +37,6 @@ export type AppSection =
   | 'laboratorio'
   | 'playground'
   | 'desempenho';
-
-export interface AtpModuleMeta {
-  key: AtpModuleKey;
-  order: string;
-  front: AtpFront;
-  frontLabel: string;
-  title: string;
-  shortTitle: string;
-  subtitle: string;
-  accentBar: string;
-  accentText: string;
-  accentSoft: string;
-  accentBorder: string;
-}
-
-export const ATP_MODULES: AtpModuleMeta[] = [
-  {
-    key: 'vetores',
-    order: '01',
-    front: 'atp1',
-    frontLabel: 'ATP I · Estruturas Lineares',
-    title: 'Vetores em C',
-    shortTitle: 'Vetores',
-    subtitle: 'Declaração, indexação contígua na RAM, percurso, busca e passagem para funções.',
-    accentBar: 'bg-sky-500',
-    accentText: 'text-sky-600 dark:text-sky-400',
-    accentSoft: 'bg-sky-50 dark:bg-sky-950/50',
-    accentBorder: 'border-sky-500/40',
-  },
-  {
-    key: 'matrizes',
-    order: '02',
-    front: 'atp1',
-    frontLabel: 'ATP I · Estruturas Bidimensionais',
-    title: 'Matrizes em C',
-    shortTitle: 'Matrizes',
-    subtitle: 'Layout row-major, diagonais, transposição, laços aninhados e matrizes dinâmicas.',
-    accentBar: 'bg-indigo-500',
-    accentText: 'text-indigo-600 dark:text-indigo-400',
-    accentSoft: 'bg-indigo-50 dark:bg-indigo-950/50',
-    accentBorder: 'border-indigo-500/40',
-  },
-  {
-    key: 'strings',
-    order: '03',
-    front: 'atp1',
-    frontLabel: 'ATP I · Manipulação de Texto',
-    title: 'Strings em C',
-    shortTitle: 'Strings',
-    subtitle: 'Vetores de char terminados em \\0, fgets seguro, string.h e buffers sem overflow.',
-    accentBar: 'bg-teal-500',
-    accentText: 'text-teal-600 dark:text-teal-400',
-    accentSoft: 'bg-teal-50 dark:bg-teal-950/50',
-    accentBorder: 'border-teal-500/40',
-  },
-  {
-    key: 'ponteiros',
-    order: '04',
-    front: 'atp2',
-    frontLabel: 'ATP II · Memória & Endereçamento',
-    title: 'Ponteiros e Alocação Dinâmica',
-    shortTitle: 'Ponteiros',
-    subtitle: 'Operadores & e *, aritmética de endereços, Stack vs. Heap, malloc, realloc e free.',
-    accentBar: 'bg-blue-500',
-    accentText: 'text-blue-600 dark:text-blue-400',
-    accentSoft: 'bg-blue-50 dark:bg-blue-950/50',
-    accentBorder: 'border-blue-500/40',
-  },
-  {
-    key: 'structs',
-    order: '05',
-    front: 'atp2',
-    frontLabel: 'ATP II · Tipos Compostos',
-    title: 'Structs, Unions e Enums',
-    shortTitle: 'Structs',
-    subtitle: 'typedef, operador seta (->), alinhamento/padding na RAM e vetores dinâmicos de registros.',
-    accentBar: 'bg-violet-500',
-    accentText: 'text-violet-600 dark:text-violet-400',
-    accentSoft: 'bg-violet-50 dark:bg-violet-950/50',
-    accentBorder: 'border-violet-500/40',
-  },
-  {
-    key: 'arquivos',
-    order: '06',
-    front: 'atp2',
-    frontLabel: 'ATP II · Persistência em Disco',
-    title: 'Arquivos Texto e Binário',
-    shortTitle: 'Arquivos',
-    subtitle: 'FILE*, modos fopen, fprintf/fscanf, serialização binária fwrite/fread e cursor fseek.',
-    accentBar: 'bg-emerald-500',
-    accentText: 'text-emerald-600 dark:text-emerald-400',
-    accentSoft: 'bg-emerald-50 dark:bg-emerald-950/50',
-    accentBorder: 'border-emerald-500/40',
-  },
-];
 
 export type CellVisualState = 'normal' | 'active' | 'modified' | 'eof';
 
@@ -156,19 +81,40 @@ export interface CodeTracer {
   steps: TracerStep[];
 }
 
-export interface CTopic {
+export interface TopicVisualPayload {
+  kind:
+    | 'memory'
+    | 'heap'
+    | 'list'
+    | 'tree'
+    | 'graph'
+    | 'sort'
+    | 'hash'
+    | 'chart'
+    | 'er'
+    | 'algebra'
+    | 'table';
+  data: unknown;
+}
+
+export interface StudyTopic {
   id: string;
   num: string;
   title: string;
   pdfRef: string;
   summary: string;
   conceptHtml: string;
+  language?: SubjectLanguage;
   code: string;
   logicSteps: string[];
   pitfall: string;
   memoryDiagram?: MemoryDiagram;
+  visual?: TopicVisualPayload;
   tracers?: CodeTracer[];
 }
+
+/** Compatibility alias for legacy ATP components */
+export type CTopic = StudyTopic;
 
 export interface McqQuestion {
   id: string;
@@ -223,10 +169,22 @@ export interface SimuladoTest {
   desc?: string;
 }
 
+export type SimuladoQuestionType =
+  | 'mcq'
+  | 'trace'
+  | 'bughunt'
+  | 'step_code'
+  | 'code'
+  | 'calc'
+  | 'interpret'
+  | 'sql'
+  | 'algebra'
+  | 'model';
+
 export interface SimuladoQuestion {
   id: string;
   part: number;
-  type: 'mcq' | 'trace' | 'bughunt' | 'step_code' | 'code';
+  type: SimuladoQuestionType;
   points: number;
   title: string;
   prompt: string;
@@ -251,6 +209,11 @@ export interface SimuladoQuestion {
   tests?: SimuladoTest[];
   modelCode?: string;
   solutionNote?: string;
+  numericAnswer?: number;
+  tolerance?: number;
+  schemaSql?: string;
+  seedSql?: string;
+  expectedRows?: unknown[];
 }
 
 export interface SimuladoExam {
@@ -277,9 +240,9 @@ export interface CheatSheetPanel {
 }
 
 export interface Atp2Dataset {
-  ponteiros: CTopic[];
-  structs: CTopic[];
-  arquivos: CTopic[];
+  ponteiros: StudyTopic[];
+  structs: StudyTopic[];
+  arquivos: StudyTopic[];
   categoryExercises: {
     ponteiros: McqQuestion[];
     structs: McqQuestion[];
@@ -292,9 +255,9 @@ export interface Atp2Dataset {
 }
 
 export interface Atp1Dataset {
-  vetores: CTopic[];
-  matrizes: CTopic[];
-  strings: CTopic[];
+  vetores: StudyTopic[];
+  matrizes: StudyTopic[];
+  strings: StudyTopic[];
   exercises: ClassicalProblem[];
   simulados: SimuladoExam[];
   categoryExercises: {
@@ -302,6 +265,33 @@ export interface Atp1Dataset {
     matrizes: McqQuestion[];
     strings: McqQuestion[];
   };
+}
+
+export interface GenericFrontDataset {
+  subject: SubjectKey;
+  front: string;
+  modules: Record<string, StudyTopic[]>;
+  categoryExercises: Record<string, McqQuestion[]>;
+  certoErrado: CertoErradoItem[];
+  classical: ClassicalProblem[];
+  simulados: SimuladoExam[];
+  cheatsheet: CheatSheetPanel[];
+}
+
+export interface NormalizedSimuladoEntry {
+  frontId: string;
+  groupLabel: string;
+  exam: SimuladoExam;
+}
+
+export interface NormalizedSubjectData {
+  subject: SubjectKey;
+  modules: Record<string, StudyTopic[]>;
+  categoryExercises: Record<string, McqQuestion[]>;
+  certoErrado: CertoErradoItem[];
+  classical: ClassicalProblem[];
+  simulados: NormalizedSimuladoEntry[];
+  cheatsheet: CheatSheetPanel[];
 }
 
 export interface DailyGoalState {
@@ -320,6 +310,7 @@ export interface SimuladoTopicBreakdown {
 
 export interface SimuladoAttemptRecord {
   id: string;
+  subject?: SubjectKey;
   examId: string;
   title: string;
   groupLabel: string;
@@ -330,22 +321,54 @@ export interface SimuladoAttemptRecord {
   topicBreakdown?: SimuladoTopicBreakdown[];
 }
 
+export interface LastVisitedEntry {
+  subject?: SubjectKey;
+  moduleKey: string;
+  topicId: string;
+  label: string;
+}
+
 export interface StudyProgressState {
+  activeSubject: SubjectKey;
   completedTopics: string[];
   bookmarkedMcqs: string[];
   answeredMcqs: Record<string, number>;
   answeredCe: Record<string, boolean>;
   theme: 'light' | 'dark';
   fontScale: 'sm' | 'base' | 'lg';
-  lastVisited?: {
-    moduleKey: AtpModuleKey;
-    topicId: string;
-    label: string;
-  };
+  lastVisited?: LastVisitedEntry;
+  lastVisitedBySubject?: Partial<Record<SubjectKey, LastVisitedEntry>>;
   streakDays: number;
   lastStudyDate?: string;
   dailyGoal: DailyGoalState;
   xp: number;
   simuladoHistory: SimuladoAttemptRecord[];
   sidebarCollapsed: boolean;
+}
+
+/**
+ * Generates the normalized progress storage key for a topic inside a subject/module.
+ */
+export function makeTopicProgressKey(
+  subject: SubjectKey,
+  moduleKey: string,
+  topicId: string,
+): string {
+  return `${subject}:${moduleKey}:${topicId}`;
+}
+
+/**
+ * Checks whether a topic is marked as completed, supporting both namespaced keys
+ * (`subject:module:topicId`) and legacy ATP bare IDs (`ptr-1`).
+ */
+export function isTopicDone(
+  completedTopics: string[],
+  subject: SubjectKey,
+  moduleKey: string,
+  topicId: string,
+): boolean {
+  const key = makeTopicProgressKey(subject, moduleKey, topicId);
+  if (completedTopics.includes(key)) return true;
+  if (subject === 'atp' && completedTopics.includes(topicId)) return true;
+  return false;
 }

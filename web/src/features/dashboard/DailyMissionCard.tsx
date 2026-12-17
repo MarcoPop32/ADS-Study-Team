@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ArrowRight, CheckCircle2, Flame, Settings2, Target } from 'lucide-react';
-import type { AtpModuleKey, DailyGoalState } from '../../types/study';
+import type { DailyGoalState } from '../../types/study';
 import type { RecommendedReviewItem } from '../../hooks/useStudyAnalytics';
 import { ProgressBar } from '../../components/ui/ProgressBar';
 
@@ -9,13 +9,10 @@ interface DailyMissionCardProps {
   dailyGoal: DailyGoalState;
   recommendedReviews: RecommendedReviewItem[];
   onUpdateTargets: (lessonsTarget: number, questionsTarget: number) => void;
-  onOpenLesson: (moduleKey: AtpModuleKey, topicId: string) => void;
-  onOpenQuestion: (moduleKey: AtpModuleKey, questionId: string) => void;
+  onOpenLesson: (moduleKey: string, topicId: string) => void;
+  onOpenQuestion: (moduleKey: string, questionId: string) => void;
 }
 
-/**
- * Compact "Lock In" / daily mission card inspired by high-retention study dashboards.
- */
 export function DailyMissionCard({
   streakDays,
   dailyGoal,
