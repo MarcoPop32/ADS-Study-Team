@@ -16,6 +16,7 @@ import { CourseView } from './features/lessons/CourseView';
 import { QuestoesView } from './features/questions/QuestoesView';
 import { SimuladosView } from './features/simulados/SimuladosView';
 import { LabSandboxesView } from './features/lab/LabSandboxesView';
+import { EdLabSandboxesView } from './features/lab/EdLabSandboxesView';
 import { PlaygroundView } from './features/playground/PlaygroundView';
 import { PerformanceView } from './features/performance/PerformanceView';
 
@@ -378,14 +379,22 @@ export default function App() {
                   />
                 )}
 
-                {section === 'laboratorio' && (
-                  <LabSandboxesView
-                    cheatsheet={activeData.cheatsheet}
-                    onOpenInPlayground={handleOpenQuickPlayground}
-                  />
-                )}
+                {section === 'laboratorio' &&
+                  (activeSubjectKey === 'ed' ? (
+                    <EdLabSandboxesView
+                      cheatsheet={activeData.cheatsheet}
+                      onOpenInPlayground={handleOpenQuickPlayground}
+                    />
+                  ) : (
+                    <LabSandboxesView
+                      cheatsheet={activeData.cheatsheet}
+                      onOpenInPlayground={handleOpenQuickPlayground}
+                    />
+                  ))}
 
-                {section === 'playground' && <PlaygroundView initialCode={playgroundCode} />}
+                {section === 'playground' && (
+                  <PlaygroundView initialCode={playgroundCode} subjectKey={activeSubjectKey} />
+                )}
 
                 {section === 'desempenho' && (
                   <PerformanceView

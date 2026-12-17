@@ -1,0 +1,42 @@
+{
+  "runId": "v6-ed",
+  "subject": "ed",
+  "title": "Estrutura de Dados (ED) — 2º Período ADS/IFAM",
+  "status": "APROVADO",
+  "score": 97,
+  "counts": {
+    "modules": 6,
+    "topics": 93,
+    "mcqs": 180,
+    "certoErrado": 60,
+    "classicalProblems": 12,
+    "simulados": 6,
+    "simuladoQuestions": 84,
+    "cheatsheetPanels": 4
+  },
+  "modules": [
+    { "key": "ed-tad", "topics": 15, "mcqs": 30, "certoErrado": 10, "classical": 2, "simulado": "ed-sim-1" },
+    { "key": "ed-listas", "topics": 16, "mcqs": 30, "certoErrado": 10, "classical": 2, "simulado": "ed-sim-2" },
+    { "key": "ed-pilhas-filas", "topics": 15, "mcqs": 30, "certoErrado": 10, "classical": 2, "simulado": "ed-sim-3" },
+    { "key": "ed-hashing", "topics": 15, "mcqs": 30, "certoErrado": 10, "classical": 2, "simulado": "ed-sim-4" },
+    { "key": "ed-arvores", "topics": 16, "mcqs": 30, "certoErrado": 10, "classical": 2, "simulado": "ed-sim-5" },
+    { "key": "ed-ordenacao-grafos", "topics": 16, "mcqs": 30, "certoErrado": 10, "classical": 2, "simulado": "ed-sim-6" }
+  ],
+  "checks": {
+    "jsonschemaValidation": "PASS (ed1.json, ed2.json vs schema.json)",
+    "deepTopicAudit": "PASS (93/93 topics have verified pdfRef, >=3 logicSteps, memoryDiagram, and tracers with >=3 steps)",
+    "cRunnerPresets": "PASS (10/10 presets: 5 ATP + 5 ED)",
+    "cRunnerSimuladosED": "PASS (42/42 automated C tests across ed-sim-1..ed-sim-6)",
+    "typecheck": "PASS (tsc --noEmit exit 0)",
+    "buildDocs": "PASS (3.98s, published to docs/ preserving fundamentos-computacao and guia-c)",
+    "browserQA": {
+      "origin": "http://127.0.0.1:4173",
+      "consoleErrorsCount": 0,
+      "failedRequestsCount": 0,
+      "viewports": ["1280x800", "700x800", "390x844"],
+      "documentOverflow": false,
+      "atpNonRegression": "PASS (#/atp/dashboard and #/atp/aulas)",
+      "edLabTabs": "PASS (all 5 tabs verified + 390px CodeBlock wrap fix verified after clean reload)"
+    }
+  }
+}

@@ -8,6 +8,7 @@ export interface CRunResult {
 
 export interface CPreset {
   id: string;
+  subject?: 'atp' | 'ed';
   title: string;
   category: string;
   stdin: string;
@@ -133,6 +134,196 @@ int main(void) {
     return 0;
 }`,
   },
+  {
+    id: 'ed-lista',
+    subject: 'ed',
+    title: 'Lista Simplesmente Encadeada (Inserir e Imprimir)',
+    category: 'ED · Listas',
+    stdin: '',
+    code: `#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct No {
+    int valor;
+    struct No *prox;
+} No;
+
+No *inserir_inicio(No *head, int v) {
+    No *novo = (No *) malloc(sizeof(No));
+    novo->valor = v;
+    novo->prox = head;
+    return novo;
+}
+
+int main(void) {
+    No *head = NULL;
+    head = inserir_inicio(head, 30);
+    head = inserir_inicio(head, 20);
+    head = inserir_inicio(head, 10);
+
+    printf("Lista: ");
+    No *atual = head;
+    while (atual != NULL) {
+        printf("%d -> ", atual->valor);
+        atual = atual->prox;
+    }
+    printf("NULL\\n");
+    return 0;
+}`,
+  },
+  {
+    id: 'ed-pilha',
+    subject: 'ed',
+    title: 'Pilha Estática LIFO (push, pop e topo)',
+    category: 'ED · Pilhas',
+    stdin: '',
+    code: `#include <stdio.h>
+
+int main(void) {
+    int pilha[10];
+    int topo = -1;
+    int entrada[4] = {10, 20, 30, 40};
+
+    for (int i = 0; i < 4; i++) {
+        topo++;
+        pilha[topo] = entrada[i];
+        printf("push(%d) -> topo = %d\\n", pilha[topo], topo);
+    }
+
+    printf("Desempilhando (LIFO): ");
+    while (topo >= 0) {
+        printf("%d ", pilha[topo]);
+        topo--;
+    }
+    printf("\\n");
+    return 0;
+}`,
+  },
+  {
+    id: 'ed-fila-circular',
+    subject: 'ed',
+    title: 'Fila Circular Modular FIFO ((i + 1) % CAP)',
+    category: 'ED · Filas',
+    stdin: '',
+    code: `#include <stdio.h>
+
+int main(void) {
+    int cap = 4;
+    int fila[4];
+    int ini = 0, fim = 0, qtd = 0;
+
+    int itens[3] = {101, 202, 303};
+    for (int i = 0; i < 3; i++) {
+        fila[fim] = itens[i];
+        fim = (fim + 1) % cap;
+        qtd++;
+    }
+    printf("Remove frente: %d\\n", fila[ini]);
+    ini = (ini + 1) % cap;
+    qtd--;
+
+    fila[fim] = 404;
+    fim = (fim + 1) % cap;
+    qtd++;
+
+    printf("Fila atual (%d itens): ", qtd);
+    for (int k = 0; k < qtd; k++) {
+        int idx = (ini + k) % cap;
+        printf("%d ", fila[idx]);
+    }
+    printf("\\n");
+    return 0;
+}`,
+  },
+  {
+    id: 'ed-abb',
+    subject: 'ed',
+    title: 'Árvore Binária de Busca (Inserção e Em-Ordem)',
+    category: 'ED · Árvores',
+    stdin: '',
+    code: `#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct NoABB {
+    int chave;
+    struct NoABB *esq;
+    struct NoABB *dir;
+} NoABB;
+
+NoABB *inserir(NoABB *raiz, int x) {
+    if (raiz == NULL) {
+        NoABB *n = (NoABB *) malloc(sizeof(NoABB));
+        n->chave = x;
+        n->esq = NULL;
+        n->dir = NULL;
+        return n;
+    }
+    if (x < raiz->chave) raiz->esq = inserir(raiz->esq, x);
+    else if (x > raiz->chave) raiz->dir = inserir(raiz->dir, x);
+    return raiz;
+}
+
+void em_ordem(NoABB *r) {
+    if (r == NULL) return;
+    em_ordem(r->esq);
+    printf("%d ", r->chave);
+    em_ordem(r->dir);
+}
+
+int main(void) {
+    NoABB *raiz = NULL;
+    int chaves[6] = {40, 20, 60, 10, 30, 50};
+    for (int i = 0; i < 6; i++) {
+        raiz = inserir(raiz, chaves[i]);
+    }
+    printf("Percurso Em-Ordem: ");
+    em_ordem(raiz);
+    printf("\\n");
+    return 0;
+}`,
+  },
+  {
+    id: 'ed-quicksort',
+    subject: 'ed',
+    title: 'Quicksort Recursivo (Lomuto) com Contagem',
+    category: 'ED · Ordenação',
+    stdin: '',
+    code: `#include <stdio.h>
+
+int particionar(int v[], int lo, int hi) {
+    int pivo = v[hi];
+    int i = lo - 1;
+    for (int j = lo; j < hi; j++) {
+        if (v[j] <= pivo) {
+            i++;
+            int tmp = v[i];
+            v[i] = v[j];
+            v[j] = tmp;
+        }
+    }
+    int tmp = v[i + 1];
+    v[i + 1] = v[hi];
+    v[hi] = tmp;
+    return i + 1;
+}
+
+void quicksort(int v[], int lo, int hi) {
+    if (lo < hi) {
+        int p = particionar(v, lo, hi);
+        quicksort(v, lo, p - 1);
+        quicksort(v, p + 1, hi);
+    }
+}
+
+int main(void) {
+    int v[7] = {38, 12, 54, 9, 27, 41, 19};
+    quicksort(v, 0, 6);
+    printf("Ordenado: ");
+    for (int i = 0; i < 7; i++) printf("%d ", v[i]);
+    printf("\\n");
+    return 0;
+}`,
+  },
 ];
 
 function formatPrintf(fmt: string, args: unknown[]): string {
@@ -194,11 +385,21 @@ function splitTopLevelCommas(str: string): string[] {
 }
 
 function transpileCToJs(rawCode: string): string {
-  // Strip preprocessor directives & comments
+  // Strip block and line comments
   let code = rawCode
     .replace(/\/\*[\s\S]*?\*\//g, '')
-    .replace(/\/\/[^\n]*/g, '')
-    .replace(/^\s*#.*$/gm, '');
+    .replace(/\/\/[^\n]*/g, '');
+
+  // Expand simple numeric #define NAME VALUE macros before stripping preprocessor directives
+  const defines: Array<[string, string]> = [];
+  code = code.replace(/^\s*#define\s+([A-Za-z_]\w*)\s+(\d+)\b[^\n]*$/gm, (_m, name: string, val: string) => {
+    defines.push([name, val]);
+    return '';
+  });
+  code = code.replace(/^\s*#.*$/gm, '');
+  for (const [name, val] of defines) {
+    code = code.replace(new RegExp(`\\b${name}\\b`, 'g'), val);
+  }
 
   // Mask string literals so identifier/operator rewrites never touch text inside quotes
   const strings: string[] = [];
@@ -210,29 +411,29 @@ function transpileCToJs(rawCode: string): string {
 
   // Extract typedef struct { ... } Name;
   const structDefs: Record<string, string[]> = {};
-  code = code.replace(/typedef\s+struct\s*(?:\w+)?\s*\{([\s\S]*?)\}\s*(\w+)\s*;/g, (_m, body: string, name: string) => {
-    const fields: string[] = [];
+  const parseStructFields = (body: string) => {
+    const fields: Array<{ name: string; isPtr: boolean }> = [];
     for (const line of body.split(';')) {
       const trimmed = line.trim();
       if (!trimmed) continue;
       const fm = trimmed.match(/(\w+)(?:\[\d+\])?\s*$/);
-      if (fm) fields.push(fm[1]);
+      if (fm) fields.push({ name: fm[1], isPtr: trimmed.includes('*') });
     }
-    structDefs[name] = fields;
-    return `function __new_${name}() { return { ${fields.map((f) => `${f}: 0`).join(', ')} }; }\n`;
+    return fields;
+  };
+  code = code.replace(/typedef\s+struct\s*(?:\w+)?\s*\{([\s\S]*?)\}\s*(\w+)\s*;/g, (_m, body: string, name: string) => {
+    const fields = parseStructFields(body);
+    structDefs[name] = fields.map((f) => f.name);
+    const init = fields.map((f) => `${f.name}: ${f.isPtr ? 'null' : '0'}`).join(', ');
+    return `function __new_${name}() { return { ${init} }; }\n`;
   });
 
   // Replace struct Name { ... };
   code = code.replace(/struct\s+(\w+)\s*\{([\s\S]*?)\}\s*;/g, (_m, name: string, body: string) => {
-    const fields: string[] = [];
-    for (const line of body.split(';')) {
-      const trimmed = line.trim();
-      if (!trimmed) continue;
-      const fm = trimmed.match(/(\w+)(?:\[\d+\])?\s*$/);
-      if (fm) fields.push(fm[1]);
-    }
-    structDefs[name] = fields;
-    return `function __new_${name}() { return { ${fields.map((f) => `${f}: 0`).join(', ')} }; }\n`;
+    const fields = parseStructFields(body);
+    structDefs[name] = fields.map((f) => f.name);
+    const init = fields.map((f) => `${f.name}: ${f.isPtr ? 'null' : '0'}`).join(', ');
+    return `function __new_${name}() { return { ${init} }; }\n`;
   });
 
   const structNames = Object.keys(structDefs);
@@ -242,16 +443,17 @@ function transpileCToJs(rawCode: string): string {
 
   // Strip C forward declarations (prototypes) ending with ';' before function definition rewrite
   code = code.replace(
-    new RegExp(`^[ \\t]*${typePattern}\\s*\\**\\s+\\w+\\s*\\((?:\\([^)]*\\)|[^;{}])*\\)\\s*;`, 'gm'),
+    new RegExp(`^[ \\t]*${typePattern}(?:\\s*\\*+\\s*|\\s+)\\w+\\s*\\((?:\\([^)]*\\)|[^;{}])*\\)\\s*;`, 'gm'),
     '',
   );
 
-  // Replace arrow operator `a->b`
+  // Replace arrow operator `a->b` (twice for chained arrows like a->b->c)
   code = code.replace(/(\w+)\s*->\s*(\w+)/g, '__deref($1).$2');
+  code = code.replace(/(__deref\([^)]+\)\.\w+)\s*->\s*(\w+)/g, '$1.$2');
 
   // Function definitions: ReturnType name(params) {
   code = code.replace(
-    new RegExp(`\\b${typePattern}\\s*\\**\\s+(\\w+)\\s*\\(((?:\\([^)]*\\)|[^)])*)\\)\\s*\\{`, 'g'),
+    new RegExp(`\\b${typePattern}(?:\\s*\\*+\\s*|\\s+)(\\w+)\\s*\\(((?:\\([^)]*\\)|[^)])*)\\)\\s*\\{`, 'g'),
     (_m, fnName: string, rawParams: string) => {
       if (rawParams.trim() === '' || rawParams.trim() === 'void') {
         return `function ${fnName}() {`;
@@ -262,6 +464,23 @@ function transpileCToJs(rawCode: string): string {
       return `function ${fnName}(${params.join(', ')}) {`;
     },
   );
+
+  // Replace struct allocations before generic sizeof() rewrite
+  if (structNames.length > 0) {
+    const structUnion = structNames.join('|');
+    code = code.replace(
+      new RegExp(`\\bmalloc\\s*\\(\\s*sizeof\\s*\\(\\s*(?:struct\\s+)?(${structUnion})\\s*\\)\\s*\\)`, 'g'),
+      '__new_$1()',
+    );
+    code = code.replace(
+      new RegExp(`\\bmalloc\\s*\\(\\s*([^)]+?)\\s*\\*\\s*sizeof\\s*\\(\\s*(?:struct\\s+)?(${structUnion})\\s*\\)\\s*\\)`, 'g'),
+      'Array.from({ length: ($1) }, () => __new_$2())',
+    );
+    code = code.replace(
+      new RegExp(`\\bcalloc\\s*\\(\\s*([^,]+?)\\s*,\\s*sizeof\\s*\\(\\s*(?:struct\\s+)?(${structUnion})\\s*\\)\\s*\\)`, 'g'),
+      'Array.from({ length: ($1) }, () => __new_$2())',
+    );
+  }
 
   // Replace sizeof(...) BEFORE cast removal so (double) inside sizeof(double) isn't stripped first
   code = code.replace(/\bsizeof\s*\([^)]+\)/g, '4');
@@ -351,7 +570,12 @@ function transpileCToJs(rawCode: string): string {
           return boxedVars.has(nm) ? `let ${nm} = { __box: true, v: 0 };` : `let ${nm} = 0;`;
         }
         const nm = clean.slice(0, eqIdx).trim();
-        const val = clean.slice(eqIdx + 1).trim();
+        const rawVal = clean.slice(eqIdx + 1).trim();
+        const isIntScalar =
+          !d.trim().startsWith('*') &&
+          /\b(?:int|long|short|size_t)\b/.test(_tp) &&
+          rawVal.includes('/');
+        const val = isIntScalar ? `Math.trunc(${rawVal})` : rawVal;
         return boxedVars.has(nm) ? `let ${nm} = { __box: true, v: (${val}) };` : `let ${nm} = ${val};`;
       });
       return indent + parts.join(' ');
@@ -389,14 +613,24 @@ function transpileCToJs(rawCode: string): string {
   // Handle *ptr in expressions
   code = code.replace(/(^|[\s(,=+\-*/<>!&|?;:])\*(\w+)/gm, '$1__readPtr($2)');
 
+  // Protect function parameter signatures while unwrapping boxedVars to .v
+  const fnSigs: string[] = [];
+  code = code.replace(/\bfunction\s+\w+\s*\([^)]*\)/g, (sig) => {
+    const idx = fnSigs.length;
+    fnSigs.push(sig);
+    return `__FNSIG_${idx}__`;
+  });
+
   // Unwrap standalone value reads of boxedVars to .v
   for (const bv of boxedVars) {
     code = code.replace(
-      new RegExp(`(?<!let\\s)(?<!function\\s)(?<!__new_)\\b${bv}\\b(?!\\s*:\\s*)(?!\\.__box)(?!\\.v)`, 'g'),
+      new RegExp(`(?<!let\\s)(?<!function\\s)(?<!__new_)(?<!__readPtr\\()(?<!__writePtr\\()\\b${bv}\\b(?!\\s*:\\s*)(?!\\.__box)(?!\\.v)`, 'g'),
       `${bv}.v`,
     );
     code = code.replace(new RegExp(`__REF_${bv}__`, 'g'), bv);
   }
+
+  code = code.replace(/__FNSIG_(\d+)__/g, (_m, idx: string) => fnSigs[Number(idx)] ?? '');
 
   // Handle NULL -> null
   code = code.replace(/\bNULL\b/g, 'null');

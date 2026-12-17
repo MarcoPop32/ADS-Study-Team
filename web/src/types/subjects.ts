@@ -228,8 +228,8 @@ export const SUBJECTS: SubjectMeta[] = [
     },
     labLabel: 'Laboratório ED',
     playgroundLabel: 'Playground C',
-    ready: false,
-    plannedCounts: { topics: 96, mcqs: 180, simulados: 6 },
+    ready: true,
+    plannedCounts: { topics: 93, mcqs: 180, simulados: 6 },
     fronts: [
       { id: 'ed1', label: 'Frente ED I · Estruturas Lineares e Complexidade', shortLabel: 'ED I' },
       { id: 'ed2', label: 'Frente ED II · Não Lineares, Ordenação e Grafos', shortLabel: 'ED II' },

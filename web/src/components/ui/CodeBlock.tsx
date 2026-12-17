@@ -145,10 +145,10 @@ export function CodeBlock({
   };
 
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-800 bg-[#0B101D]">
-      <div className="flex items-center justify-between border-b border-slate-800/90 bg-[#101727] px-4 py-2.5 text-xs">
+    <div className="min-w-0 max-w-full overflow-hidden rounded-xl border border-slate-800 bg-[#0B101D]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/90 bg-[#101727] px-4 py-2.5 text-xs">
         <span className="font-mono text-slate-400">{filename}</span>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {onOpenPlayground && (
             <button
               type="button"

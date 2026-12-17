@@ -2,18 +2,34 @@ import { useEffect, useState } from 'react';
 import { FileText, Play, RotateCcw, Terminal } from 'lucide-react';
 import { C_PLAYGROUND_PRESETS, runCCode, type CRunResult } from '../../utils/cRunner';
 
+import type { SubjectKey } from '../../types/subjects';
+
 interface PlaygroundViewProps {
   initialCode?: string;
+  subjectKey?: SubjectKey;
 }
 
-export function PlaygroundView({ initialCode }: PlaygroundViewProps) {
-  const [code, setCode] = useState(initialCode || C_PLAYGROUND_PRESETS[0].code);
-  const [stdin, setStdin] = useState(initialCode ? '' : C_PLAYGROUND_PRESETS[0].stdin);
+export function PlaygroundView({ initialCode, subjectKey = 'atp' }: PlaygroundViewProps) {
+  const defaultPreset =
+    C_PLAYGROUND_PRESETS.find((p) => (p.subject ?? 'atp') === subjectKey) ??
+    C_PLAYGROUND_PRESETS[0];
+  const [presetFilter, setPresetFilter] = useState<'all' | 'atp' | 'ed'>(
+    subjectKey === 'ed' ? 'ed' : 'atp',
+  );
+  const [code, setCode] = useState(initialCode || defaultPreset.code);
+  const [stdin, setStdin] = useState(initialCode ? '' : defaultPreset.stdin);
   const [result, setResult] = useState<CRunResult | null>(() =>
-    runCCode(
-      initialCode || C_PLAYGROUND_PRESETS[0].code,
-      initialCode ? '' : C_PLAYGROUND_PRESETS[0].stdin,
-    ),
+    runCCode(initialCode || defaultPreset.code, initialCode ? '' : defaultPreset.stdin),
+  );
+
+  useEffect(() => {
+    if (subjectKey === 'ed' || subjectKey === 'atp') {
+      setPresetFilter(subjectKey);
+    }
+  }, [subjectKey]);
+
+  const visiblePresets = C_PLAYGROUND_PRESETS.filter(
+    (p) => presetFilter === 'all' || (p.subject ?? 'atp') === presetFilter,
   );
 
   useEffect(() => {
@@ -76,17 +92,41 @@ export function PlaygroundView({ initialCode }: PlaygroundViewProps) {
       </div>
 
       {/* Presets bar */}
-      <div className="flex flex-wrap gap-2">
-        {C_PLAYGROUND_PRESETS.map((p) => (
-          <button
-            key={p.id}
-            type="button"
-            onClick={() => handleSelectPreset(p.id)}
-            className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-blue-400 hover:bg-blue-50/60 hover:text-blue-800 dark:border-slate-800 dark:bg-[#0E1422] dark:text-slate-300 dark:hover:border-blue-600 dark:hover:text-blue-300 whitespace-nowrap shrink-0 transition-colors"
-          >
-            {p.category} · {p.title}
-          </button>
-        ))}
+      <div className="space-y-2.5">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {(
+            [
+              ['atp', 'ATP (1º Período)'],
+              ['ed', 'ED (2º Período)'],
+              ['all', 'Todos os Presets'],
+            ] as const
+          ).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setPresetFilter(key)}
+              className={`rounded-md px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                presetFilter === key
+                  ? 'bg-blue-700 text-white dark:bg-blue-600'
+                  : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-800 dark:bg-[#0E1422] dark:text-slate-300'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {visiblePresets.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => handleSelectPreset(p.id)}
+              className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-blue-400 hover:bg-blue-50/60 hover:text-blue-800 dark:border-slate-800 dark:bg-[#0E1422] dark:text-slate-300 dark:hover:border-blue-600 dark:hover:text-blue-300 whitespace-nowrap shrink-0 transition-colors"
+            >
+              {p.category} · {p.title}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Two-Zone Editor + Output */}
