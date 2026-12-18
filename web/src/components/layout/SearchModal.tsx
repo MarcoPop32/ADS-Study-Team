@@ -17,6 +17,18 @@ interface SearchEntry {
   moduleLabel: string;
   title: string;
   summary: string;
+  searchBlob: string;
+}
+
+function stripHtml(text: string): string {
+  return text.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+function normalizeSearch(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
 }
 
 interface SearchModalProps {
@@ -68,6 +80,9 @@ export function SearchModal({
 
       for (const mod of subj.modules) {
         for (const t of data.modules[mod.key] ?? []) {
+          const title = `${t.num} ${t.title}`;
+          const summary = stripHtml(t.summary);
+          const moduleLabel = `Aula · ${mod.order} ${mod.shortTitle}`;
           items.push({
             id: `${subj.key}-lesson-${mod.key}-${t.id}`,
             kind: 'lesson',
@@ -76,13 +91,16 @@ export function SearchModal({
             subjectBadgeClass: subj.accent.badge,
             moduleKey: mod.key,
             targetId: t.id,
-            moduleLabel: `Aula · ${mod.order} ${mod.shortTitle}`,
-            title: `${t.num} ${t.title}`,
-            summary: t.summary,
+            moduleLabel,
+            title,
+            summary,
+            searchBlob: normalizeSearch(`${title} ${summary} ${moduleLabel} ${subj.code}`),
           });
         }
 
         for (const q of data.categoryExercises[mod.key] ?? []) {
+          const summary = stripHtml(q.stem);
+          const moduleLabel = `Questão · ${mod.shortTitle} · ${q.level}`;
           items.push({
             id: `${subj.key}-mcq-${mod.key}-${q.id}`,
             kind: 'question',
@@ -91,9 +109,10 @@ export function SearchModal({
             subjectBadgeClass: subj.accent.badge,
             moduleKey: mod.key,
             targetId: q.id,
-            moduleLabel: `Questão · ${mod.shortTitle} · ${q.level}`,
+            moduleLabel,
             title: q.title,
-            summary: q.stem,
+            summary,
+            searchBlob: normalizeSearch(`${q.title} ${summary} ${moduleLabel} ${subj.code}`),
           });
         }
       }
@@ -117,20 +136,12 @@ export function SearchModal({
   }, [index, subjectFilter]);
 
   const results = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = normalizeSearch(query.trim());
     const bySubj =
       subjectFilter === 'all' ? index : index.filter((it) => it.subjectKey === subjectFilter);
     const scoped = scope === 'all' ? bySubj : bySubj.filter((it) => it.kind === scope);
     if (!q) return scoped.slice(0, 14);
-    return scoped
-      .filter(
-        (it) =>
-          it.title.toLowerCase().includes(q) ||
-          it.summary.toLowerCase().includes(q) ||
-          it.moduleLabel.toLowerCase().includes(q) ||
-          it.subjectCode.toLowerCase().includes(q),
-      )
-      .slice(0, 24);
+    return scoped.filter((it) => it.searchBlob.includes(q)).slice(0, 24);
   }, [index, query, scope, subjectFilter]);
 
   if (!open) return null;

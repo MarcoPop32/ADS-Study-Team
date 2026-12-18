@@ -2,36 +2,67 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { FileText, Maximize2, Play, RotateCcw, Terminal, X } from 'lucide-react';
 import { C_PLAYGROUND_PRESETS, runCCode, type CRunResult } from '../../utils/cRunner';
+import { SQL_DATABASES, runSqlScript, type SqlRunResult } from '../../utils/sqlRunner';
+import type { SubjectMeta } from '../../types/subjects';
 
 interface PlaygroundDrawerProps {
   open: boolean;
   initialCode?: string;
+  language?: SubjectMeta['language'];
   onClose: () => void;
   onOpenFullPlayground: (code: string) => void;
 }
 
 /**
- * Slide-over quick C Playground drawer so students can test snippets from lessons,
+ * Slide-over quick Playground drawer so students can test C or SQL snippets from lessons,
  * questions, or simulados without leaving their current study flow.
  */
+function pickSqlSeed(query: string): { label: string; seed: string } {
+  const lower = query.toLowerCase();
+  if (/\bcreate\s+table\b/.test(lower)) {
+    return { label: 'Sessão DDL Limpa', seed: '' };
+  }
+  if (/\b(aluno|livro|emprestimo)\b/.test(lower)) {
+    return { label: 'Base Biblioteca', seed: SQL_DATABASES[1].seedSql };
+  }
+  if (/\b(cliente|produto|pedido|item_pedido)\b/.test(lower)) {
+    return { label: 'Base Loja & Estoque', seed: SQL_DATABASES[2].seedSql };
+  }
+  return { label: 'Base Empresa Elmasri', seed: SQL_DATABASES[0].seedSql };
+}
+
 export function PlaygroundDrawer({
   open,
   initialCode,
+  language = 'c',
   onClose,
   onOpenFullPlayground,
 }: PlaygroundDrawerProps) {
-  const [code, setCode] = useState(initialCode || C_PLAYGROUND_PRESETS[0].code);
+  const isSql = language === 'sql';
+  const [code, setCode] = useState(
+    initialCode || (isSql ? SQL_DATABASES[0].presets[0].sql : C_PLAYGROUND_PRESETS[0].code),
+  );
   const [stdin, setStdin] = useState('');
   const [result, setResult] = useState<CRunResult | null>(null);
+  const [sqlResult, setSqlResult] = useState<SqlRunResult | null>(null);
+  const activeSqlContext = pickSqlSeed(code);
 
   useEffect(() => {
     if (!open) return;
+    if (isSql) {
+      const nextSql = initialCode || SQL_DATABASES[0].presets[0].sql;
+      setCode(nextSql);
+      setResult(null);
+      void runSqlScript(nextSql, pickSqlSeed(nextSql).seed).then(setSqlResult);
+      return;
+    }
     const nextCode = initialCode || C_PLAYGROUND_PRESETS[0].code;
     const nextStdin = initialCode ? '' : C_PLAYGROUND_PRESETS[0].stdin;
     setCode(nextCode);
     setStdin(nextStdin);
+    setSqlResult(null);
     setResult(runCCode(nextCode, nextStdin));
-  }, [open, initialCode]);
+  }, [open, initialCode, isSql]);
 
   useEffect(() => {
     if (!open) return;
@@ -50,7 +81,7 @@ export function PlaygroundDrawer({
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Playground C Rápido"
+          aria-label={isSql ? 'Playground SQL Rápido' : 'Playground C Rápido'}
           className="fixed inset-0 z-50 flex justify-end bg-slate-950/70 backdrop-blur-xs"
           onClick={onClose}
         >
@@ -69,7 +100,7 @@ export function PlaygroundDrawer({
                   Execução Rápida no Contexto
                 </p>
                 <h2 className="text-base font-bold text-slate-900 dark:text-slate-50">
-                  Playground C Integrado
+                  {isSql ? 'Playground SQL Integrado' : 'Playground C Integrado'}
                 </h2>
               </div>
 
@@ -100,15 +131,21 @@ export function PlaygroundDrawer({
             <div className="thin-scroll flex-1 space-y-4 overflow-y-auto p-5">
               <div className="overflow-hidden rounded-xl border border-slate-800 bg-[#080C15]">
                 <div className="flex items-center justify-between border-b border-slate-800 bg-[#101727] px-4 py-2 text-xs text-slate-400">
-                  <span className="font-mono">sandbox.c</span>
+                  <span className="font-mono">{isSql ? 'consulta.sql' : 'sandbox.c'}</span>
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
                       onClick={() => {
-                        const baseCode = initialCode || C_PLAYGROUND_PRESETS[0].code;
+                        const baseCode =
+                          initialCode ||
+                          (isSql ? SQL_DATABASES[0].presets[0].sql : C_PLAYGROUND_PRESETS[0].code);
                         setCode(baseCode);
                         setStdin('');
-                        setResult(runCCode(baseCode, ''));
+                        if (isSql) {
+                          void runSqlScript(baseCode, pickSqlSeed(baseCode).seed).then(setSqlResult);
+                        } else {
+                          setResult(runCCode(baseCode, ''));
+                        }
                       }}
                       className="inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-semibold text-slate-300 hover:bg-slate-800"
                     >
@@ -117,7 +154,13 @@ export function PlaygroundDrawer({
                     </button>
                     <button
                       type="button"
-                      onClick={() => setResult(runCCode(code, stdin))}
+                      onClick={() => {
+                        if (isSql) {
+                          void runSqlScript(code, activeSqlContext.seed).then(setSqlResult);
+                        } else {
+                          setResult(runCCode(code, stdin));
+                        }
+                      }}
                       className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 px-3 py-1 text-xs font-semibold text-white hover:bg-blue-500"
                     >
                       <Play className="h-3 w-3" />
@@ -126,7 +169,7 @@ export function PlaygroundDrawer({
                   </div>
                 </div>
                 <textarea
-                  aria-label="Editor rápido em linguagem C"
+                  aria-label={isSql ? 'Editor rápido SQL' : 'Editor rápido em linguagem C'}
                   rows={13}
                   spellCheck={false}
                   value={code}
@@ -135,44 +178,92 @@ export function PlaygroundDrawer({
                 />
               </div>
 
-              <div>
-                <label
-                  htmlFor="drawer-stdin"
-                  className="block text-xs font-semibold text-slate-700 dark:text-slate-200"
-                >
-                  Entrada padrão (stdin para scanf)
-                </label>
-                <textarea
-                  id="drawer-stdin"
-                  rows={2}
-                  value={stdin}
-                  onChange={(e) => setStdin(e.target.value)}
-                  placeholder="Ex.: 4 7.5 8.0 9.5 7.0"
-                  className="mt-1.5 w-full rounded-lg border border-slate-200 bg-slate-50 p-2.5 font-mono text-xs text-slate-900 focus:border-blue-500 focus:bg-white focus:outline-none dark:border-slate-800 dark:bg-[#0E1422] dark:text-slate-100"
-                />
-              </div>
-
-              <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-[#0E1422]">
-                <div className="flex items-center justify-between border-b border-slate-200 pb-2 dark:border-slate-800">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-slate-900 dark:text-slate-100">
-                    <Terminal className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                    <span>Saída do Console (stdout)</span>
-                  </div>
-                  {result && (
-                    <span className="font-mono text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
-                      {result.ok ? 'OK' : 'Erro'} · {result.durationMs}ms
-                    </span>
-                  )}
+              {!isSql && (
+                <div>
+                  <label
+                    htmlFor="drawer-stdin"
+                    className="block text-xs font-semibold text-slate-700 dark:text-slate-200"
+                  >
+                    Entrada padrão (stdin para scanf)
+                  </label>
+                  <textarea
+                    id="drawer-stdin"
+                    rows={2}
+                    value={stdin}
+                    onChange={(e) => setStdin(e.target.value)}
+                    placeholder="Ex.: 4 7.5 8.0 9.5 7.0"
+                    className="mt-1.5 w-full rounded-lg border border-slate-200 bg-slate-50 p-2.5 font-mono text-xs text-slate-900 focus:border-blue-500 focus:bg-white focus:outline-none dark:border-slate-800 dark:bg-[#0E1422] dark:text-slate-100"
+                  />
                 </div>
-                {result?.error && (
-                  <div className="mt-3 rounded-lg border border-rose-300 bg-rose-50 p-3 font-mono text-xs text-rose-800 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-200">
-                    {result.error}
+              )}
+
+              {isSql ? (
+                <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-[#0E1422] space-y-3">
+                  <div className="flex items-center justify-between border-b border-slate-200 pb-2 dark:border-slate-800">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-slate-900 dark:text-slate-100">
+                      <Terminal className="h-4 w-4 text-cyan-600 dark:text-cyan-400" />
+                      <span>Saída SQLite ({activeSqlContext.label})</span>
+                    </div>
+                    {sqlResult && (
+                      <span className="font-mono text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
+                        {sqlResult.ok ? 'OK' : 'Erro'} · {sqlResult.durationMs}ms
+                      </span>
+                    )}
                   </div>
-                )}
-                <pre className="mt-3 min-h-[100px] overflow-x-auto rounded-lg bg-[#080C15] p-3 font-mono text-xs leading-relaxed text-emerald-300 whitespace-pre-wrap">
-                  {result?.output ?? 'Clique em "Executar" para ver a saída.'}
-                </pre>
-              </div>
+                  {sqlResult?.error && (
+                    <div className="rounded-lg border border-rose-300 bg-rose-50 p-3 font-mono text-xs text-rose-800 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-200">
+                      {sqlResult.error}
+                    </div>
+                  )}
+                  {sqlResult?.ok && (
+                    <p className="text-xs text-emerald-700 dark:text-emerald-400">{sqlResult.message}</p>
+                  )}
+                  {sqlResult?.tables.map((t, ti) => (
+                    <div key={ti} className="overflow-x-auto rounded border border-slate-200 dark:border-slate-800">
+                      <table className="min-w-full text-left font-mono text-[11px]">
+                        <thead>
+                          <tr className="bg-slate-100 dark:bg-[#101727]">
+                            {t.columns.map((c, ci) => (
+                              <th key={ci} className="px-2.5 py-1.5 font-semibold">{c}</th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {t.values.map((row, ri) => (
+                            <tr key={ri} className="border-t border-slate-100 dark:border-slate-800">
+                              {row.map((val, vi) => (
+                                <td key={vi} className="px-2.5 py-1">{val === null ? 'NULL' : String(val)}</td>
+                              ))}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-[#0E1422]">
+                  <div className="flex items-center justify-between border-b border-slate-200 pb-2 dark:border-slate-800">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-slate-900 dark:text-slate-100">
+                      <Terminal className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                      <span>Saída do Console (stdout)</span>
+                    </div>
+                    {result && (
+                      <span className="font-mono text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
+                        {result.ok ? 'OK' : 'Erro'} · {result.durationMs}ms
+                      </span>
+                    )}
+                  </div>
+                  {result?.error && (
+                    <div className="mt-3 rounded-lg border border-rose-300 bg-rose-50 p-3 font-mono text-xs text-rose-800 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-200">
+                      {result.error}
+                    </div>
+                  )}
+                  <pre className="mt-3 min-h-[100px] overflow-x-auto rounded-lg bg-[#080C15] p-3 font-mono text-xs leading-relaxed text-emerald-300 whitespace-pre-wrap">
+                    {result?.output ?? 'Clique em "Executar" para ver a saída.'}
+                  </pre>
+                </div>
+              )}
 
               {virtualFiles.length > 0 && (
                 <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-[#0E1422]">

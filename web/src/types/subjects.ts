@@ -350,7 +350,7 @@ export const SUBJECTS: SubjectMeta[] = [
     },
     labLabel: 'Laboratório SQL',
     playgroundLabel: 'Playground SQL',
-    ready: false,
+    ready: true,
     plannedCounts: { topics: 90, mcqs: 180, simulados: 6 },
     fronts: [
       { id: 'bd1', label: 'Frente BD I · Conceitos, MER e EER', shortLabel: 'BD I' },

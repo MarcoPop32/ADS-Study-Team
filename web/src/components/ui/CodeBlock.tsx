@@ -45,10 +45,25 @@ const C_TYPES = new Set([
   'bool',
 ]);
 
-const TOKEN_RE =
-  /(\/\*[\s\S]*?\*\/|\/\/[^\n]*|^\s*#\w+(?:[^\n]*)|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b0x[0-9a-fA-F]+\b|\b\d+(?:\.\d+)?\b|\b[A-Za-z_]\w*\b)/gm;
+const SQL_KEYWORDS = new Set([
+  'SELECT', 'FROM', 'WHERE', 'INSERT', 'INTO', 'VALUES', 'UPDATE', 'SET', 'DELETE',
+  'CREATE', 'ALTER', 'DROP', 'TABLE', 'VIEW', 'INDEX', 'TRIGGER', 'PRIMARY', 'FOREIGN',
+  'KEY', 'REFERENCES', 'ON', 'CASCADE', 'RESTRICT', 'DEFAULT', 'CHECK', 'UNIQUE', 'NOT',
+  'NULL', 'AND', 'OR', 'IN', 'IS', 'LIKE', 'BETWEEN', 'EXISTS', 'DISTINCT', 'AS',
+  'INNER', 'LEFT', 'RIGHT', 'FULL', 'OUTER', 'CROSS', 'JOIN', 'UNION', 'INTERSECT',
+  'EXCEPT', 'GROUP', 'BY', 'HAVING', 'ORDER', 'ASC', 'DESC', 'LIMIT', 'OFFSET',
+  'BEGIN', 'COMMIT', 'ROLLBACK', 'GRANT', 'REVOKE', 'PRAGMA', 'AUTOINCREMENT',
+]);
 
-export function highlightCLine(line: string): ReactNode[] {
+const SQL_TYPES_AGG = new Set([
+  'INTEGER', 'INT', 'TEXT', 'VARCHAR', 'CHAR', 'REAL', 'FLOAT', 'DOUBLE', 'NUMERIC',
+  'DECIMAL', 'BOOLEAN', 'DATE', 'COUNT', 'SUM', 'AVG', 'MIN', 'MAX', 'ROUND', 'COALESCE',
+]);
+
+const TOKEN_RE =
+  /(\/\*[\s\S]*?\*\/|(?:\/\/|--)[^\n]*|^\s*#\w+(?:[^\n]*)|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b0x[0-9a-fA-F]+\b|\b\d+(?:\.\d+)?\b|\b[A-Za-z_]\w*\b)/gm;
+
+export function highlightCLine(line: string, isSql = false): ReactNode[] {
   const nodes: ReactNode[] = [];
   let lastIndex = 0;
   let match: RegExpExecArray | null;
@@ -61,7 +76,7 @@ export function highlightCLine(line: string): ReactNode[] {
     const tok = match[0];
     const key = `${match.index}-${tok.length}`;
 
-    if (tok.startsWith('//') || tok.startsWith('/*')) {
+    if (tok.startsWith('//') || tok.startsWith('/*') || tok.startsWith('--')) {
       nodes.push(
         <span key={key} className="italic text-slate-500">
           {tok}
@@ -85,13 +100,13 @@ export function highlightCLine(line: string): ReactNode[] {
           {tok}
         </span>,
       );
-    } else if (C_KEYWORDS.has(tok)) {
+    } else if ((isSql ? SQL_KEYWORDS.has(tok.toUpperCase()) : C_KEYWORDS.has(tok))) {
       nodes.push(
         <span key={key} className="font-medium text-sky-400">
           {tok}
         </span>,
       );
-    } else if (C_TYPES.has(tok)) {
+    } else if ((isSql ? SQL_TYPES_AGG.has(tok.toUpperCase()) : C_TYPES.has(tok))) {
       nodes.push(
         <span key={key} className="text-cyan-300">
           {tok}
@@ -137,6 +152,7 @@ export function CodeBlock({
 }: CodeBlockProps) {
   const [copied, setCopied] = useState(false);
   const lines = code.replace(/\n$/, '').split('\n');
+  const isSql = filename.toLowerCase().endsWith('.sql');
 
   const handleCopy = () => {
     void navigator.clipboard?.writeText(code);
@@ -180,7 +196,7 @@ export function CodeBlock({
             <span className="w-6 shrink-0 select-none text-right text-[11px] tabular-nums text-slate-600">
               {i + 1}
             </span>
-            <span className="whitespace-pre text-slate-200">{highlightCLine(line)}</span>
+            <span className="whitespace-pre text-slate-200">{highlightCLine(line, isSql)}</span>
           </div>
         ))}
       </div>

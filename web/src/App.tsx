@@ -17,7 +17,9 @@ import { QuestoesView } from './features/questions/QuestoesView';
 import { SimuladosView } from './features/simulados/SimuladosView';
 import { LabSandboxesView } from './features/lab/LabSandboxesView';
 import { EdLabSandboxesView } from './features/lab/EdLabSandboxesView';
+import { BdLabSandboxesView } from './features/lab/BdLabSandboxesView';
 import { PlaygroundView } from './features/playground/PlaygroundView';
+import { SqlPlaygroundView } from './features/playground/SqlPlaygroundView';
 import { PerformanceView } from './features/performance/PerformanceView';
 
 export default function App() {
@@ -385,6 +387,11 @@ export default function App() {
                       cheatsheet={activeData.cheatsheet}
                       onOpenInPlayground={handleOpenQuickPlayground}
                     />
+                  ) : activeSubjectKey === 'bd' ? (
+                    <BdLabSandboxesView
+                      cheatsheet={activeData.cheatsheet}
+                      onOpenInPlayground={handleOpenQuickPlayground}
+                    />
                   ) : (
                     <LabSandboxesView
                       cheatsheet={activeData.cheatsheet}
@@ -392,9 +399,12 @@ export default function App() {
                     />
                   ))}
 
-                {section === 'playground' && (
-                  <PlaygroundView initialCode={playgroundCode} subjectKey={activeSubjectKey} />
-                )}
+                {section === 'playground' &&
+                  (activeSubjectKey === 'bd' ? (
+                    <SqlPlaygroundView initialSql={playgroundCode} />
+                  ) : (
+                    <PlaygroundView initialCode={playgroundCode} subjectKey={activeSubjectKey} />
+                  ))}
 
                 {section === 'desempenho' && (
                   <PerformanceView
@@ -428,6 +438,7 @@ export default function App() {
       <PlaygroundDrawer
         open={drawerOpen}
         initialCode={drawerCode}
+        language={activeSubject.language}
         onClose={() => setDrawerOpen(false)}
         onOpenFullPlayground={handleOpenFullPlayground}
       />

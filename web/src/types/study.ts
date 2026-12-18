@@ -166,6 +166,8 @@ export interface SimuladoTest {
   expected?: string;
   stdin?: string;
   stdout?: string;
+  in?: string;
+  out?: string;
   desc?: string;
 }
 

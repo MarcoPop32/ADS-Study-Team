@@ -1,0 +1,43 @@
+{
+  "runId": "v6-bd",
+  "subject": "bd",
+  "title": "Modelagem, Projeto e Implementação de Banco de Dados (MPIBD) — 2º Período ADS/IFAM",
+  "status": "APROVADO",
+  "score": 98,
+  "counts": {
+    "modules": 6,
+    "topics": 90,
+    "mcqs": 180,
+    "certoErrado": 60,
+    "classicalProblems": 12,
+    "simulados": 6,
+    "simuladoQuestions": 84,
+    "cheatsheetPanels": 4
+  },
+  "modules": [
+    { "key": "bd-conceitos", "topics": 15, "mcqs": 30, "certoErrado": 10, "classical": 2, "simulado": "bd-sim-1" },
+    { "key": "bd-mer", "topics": 15, "mcqs": 30, "certoErrado": 10, "classical": 2, "simulado": "bd-sim-2" },
+    { "key": "bd-eer-mapeamento", "topics": 15, "mcqs": 30, "certoErrado": 10, "classical": 2, "simulado": "bd-sim-3" },
+    { "key": "bd-relacional", "topics": 15, "mcqs": 30, "certoErrado": 10, "classical": 2, "simulado": "bd-sim-4" },
+    { "key": "bd-algebra", "topics": 15, "mcqs": 30, "certoErrado": 10, "classical": 2, "simulado": "bd-sim-5" },
+    { "key": "bd-sql", "topics": 15, "mcqs": 30, "certoErrado": 10, "classical": 2, "simulado": "bd-sim-6" }
+  ],
+  "checks": {
+    "jsonschemaValidation": "PASS (bd1.json, bd2.json vs schema.json)",
+    "deepTopicAudit": "PASS (90/90 topics have verified pdfRef, >=3 logicSteps, memoryDiagram, and tracers with >=3 steps)",
+    "sqlPresets": "PASS (6/6 presets across Empresa Elmasri, Biblioteca, Loja)",
+    "sqlSimuladosGrading": "PASS (12/12 SQL queries in bd-sim-1..bd-sim-6 graded via sql.js WASM matching expectedRows)",
+    "typecheck": "PASS (tsc --noEmit exit 0)",
+    "buildDocs": "PASS (6.51s, published to docs/ preserving fundamentos-computacao and guia-c)",
+    "browserQA": {
+      "origin": "http://127.0.0.1:4173",
+      "consoleErrorsCount": 0,
+      "failedRequestsCount": 0,
+      "wasmStatus": "HTTP 200 OK (wasm/sql-wasm.wasm, 688280 B)",
+      "viewports": ["1280x800", "700x800", "390x844"],
+      "documentOverflow": false,
+      "nonRegression": "PASS (#/atp/dashboard and #/ed/dashboard)",
+      "bdLabAndPlayground": "PASS (all 4 BdLab tabs, SqlPlaygroundView, Simulado 06 Q13 sql.js grading, Ctrl+K accent-insensitive search)"
+    }
+  }
+}

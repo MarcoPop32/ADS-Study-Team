@@ -18,6 +18,7 @@ import type {
 } from '../../types/study';
 import { sanitizeStudyHtml } from '../../utils/safeHtml';
 import { runCCode } from '../../utils/cRunner';
+import { SQL_DATABASES, gradeSqlAnswer, runSqlScript, type SqlTableOutput } from '../../utils/sqlRunner';
 import { CodeBlock, highlightCLine } from '../../components/ui/CodeBlock';
 
 interface SimuladosViewProps {
@@ -63,6 +64,8 @@ export function SimuladosView({
   const [textAnswers, setTextAnswers] = useState<Record<string, { a: string; b: string }>>({});
   const [codeAnswers, setCodeAnswers] = useState<Record<string, string>>({});
   const [codeOutputs, setCodeOutputs] = useState<Record<string, string>>({});
+  const [sqlPassMap, setSqlPassMap] = useState<Record<string, boolean>>({});
+  const [sqlTablesMap, setSqlTablesMap] = useState<Record<string, SqlTableOutput[]>>({});
 
   useEffect(() => {
     setActiveExam(null);
@@ -90,6 +93,8 @@ export function SimuladosView({
     }
     setCodeAnswers(initialCodes);
     setCodeOutputs({});
+    setSqlPassMap({});
+    setSqlTablesMap({});
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -174,14 +179,16 @@ export function SimuladosView({
         if (tests.length > 0 && userCode.trim().length > 25 && subject.language === 'c') {
           let passed = 0;
           for (const t of tests) {
-            const stdin = t.stdin ?? t.input ?? '';
-            const expected = (t.stdout ?? t.expected ?? '').trim();
+            const stdin = t.stdin ?? t.input ?? t.in ?? '';
+            const expected = (t.stdout ?? t.expected ?? t.out ?? '').trim();
             const res = runCCode(userCode, stdin);
             if (res.ok && expected && res.output.trim().includes(expected)) {
               passed++;
             }
           }
           pts += Number(((passed / tests.length) * codeBudget).toFixed(2));
+        } else if (q.type === 'sql' && sqlPassMap[q.id]) {
+          pts += codeBudget;
         }
       }
 
@@ -210,19 +217,45 @@ export function SimuladosView({
       perQuestion,
       byPart,
     };
-  }, [activeExam, mcqAnswers, textAnswers, codeAnswers, subject.language]);
+  }, [activeExam, mcqAnswers, textAnswers, codeAnswers, sqlPassMap, subject.language]);
 
-  const handleSubmitExam = () => {
+  const handleSubmitExam = async () => {
     if (!activeExam || submitted) return;
+
+    // Auto-grade any untested SQL questions synchronously via sql.js before locking submission
+    const nextPass: Record<string, boolean> = { ...sqlPassMap };
+    let extraSqlEarned = 0;
+    for (const q of activeExam.questions) {
+      if (q.type === 'sql' && Array.isArray(q.expectedRows)) {
+        const sql = codeAnswers[q.id] ?? '';
+        if (sql.trim().length > 5 && nextPass[q.id] === undefined) {
+          const grade = await gradeSqlAnswer(
+            q.schemaSql ?? '',
+            q.seedSql ?? SQL_DATABASES[0].seedSql,
+            sql,
+            q.expectedRows as unknown[][],
+          );
+          nextPass[q.id] = grade.passed;
+          setSqlTablesMap((p) => ({ ...p, [q.id]: grade.tables }));
+          setCodeOutputs((p) => ({ ...p, [q.id]: grade.ok ? grade.message : `Erro SQL: ${grade.error}` }));
+          if (grade.passed) {
+            extraSqlEarned += q.partBPoints ?? q.points;
+          }
+        }
+      }
+    }
+    setSqlPassMap(nextPass);
+
+    const finalEarned = Number((gradeExam.earned + extraSqlEarned).toFixed(2));
     setSubmitted(true);
-    const pct = gradeExam.max > 0 ? Math.round((gradeExam.earned / gradeExam.max) * 100) : 0;
+    const pct = gradeExam.max > 0 ? Math.round((finalEarned / gradeExam.max) * 100) : 0;
     onRecordAttempt({
       id: `sim-${Date.now()}`,
       subject: subject.key,
       examId: activeExam.id,
       title: activeExam.title,
       groupLabel: examGroupLabel,
-      earned: gradeExam.earned,
+      earned: finalEarned,
       max: gradeExam.max,
       pct,
       finishedAt: new Date().toISOString(),
@@ -230,16 +263,42 @@ export function SimuladosView({
     });
   };
 
-  const handleTestCode = (q: SimuladoQuestion) => {
+  const handleTestCode = async (q: SimuladoQuestion) => {
     const code = codeAnswers[q.id] ?? '';
+    if (q.type === 'sql') {
+      if (Array.isArray(q.expectedRows)) {
+        const grade = await gradeSqlAnswer(
+          q.schemaSql ?? '',
+          q.seedSql ?? SQL_DATABASES[0].seedSql,
+          code,
+          q.expectedRows as unknown[][],
+        );
+        setSqlPassMap((p) => ({ ...p, [q.id]: grade.passed }));
+        setSqlTablesMap((p) => ({ ...p, [q.id]: grade.tables }));
+        setCodeOutputs((p) => ({
+          ...p,
+          [q.id]: grade.ok ? grade.message : `Erro SQL: ${grade.error ?? 'Falha'}`,
+        }));
+      } else {
+        const res = await runSqlScript(code, `${q.schemaSql ?? ''}\n${q.seedSql ?? ''}`);
+        setSqlTablesMap((p) => ({ ...p, [q.id]: res.tables }));
+        setCodeOutputs((p) => ({
+          ...p,
+          [q.id]: res.ok ? res.message : `Erro SQL: ${res.error ?? 'Falha'}`,
+        }));
+      }
+      return;
+    }
     const firstTest = q.tests?.[0];
-    const stdin = firstTest?.stdin ?? firstTest?.input ?? '';
+    const stdin = firstTest?.stdin ?? firstTest?.input ?? firstTest?.in ?? '';
     const res = runCCode(code, stdin);
-    setCodeOutputs((prev) => ({
-      ...prev,
+    setCodeOutputs((p) => ({
+      ...prevOrEmpty(p),
       [q.id]: res.ok ? res.output : `Erro: ${res.error ?? 'Falha de execução'}`,
     }));
   };
+
+  const prevOrEmpty = (p: Record<string, string>) => p;
 
   if (!activeExam) {
     return (
@@ -725,14 +784,14 @@ export function SimuladosView({
                       <Code2 className="h-3 w-3" />
                       Abrir no Playground
                     </button>
-                    {subject.language === 'c' && (
+                    {(subject.language === 'c' || currentQ.type === 'sql') && (
                       <button
                         type="button"
-                        onClick={() => handleTestCode(currentQ)}
+                        onClick={() => void handleTestCode(currentQ)}
                         className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-500"
                       >
                         <Play className="h-3 w-3" />
-                        Testar execução
+                        {currentQ.type === 'sql' ? 'Executar SQL' : 'Testar execução'}
                       </button>
                     )}
                   </div>
@@ -750,8 +809,30 @@ export function SimuladosView({
               </div>
 
               {codeOutputs[currentQ.id] && (
-                <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 font-mono text-xs text-slate-800 whitespace-pre-wrap dark:border-slate-800 dark:bg-[#090D16] dark:text-emerald-300">
-                  {codeOutputs[currentQ.id]}
+                <div className="space-y-2 rounded-lg border border-slate-200 bg-slate-50 p-3 font-mono text-xs text-slate-800 whitespace-pre-wrap dark:border-slate-800 dark:bg-[#090D16] dark:text-emerald-300">
+                  <div>{codeOutputs[currentQ.id]}</div>
+                  {(sqlTablesMap[currentQ.id] ?? []).slice(-1).map((t, ti) => (
+                    <div key={ti} className="overflow-x-auto rounded border border-slate-200 dark:border-slate-700">
+                      <table className="min-w-full text-left font-mono text-[11px] text-slate-200">
+                        <thead>
+                          <tr className="bg-slate-800/80">
+                            {t.columns.map((c, ci) => (
+                              <th key={ci} className="px-2.5 py-1.5">{c}</th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {t.values.map((r, ri) => (
+                            <tr key={ri} className="border-t border-slate-800">
+                              {r.map((val, vi) => (
+                                <td key={vi} className="px-2.5 py-1">{val === null ? 'NULL' : String(val)}</td>
+                              ))}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  ))}
                 </div>
               )}
 
