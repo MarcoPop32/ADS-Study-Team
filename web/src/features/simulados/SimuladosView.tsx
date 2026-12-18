@@ -18,6 +18,7 @@ import type {
 } from '../../types/study';
 import { sanitizeStudyHtml } from '../../utils/safeHtml';
 import { runCCode } from '../../utils/cRunner';
+import { runJavaCode } from '../../utils/javaRunner';
 import { SQL_DATABASES, gradeSqlAnswer, runSqlScript, type SqlTableOutput } from '../../utils/sqlRunner';
 import { CodeBlock, highlightCLine } from '../../components/ui/CodeBlock';
 
@@ -176,12 +177,12 @@ export function SimuladosView({
         const userCode = codeAnswers[q.id] ?? '';
         const tests = q.tests ?? [];
         const codeBudget = q.type === 'step_code' ? q.partBPoints ?? q.points * 0.6 : q.points;
-        if (tests.length > 0 && userCode.trim().length > 25 && subject.language === 'c') {
+        if (tests.length > 0 && userCode.trim().length > 25 && (subject.language === 'c' || subject.language === 'java')) {
           let passed = 0;
           for (const t of tests) {
             const stdin = t.stdin ?? t.input ?? t.in ?? '';
             const expected = (t.stdout ?? t.expected ?? t.out ?? '').trim();
-            const res = runCCode(userCode, stdin);
+            const res = subject.language === 'java' ? runJavaCode(userCode, stdin) : runCCode(userCode, stdin);
             if (res.ok && expected && res.output.trim().includes(expected)) {
               passed++;
             }
@@ -291,14 +292,12 @@ export function SimuladosView({
     }
     const firstTest = q.tests?.[0];
     const stdin = firstTest?.stdin ?? firstTest?.input ?? firstTest?.in ?? '';
-    const res = runCCode(code, stdin);
+    const res = subject.language === 'java' ? runJavaCode(code, stdin) : runCCode(code, stdin);
     setCodeOutputs((p) => ({
-      ...prevOrEmpty(p),
+      ...p,
       [q.id]: res.ok ? res.output : `Erro: ${res.error ?? 'Falha de execução'}`,
     }));
   };
-
-  const prevOrEmpty = (p: Record<string, string>) => p;
 
   if (!activeExam) {
     return (
@@ -784,14 +783,18 @@ export function SimuladosView({
                       <Code2 className="h-3 w-3" />
                       Abrir no Playground
                     </button>
-                    {(subject.language === 'c' || currentQ.type === 'sql') && (
+                    {(subject.language === 'c' || subject.language === 'java' || currentQ.type === 'sql') && (
                       <button
                         type="button"
                         onClick={() => void handleTestCode(currentQ)}
                         className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-500"
                       >
                         <Play className="h-3 w-3" />
-                        {currentQ.type === 'sql' ? 'Executar SQL' : 'Testar execução'}
+                        {currentQ.type === 'sql'
+                          ? 'Executar SQL'
+                          : subject.language === 'java'
+                            ? 'Executar Java'
+                            : 'Testar execução'}
                       </button>
                     )}
                   </div>

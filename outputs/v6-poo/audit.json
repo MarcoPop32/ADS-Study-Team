@@ -1,0 +1,42 @@
+{
+  "runId": "v6-poo",
+  "subject": "poo",
+  "title": "Programação Orientada a Objetos (POO em Java) — 2º Período ADS/IFAM",
+  "status": "APROVADO",
+  "score": 97,
+  "counts": {
+    "modules": 6,
+    "topics": 90,
+    "mcqs": 180,
+    "certoErrado": 60,
+    "classicalProblems": 12,
+    "simulados": 6,
+    "simuladoQuestions": 84,
+    "cheatsheetPanels": 4
+  },
+  "modules": [
+    { "key": "poo-paradigma", "topics": 15, "mcqs": 30, "certoErrado": 10, "classical": 2, "simulado": "poo-sim-1" },
+    { "key": "poo-classes", "topics": 15, "mcqs": 30, "certoErrado": 10, "classical": 2, "simulado": "poo-sim-2" },
+    { "key": "poo-encapsulamento", "topics": 15, "mcqs": 30, "certoErrado": 10, "classical": 2, "simulado": "poo-sim-3" },
+    { "key": "poo-heranca", "topics": 15, "mcqs": 30, "certoErrado": 10, "classical": 2, "simulado": "poo-sim-4" },
+    { "key": "poo-interfaces-colecoes", "topics": 15, "mcqs": 30, "certoErrado": 10, "classical": 2, "simulado": "poo-sim-5" },
+    { "key": "poo-projeto", "topics": 15, "mcqs": 30, "certoErrado": 10, "classical": 2, "simulado": "poo-sim-6" }
+  ],
+  "checks": {
+    "jsonschemaValidation": "PASS (poo1.json, poo2.json vs schema.json)",
+    "deepTopicAudit": "PASS (90/90 topics have verified pdfRef, >=3 logicSteps, memoryDiagram, and tracers with >=3 steps)",
+    "javaPlaygroundPresets": "PASS (6/6 presets executed in Node v26 against javaRunner.ts)",
+    "javaSimuladosGrading": "PASS (42/42 trace/code test cases in poo-sim-1..poo-sim-6 matched expected output)",
+    "typecheck": "PASS (tsc --noEmit exit 0)",
+    "buildDocs": "PASS (34.32s, published to docs/ preserving fundamentos-computacao and guia-c)",
+    "browserQA": {
+      "origin": "http://127.0.0.1:4173",
+      "consoleErrorsCount": 0,
+      "failedRequestsCount": 0,
+      "viewports": ["1280x800", "700x800", "390x844"],
+      "documentOverflow": false,
+      "nonRegression": "PASS (#/atp/dashboard, #/ed/dashboard, #/bd/dashboard)",
+      "pooLabAndPlayground": "PASS (all 4 PooLabSandboxesView tabs, JavaPlaygroundView with Scanner stdin, Simulado 04 q13/q14, Testar no Playground drawer, Ctrl+K global search across 4 subjects)"
+    }
+  }
+}

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { FileText, Maximize2, Play, RotateCcw, Terminal, X } from 'lucide-react';
 import { C_PLAYGROUND_PRESETS, runCCode, type CRunResult } from '../../utils/cRunner';
+import { JAVA_PLAYGROUND_PRESETS, runJavaCode } from '../../utils/javaRunner';
 import { SQL_DATABASES, runSqlScript, type SqlRunResult } from '../../utils/sqlRunner';
 import type { SubjectMeta } from '../../types/subjects';
 
@@ -39,8 +40,14 @@ export function PlaygroundDrawer({
   onOpenFullPlayground,
 }: PlaygroundDrawerProps) {
   const isSql = language === 'sql';
+  const isJava = language === 'java';
   const [code, setCode] = useState(
-    initialCode || (isSql ? SQL_DATABASES[0].presets[0].sql : C_PLAYGROUND_PRESETS[0].code),
+    initialCode ||
+      (isSql
+        ? SQL_DATABASES[0].presets[0].sql
+        : isJava
+          ? JAVA_PLAYGROUND_PRESETS[0].code
+          : C_PLAYGROUND_PRESETS[0].code),
   );
   const [stdin, setStdin] = useState('');
   const [result, setResult] = useState<CRunResult | null>(null);
@@ -56,13 +63,23 @@ export function PlaygroundDrawer({
       void runSqlScript(nextSql, pickSqlSeed(nextSql).seed).then(setSqlResult);
       return;
     }
+    if (isJava) {
+      const nextJava = initialCode || JAVA_PLAYGROUND_PRESETS[0].code;
+      const nextStdin = initialCode ? '' : JAVA_PLAYGROUND_PRESETS[0].stdin;
+      setCode(nextJava);
+      setStdin(nextStdin);
+      setSqlResult(null);
+      const jr = runJavaCode(nextJava, nextStdin);
+      setResult({ ...jr, virtualFiles: {} });
+      return;
+    }
     const nextCode = initialCode || C_PLAYGROUND_PRESETS[0].code;
     const nextStdin = initialCode ? '' : C_PLAYGROUND_PRESETS[0].stdin;
     setCode(nextCode);
     setStdin(nextStdin);
     setSqlResult(null);
     setResult(runCCode(nextCode, nextStdin));
-  }, [open, initialCode, isSql]);
+  }, [open, initialCode, isSql, isJava]);
 
   useEffect(() => {
     if (!open) return;
@@ -81,7 +98,7 @@ export function PlaygroundDrawer({
         <div
           role="dialog"
           aria-modal="true"
-          aria-label={isSql ? 'Playground SQL Rápido' : 'Playground C Rápido'}
+          aria-label={isSql ? 'Playground SQL Rápido' : isJava ? 'Playground Java Rápido' : 'Playground C Rápido'}
           className="fixed inset-0 z-50 flex justify-end bg-slate-950/70 backdrop-blur-xs"
           onClick={onClose}
         >
@@ -100,7 +117,11 @@ export function PlaygroundDrawer({
                   Execução Rápida no Contexto
                 </p>
                 <h2 className="text-base font-bold text-slate-900 dark:text-slate-50">
-                  {isSql ? 'Playground SQL Integrado' : 'Playground C Integrado'}
+                  {isSql
+                    ? 'Playground SQL Integrado'
+                    : isJava
+                      ? 'Playground Java Integrado'
+                      : 'Playground C Integrado'}
                 </h2>
               </div>
 
@@ -131,18 +152,26 @@ export function PlaygroundDrawer({
             <div className="thin-scroll flex-1 space-y-4 overflow-y-auto p-5">
               <div className="overflow-hidden rounded-xl border border-slate-800 bg-[#080C15]">
                 <div className="flex items-center justify-between border-b border-slate-800 bg-[#101727] px-4 py-2 text-xs text-slate-400">
-                  <span className="font-mono">{isSql ? 'consulta.sql' : 'sandbox.c'}</span>
+                  <span className="font-mono">
+                    {isSql ? 'consulta.sql' : isJava ? 'Main.java' : 'sandbox.c'}
+                  </span>
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
                       onClick={() => {
                         const baseCode =
                           initialCode ||
-                          (isSql ? SQL_DATABASES[0].presets[0].sql : C_PLAYGROUND_PRESETS[0].code);
+                          (isSql
+                            ? SQL_DATABASES[0].presets[0].sql
+                            : isJava
+                              ? JAVA_PLAYGROUND_PRESETS[0].code
+                              : C_PLAYGROUND_PRESETS[0].code);
                         setCode(baseCode);
                         setStdin('');
                         if (isSql) {
                           void runSqlScript(baseCode, pickSqlSeed(baseCode).seed).then(setSqlResult);
+                        } else if (isJava) {
+                          setResult({ ...runJavaCode(baseCode, ''), virtualFiles: {} });
                         } else {
                           setResult(runCCode(baseCode, ''));
                         }
@@ -157,6 +186,8 @@ export function PlaygroundDrawer({
                       onClick={() => {
                         if (isSql) {
                           void runSqlScript(code, activeSqlContext.seed).then(setSqlResult);
+                        } else if (isJava) {
+                          setResult({ ...runJavaCode(code, stdin), virtualFiles: {} });
                         } else {
                           setResult(runCCode(code, stdin));
                         }
@@ -169,7 +200,7 @@ export function PlaygroundDrawer({
                   </div>
                 </div>
                 <textarea
-                  aria-label={isSql ? 'Editor rápido SQL' : 'Editor rápido em linguagem C'}
+                  aria-label={isSql ? 'Editor rápido SQL' : isJava ? 'Editor rápido Java' : 'Editor rápido em linguagem C'}
                   rows={13}
                   spellCheck={false}
                   value={code}
@@ -184,7 +215,7 @@ export function PlaygroundDrawer({
                     htmlFor="drawer-stdin"
                     className="block text-xs font-semibold text-slate-700 dark:text-slate-200"
                   >
-                    Entrada padrão (stdin para scanf)
+                    {isJava ? 'Entrada padrão (stdin para Scanner)' : 'Entrada padrão (stdin para scanf)'}
                   </label>
                   <textarea
                     id="drawer-stdin"

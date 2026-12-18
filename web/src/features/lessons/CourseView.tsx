@@ -258,7 +258,7 @@ export function CourseView({
         {/* Main Lesson Content Stage */}
         <div className={`${focusMode ? 'lg:col-span-12' : 'lg:col-span-8 xl:col-span-9'} min-w-0`}>
           {activeTopic && activeModMeta && (
-            <article className="space-y-7 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 dark:border-slate-800 dark:bg-[#0E1422]">
+            <article className="min-w-0 max-w-full overflow-hidden space-y-7 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 dark:border-slate-800 dark:bg-[#0E1422]">
               {/* Lesson Header */}
               <div className="space-y-4 border-b border-slate-200 pb-6 dark:border-slate-800">
                 <div className="flex flex-wrap items-center justify-between gap-3">
@@ -322,7 +322,7 @@ export function CourseView({
                 </div>
 
                 {/* Lesson View Switcher */}
-                <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1 dark:border-slate-800 dark:bg-[#090D16]">
+                <div className="flex max-w-full flex-wrap sm:inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1 dark:border-slate-800 dark:bg-[#090D16]">
                   {(
                     [
                       { id: 'completa', label: 'Aula completa' },

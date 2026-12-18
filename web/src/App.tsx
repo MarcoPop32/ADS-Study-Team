@@ -18,8 +18,10 @@ import { SimuladosView } from './features/simulados/SimuladosView';
 import { LabSandboxesView } from './features/lab/LabSandboxesView';
 import { EdLabSandboxesView } from './features/lab/EdLabSandboxesView';
 import { BdLabSandboxesView } from './features/lab/BdLabSandboxesView';
+import { PooLabSandboxesView } from './features/lab/PooLabSandboxesView';
 import { PlaygroundView } from './features/playground/PlaygroundView';
 import { SqlPlaygroundView } from './features/playground/SqlPlaygroundView';
+import { JavaPlaygroundView } from './features/playground/JavaPlaygroundView';
 import { PerformanceView } from './features/performance/PerformanceView';
 
 export default function App() {
@@ -61,6 +63,14 @@ export default function App() {
   );
 
   const section: AppSection = route.section;
+
+  // Dynamic browser tab title aligned with the active context
+  useEffect(() => {
+    document.title =
+      section === 'landing'
+        ? 'ADS Study Hub — IFAM (ATP · ED · MPIBD · POO)'
+        : `ADS Study Hub — ${activeSubject.code} (${activeSubject.shortTitle})`;
+  }, [section, activeSubject.code, activeSubject.shortTitle]);
 
   const defaultModForActive =
     activeSubject.key === 'atp' ? 'ponteiros' : activeSubject.modules[0]?.key ?? '';
@@ -392,6 +402,11 @@ export default function App() {
                       cheatsheet={activeData.cheatsheet}
                       onOpenInPlayground={handleOpenQuickPlayground}
                     />
+                  ) : activeSubjectKey === 'poo' ? (
+                    <PooLabSandboxesView
+                      cheatsheet={activeData.cheatsheet}
+                      onOpenInPlayground={handleOpenQuickPlayground}
+                    />
                   ) : (
                     <LabSandboxesView
                       cheatsheet={activeData.cheatsheet}
@@ -402,6 +417,8 @@ export default function App() {
                 {section === 'playground' &&
                   (activeSubjectKey === 'bd' ? (
                     <SqlPlaygroundView initialSql={playgroundCode} />
+                  ) : activeSubjectKey === 'poo' ? (
+                    <JavaPlaygroundView initialCode={playgroundCode} />
                   ) : (
                     <PlaygroundView initialCode={playgroundCode} subjectKey={activeSubjectKey} />
                   ))}

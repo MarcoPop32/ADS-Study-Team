@@ -475,7 +475,7 @@ export const SUBJECTS: SubjectMeta[] = [
     },
     labLabel: 'Laboratório Java',
     playgroundLabel: 'Playground Java',
-    ready: false,
+    ready: true,
     plannedCounts: { topics: 90, mcqs: 180, simulados: 6 },
     fronts: [
       { id: 'poo1', label: 'Frente POO I · Fundamentos do Paradigma', shortLabel: 'POO I' },

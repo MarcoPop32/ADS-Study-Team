@@ -248,11 +248,11 @@ export function MemoryTracer({ tracers }: MemoryTracerProps) {
       </div>
 
       {/* Two-Zone Animated Stage */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 min-w-0">
         {/* Left Stage (7 cols): Code with sliding instruction pointer + Live Animated RAM */}
         <div className="lg:col-span-7 flex flex-col gap-5 min-w-0">
           {/* Code Monitor with Spring Active-Line Highlight */}
-          <div className="overflow-x-auto rounded-xl border border-slate-800 bg-[#080C15] p-3.5 font-mono text-xs sm:text-[13px] text-slate-200">
+          <div className="min-w-0 max-w-full overflow-x-auto rounded-xl border border-slate-800 bg-[#080C15] p-3.5 font-mono text-xs sm:text-[13px] text-slate-200">
             {tracer.codeLines.map((line, idx) => {
               const isCurrent = idx === step.line;
               return (

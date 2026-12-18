@@ -60,10 +60,26 @@ const SQL_TYPES_AGG = new Set([
   'DECIMAL', 'BOOLEAN', 'DATE', 'COUNT', 'SUM', 'AVG', 'MIN', 'MAX', 'ROUND', 'COALESCE',
 ]);
 
+const JAVA_KEYWORDS = new Set([
+  'abstract', 'boolean', 'break', 'byte', 'case', 'catch', 'char', 'class', 'const',
+  'continue', 'default', 'do', 'double', 'else', 'enum', 'extends', 'final', 'finally',
+  'float', 'for', 'if', 'implements', 'import', 'instanceof', 'int', 'interface', 'long',
+  'new', 'null', 'package', 'private', 'protected', 'public', 'return', 'short', 'static',
+  'super', 'switch', 'this', 'throw', 'throws', 'try', 'void', 'while', 'true', 'false',
+  'Override',
+]);
+
+const JAVA_TYPES = new Set([
+  'String', 'Object', 'Integer', 'Double', 'Boolean', 'ArrayList', 'LinkedList', 'HashMap',
+  'TreeMap', 'HashSet', 'TreeSet', 'List', 'Map', 'Set', 'Queue', 'Scanner', 'System',
+  'Collections', 'Arrays', 'Exception', 'RuntimeException', 'IllegalArgumentException',
+  'IllegalStateException', 'Math',
+]);
+
 const TOKEN_RE =
   /(\/\*[\s\S]*?\*\/|(?:\/\/|--)[^\n]*|^\s*#\w+(?:[^\n]*)|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b0x[0-9a-fA-F]+\b|\b\d+(?:\.\d+)?\b|\b[A-Za-z_]\w*\b)/gm;
 
-export function highlightCLine(line: string, isSql = false): ReactNode[] {
+export function highlightCLine(line: string, lang: 'c' | 'sql' | 'java' = 'c'): ReactNode[] {
   const nodes: ReactNode[] = [];
   let lastIndex = 0;
   let match: RegExpExecArray | null;
@@ -100,13 +116,25 @@ export function highlightCLine(line: string, isSql = false): ReactNode[] {
           {tok}
         </span>,
       );
-    } else if ((isSql ? SQL_KEYWORDS.has(tok.toUpperCase()) : C_KEYWORDS.has(tok))) {
+    } else if (
+      lang === 'sql'
+        ? SQL_KEYWORDS.has(tok.toUpperCase())
+        : lang === 'java'
+          ? JAVA_KEYWORDS.has(tok)
+          : C_KEYWORDS.has(tok)
+    ) {
       nodes.push(
         <span key={key} className="font-medium text-sky-400">
           {tok}
         </span>,
       );
-    } else if ((isSql ? SQL_TYPES_AGG.has(tok.toUpperCase()) : C_TYPES.has(tok))) {
+    } else if (
+      lang === 'sql'
+        ? SQL_TYPES_AGG.has(tok.toUpperCase())
+        : lang === 'java'
+          ? JAVA_TYPES.has(tok)
+          : C_TYPES.has(tok)
+    ) {
       nodes.push(
         <span key={key} className="text-cyan-300">
           {tok}
@@ -152,7 +180,12 @@ export function CodeBlock({
 }: CodeBlockProps) {
   const [copied, setCopied] = useState(false);
   const lines = code.replace(/\n$/, '').split('\n');
-  const isSql = filename.toLowerCase().endsWith('.sql');
+  const lowerName = filename.toLowerCase();
+  const lang: 'c' | 'sql' | 'java' = lowerName.endsWith('.sql')
+    ? 'sql'
+    : lowerName.endsWith('.java')
+      ? 'java'
+      : 'c';
 
   const handleCopy = () => {
     void navigator.clipboard?.writeText(code);
@@ -196,7 +229,7 @@ export function CodeBlock({
             <span className="w-6 shrink-0 select-none text-right text-[11px] tabular-nums text-slate-600">
               {i + 1}
             </span>
-            <span className="whitespace-pre text-slate-200">{highlightCLine(line, isSql)}</span>
+            <span className="whitespace-pre text-slate-200">{highlightCLine(line, lang)}</span>
           </div>
         ))}
       </div>
