@@ -19,9 +19,11 @@ import { LabSandboxesView } from './features/lab/LabSandboxesView';
 import { EdLabSandboxesView } from './features/lab/EdLabSandboxesView';
 import { BdLabSandboxesView } from './features/lab/BdLabSandboxesView';
 import { PooLabSandboxesView } from './features/lab/PooLabSandboxesView';
+import { PeLabSandboxesView } from './features/lab/PeLabSandboxesView';
 import { PlaygroundView } from './features/playground/PlaygroundView';
 import { SqlPlaygroundView } from './features/playground/SqlPlaygroundView';
 import { JavaPlaygroundView } from './features/playground/JavaPlaygroundView';
+import { StatsPlaygroundView } from './features/playground/StatsPlaygroundView';
 import { PerformanceView } from './features/performance/PerformanceView';
 
 export default function App() {
@@ -68,7 +70,7 @@ export default function App() {
   useEffect(() => {
     document.title =
       section === 'landing'
-        ? 'ADS Study Hub — IFAM (ATP · ED · MPIBD · POO)'
+        ? 'ADS Study Hub — IFAM (ATP · ED · MPIBD · POO · PE)'
         : `ADS Study Hub — ${activeSubject.code} (${activeSubject.shortTitle})`;
   }, [section, activeSubject.code, activeSubject.shortTitle]);
 
@@ -407,6 +409,11 @@ export default function App() {
                       cheatsheet={activeData.cheatsheet}
                       onOpenInPlayground={handleOpenQuickPlayground}
                     />
+                  ) : activeSubjectKey === 'pe' ? (
+                    <PeLabSandboxesView
+                      cheatsheet={activeData.cheatsheet}
+                      onOpenInPlayground={handleOpenQuickPlayground}
+                    />
                   ) : (
                     <LabSandboxesView
                       cheatsheet={activeData.cheatsheet}
@@ -419,6 +426,8 @@ export default function App() {
                     <SqlPlaygroundView initialSql={playgroundCode} />
                   ) : activeSubjectKey === 'poo' ? (
                     <JavaPlaygroundView initialCode={playgroundCode} />
+                  ) : activeSubjectKey === 'pe' ? (
+                    <StatsPlaygroundView initialData={playgroundCode} />
                   ) : (
                     <PlaygroundView initialCode={playgroundCode} subjectKey={activeSubjectKey} />
                   ))}

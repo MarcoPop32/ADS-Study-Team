@@ -1,0 +1,45 @@
+{
+  "runId": "v6-pe",
+  "subject": "pe",
+  "title": "Probabilidade e Estatística (PE) — 2º Período ADS/IFAM",
+  "status": "APROVADO",
+  "score": 95,
+  "counts": {
+    "modules": 6,
+    "topics": 90,
+    "mcqs": 180,
+    "certoErrado": 60,
+    "classicalProblems": 12,
+    "simulados": 6,
+    "simuladoQuestions": 84,
+    "calcQuestions": 12,
+    "cheatsheetPanels": 4
+  },
+  "modules": [
+    { "key": "pe-descritiva", "topics": 15, "mcqs": 30, "certoErrado": 10, "classical": 2, "simulado": "pe-sim-1" },
+    { "key": "pe-probabilidade", "topics": 15, "mcqs": 30, "certoErrado": 10, "classical": 2, "simulado": "pe-sim-2" },
+    { "key": "pe-discretas", "topics": 15, "mcqs": 30, "certoErrado": 10, "classical": 2, "simulado": "pe-sim-3" },
+    { "key": "pe-continuas", "topics": 15, "mcqs": 30, "certoErrado": 10, "classical": 2, "simulado": "pe-sim-4" },
+    { "key": "pe-amostragem-ic", "topics": 15, "mcqs": 30, "certoErrado": 10, "classical": 2, "simulado": "pe-sim-5" },
+    { "key": "pe-testes-regressao", "topics": 15, "mcqs": 30, "certoErrado": 10, "classical": 2, "simulado": "pe-sim-6" }
+  ],
+  "checks": {
+    "jsonschemaValidation": "PASS (pe1.json, pe2.json vs schema.json)",
+    "katexParserAudit": "PASS (2868/2868 LaTeX expressions parsed with 0 errors)",
+    "statsEngineUnitTest": "PASS (6/6 presets + Normal/Binomial/Poisson/Student-t/OLS/HypothesisTest/IC identities)",
+    "simuladoCalcAudit": "PASS (6/6 simulados sum 10.0 pts; 12/12 calc questions with finite numericAnswer)",
+    "typecheck": "PASS (tsc --noEmit exit 0)",
+    "buildDocs": "PASS (26.07s, published to docs/ preserving fundamentos-computacao and guia-c)",
+    "bundleIntegrity": "PASS (2 HTML asset refs, 59/59 KaTeX font URLs present, 0 missing fonts, 11/11 data+WASM files valid)",
+    "browserQA": {
+      "status": "PARTIAL (host webview bridge OP_TIMEOUT on interactive steps 3-10 after server restarts)",
+      "verifiedOrigin": "http://127.0.0.1:4173",
+      "verified": [
+        "Landing: 5/5 subjects (ATP, ED, MPIBD, POO, PE) Disponivel, 0 Em breve, title updated, HTTP 200 (0 errors >= 400)",
+        "#/pe/dashboard: HTTP 200 for pe1.json & pe2.json, 6 modules, 0/90 aulas, 180 MCQs, 6 simulados",
+        "#/pe/aulas: route opened cleanly with title 'ADS Study Hub — PE (Prob. e Estatística)'"
+      ],
+      "blockedSteps": "Interactive checks for #/pe/aulas (.katex DOM), #/pe/questoes, #/pe/simulados, #/pe/laboratorio, #/pe/playground, Ctrl+K search, and responsive viewports hit host webview OP_TIMEOUT across server restarts; local bundle/KaTeX/engine checks passed instead."
+    }
+  }
+}

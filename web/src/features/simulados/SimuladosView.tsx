@@ -620,12 +620,20 @@ export function SimuladosView({
                 />
               </div>
               {submitted && (
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm dark:border-slate-800 dark:bg-[#090D16]">
+                <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm dark:border-slate-800 dark:bg-[#090D16]">
                   <p>
                     <strong>Valor esperado: </strong>
                     <code className="font-mono">{currentQ.numericAnswer}</code> (±
                     {currentQ.tolerance ?? 0.01})
                   </p>
+                  {currentQ.solutionNote && (
+                    <div
+                      className="study-prose text-xs leading-relaxed text-slate-700 dark:text-slate-300"
+                      dangerouslySetInnerHTML={{
+                        __html: sanitizeStudyHtml(currentQ.solutionNote),
+                      }}
+                    />
+                  )}
                 </div>
               )}
             </div>
@@ -685,6 +693,14 @@ export function SimuladosView({
                         Saída esperada:{' '}
                       </strong>
                       <code className="font-mono">{currentQ.expectedOutput}</code>
+                    </p>
+                  )}
+                  {currentQ.partAModel && (
+                    <p className="text-slate-700 dark:text-slate-300">
+                      <strong className="text-slate-900 dark:text-slate-100">
+                        Modelo Parte A:{' '}
+                      </strong>
+                      {currentQ.partAModel}
                     </p>
                   )}
                   {currentQ.partBModel && (

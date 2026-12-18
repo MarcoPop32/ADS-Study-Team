@@ -1,9 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { FileText, Maximize2, Play, RotateCcw, Terminal, X } from 'lucide-react';
+import { FileText, Maximize2, Play, RotateCcw, Sigma, Terminal, X } from 'lucide-react';
 import { C_PLAYGROUND_PRESETS, runCCode, type CRunResult } from '../../utils/cRunner';
 import { JAVA_PLAYGROUND_PRESETS, runJavaCode } from '../../utils/javaRunner';
 import { SQL_DATABASES, runSqlScript, type SqlRunResult } from '../../utils/sqlRunner';
+import {
+  STATS_PLAYGROUND_PRESETS,
+  computeDescriptiveStats,
+  normalCdf,
+  parseNumericList,
+} from '../../utils/statsEngine';
 import type { SubjectMeta } from '../../types/subjects';
 
 interface PlaygroundDrawerProps {
@@ -41,21 +47,44 @@ export function PlaygroundDrawer({
 }: PlaygroundDrawerProps) {
   const isSql = language === 'sql';
   const isJava = language === 'java';
+  const isMath = language === 'math';
   const [code, setCode] = useState(
     initialCode ||
       (isSql
         ? SQL_DATABASES[0].presets[0].sql
         : isJava
           ? JAVA_PLAYGROUND_PRESETS[0].code
-          : C_PLAYGROUND_PRESETS[0].code),
+          : isMath
+            ? STATS_PLAYGROUND_PRESETS[0].dataText
+            : C_PLAYGROUND_PRESETS[0].code),
   );
+  const [mathDataText, setMathDataText] = useState(STATS_PLAYGROUND_PRESETS[0].dataText);
+  const [normZInput, setNormZInput] = useState('1.96');
   const [stdin, setStdin] = useState('');
   const [result, setResult] = useState<CRunResult | null>(null);
   const [sqlResult, setSqlResult] = useState<SqlRunResult | null>(null);
   const activeSqlContext = pickSqlSeed(code);
+  const mathStats = useMemo(
+    () => (isMath ? computeDescriptiveStats(parseNumericList(mathDataText)) : null),
+    [isMath, mathDataText],
+  );
+  const normZVal = Number(normZInput.replace(',', '.'));
+  const normZValid = Number.isFinite(normZVal);
 
   useEffect(() => {
     if (!open) return;
+    if (isMath) {
+      const parsedFromInitial = initialCode ? parseNumericList(initialCode) : [];
+      if (parsedFromInitial.length >= 2 && initialCode && !initialCode.includes('Dados:')) {
+        setMathDataText(initialCode);
+      } else {
+        setMathDataText(STATS_PLAYGROUND_PRESETS[0].dataText);
+      }
+      setCode(initialCode || '');
+      setResult(null);
+      setSqlResult(null);
+      return;
+    }
     if (isSql) {
       const nextSql = initialCode || SQL_DATABASES[0].presets[0].sql;
       setCode(nextSql);
@@ -79,7 +108,7 @@ export function PlaygroundDrawer({
     setStdin(nextStdin);
     setSqlResult(null);
     setResult(runCCode(nextCode, nextStdin));
-  }, [open, initialCode, isSql, isJava]);
+  }, [open, initialCode, isSql, isJava, isMath]);
 
   useEffect(() => {
     if (!open) return;
@@ -121,7 +150,9 @@ export function PlaygroundDrawer({
                     ? 'Playground SQL Integrado'
                     : isJava
                       ? 'Playground Java Integrado'
-                      : 'Playground C Integrado'}
+                      : isMath
+                        ? 'Calculadora Estatística Rápida'
+                        : 'Playground C Integrado'}
                 </h2>
               </div>
 
@@ -150,6 +181,66 @@ export function PlaygroundDrawer({
 
             {/* Body */}
             <div className="thin-scroll flex-1 space-y-4 overflow-y-auto p-5">
+              {isMath ? (
+                <div className="space-y-4">
+                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-[#0E1422] space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="flex items-center gap-2 text-xs font-semibold text-slate-800 dark:text-slate-200">
+                        <Sigma className="h-4 w-4 text-fuchsia-500" />
+                        Dados da amostra (CSV ou espaço)
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setMathDataText(STATS_PLAYGROUND_PRESETS[0].dataText)}
+                        className="text-[11px] font-semibold text-fuchsia-600 hover:underline dark:text-fuchsia-400"
+                      >
+                        Carregar exemplo
+                      </button>
+                    </div>
+                    <textarea
+                      aria-label="Dados numéricos para cálculo estatístico"
+                      rows={3}
+                      value={mathDataText}
+                      onChange={(e) => setMathDataText(e.target.value)}
+                      className="w-full rounded-lg border border-slate-200 bg-white p-2.5 font-mono text-xs text-slate-900 focus:border-fuchsia-500 focus:outline-none dark:border-slate-700 dark:bg-[#080C15] dark:text-slate-100"
+                    />
+                    {mathStats && (
+                      <div className="grid grid-cols-2 gap-2.5 font-mono text-xs">
+                        <div className="rounded-lg bg-white p-2.5 dark:bg-[#080C15]">
+                          n={mathStats.n} · x̄=<strong>{mathStats.mean.toFixed(3)}</strong>
+                        </div>
+                        <div className="rounded-lg bg-white p-2.5 dark:bg-[#080C15]">
+                          Md=<strong>{mathStats.median.toFixed(3)}</strong> · IQR={mathStats.iqr.toFixed(2)}
+                        </div>
+                        <div className="rounded-lg bg-white p-2.5 dark:bg-[#080C15]">
+                          s=<strong>{mathStats.stdSample.toFixed(3)}</strong>
+                        </div>
+                        <div className="rounded-lg bg-white p-2.5 dark:bg-[#080C15]">
+                          CV=<strong>{mathStats.cvPercent.toFixed(1)}%</strong>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-[#0E1422] space-y-2">
+                    <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200">
+                      Consulta rápida Tabela Normal Φ(z):
+                    </label>
+                    <input
+                      type="text"
+                      value={normZInput}
+                      onChange={(e) => setNormZInput(e.target.value)}
+                      className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-xs dark:border-slate-700 dark:bg-[#080C15]"
+                    />
+                    <p className="font-mono text-xs text-fuchsia-700 dark:text-fuchsia-300">
+                      {normZValid
+                        ? `Φ(${normZVal.toFixed(2)}) = ${normalCdf(normZVal).toFixed(4)} · Cauda sup. = ${(1 - normalCdf(normZVal)).toFixed(4)}`
+                        : 'Informe um valor numérico para z.'}
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <>
               <div className="overflow-hidden rounded-xl border border-slate-800 bg-[#080C15]">
                 <div className="flex items-center justify-between border-b border-slate-800 bg-[#101727] px-4 py-2 text-xs text-slate-400">
                   <span className="font-mono">
@@ -318,6 +409,8 @@ export function PlaygroundDrawer({
                     ))}
                   </div>
                 </div>
+              )}
+                </>
               )}
             </div>
           </motion.div>

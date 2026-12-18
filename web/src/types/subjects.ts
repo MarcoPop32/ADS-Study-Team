@@ -598,7 +598,7 @@ export const SUBJECTS: SubjectMeta[] = [
     },
     labLabel: 'Laboratório Estatístico',
     playgroundLabel: 'Calculadora Estatística',
-    ready: false,
+    ready: true,
     plannedCounts: { topics: 90, mcqs: 180, simulados: 6 },
     fronts: [
       { id: 'pe1', label: 'Frente PE I · Descritiva e Probabilidade', shortLabel: 'PE I' },

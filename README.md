@@ -16,6 +16,27 @@ Transforma qualquer assunto de aula de **Análise e Desenvolvimento de Sistemas 
 
 ---
 
+## 2º Período (ADS Study Hub Multimatéria v6 — `docs/`)
+
+A plataforma React/TypeScript (`web/`) publicada na raiz (`docs/`) unifica **5 matérias** do 1º e 2º períodos de TADS–IFAM com seletor lateral, rotas por hash (`#/<materia>/<secao>`), busca global (`Ctrl+K`), progresso unificado (XP, streak, meta diária) e design responsivo compatível com iframe do Google Sites (`~700px`):
+
+| Código | Matéria | Período | Tópicos | MCQs A–E | C/E | Clássicos | Simulados (2h) | Playgrounds & Laboratórios |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| **ATP** | Algoritmos e Técnicas de Programação (C) | 1º | 91 | 180 | 60 | 12 | 6 | Playground C (`cRunner`) · Lab Memória RAM |
+| **ED** | Estrutura de Dados (C) | 2º | 93 | 180 | 60 | 12 | 6 | Playground C · Lab Listas, BST/AVL, Ordenação & Grafos |
+| **MPIBD** | Modelagem, Projeto e Impl. de BD (SQL) | 2º | 90 | 180 | 60 | 12 | 6 | Playground SQL (`sql.js` WASM) · Lab ER, Álgebra & FK |
+| **POO** | Programação Orientada a Objetos (Java) | 2º | 90 | 180 | 60 | 12 | 6 | Playground Java (`javaRunner`) · Lab Heap/GC, Dispatch & UML |
+| **PE** | Probabilidade e Estatística | 2º | 90 | 180 | 60 | 12 | 6 | Calculadora Estatística (`statsEngine`) · Lab Distribuições, TCL, IC & Tabelas Z/t |
+
+- **Build e publicação multimatéria (`web/` → `docs/`):**
+  ```powershell
+  npm --prefix web run typecheck
+  npm --prefix web run build:docs
+  ```
+- **Builders Python modulares (`builder_ed/`, `builder_bd/`, `builder_poo/`, `builder_pe/`):** geram `web/public/data/{ed1,ed2,bd1,bd2,poo1,poo2,pe1,pe2}.json` validados contra `schema.json`.
+
+---
+
 ## Instalação em 3 passos
 
 1. **Clone o repositório e crie o ambiente virtual:**

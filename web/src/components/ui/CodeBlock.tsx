@@ -76,10 +76,23 @@ const JAVA_TYPES = new Set([
   'IllegalStateException', 'Math',
 ]);
 
-const TOKEN_RE =
-  /(\/\*[\s\S]*?\*\/|(?:\/\/|--)[^\n]*|^\s*#\w+(?:[^\n]*)|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b0x[0-9a-fA-F]+\b|\b\d+(?:\.\d+)?\b|\b[A-Za-z_]\w*\b)/gm;
+const MATH_SECTION_KEYS = new Set([
+  'Dados',
+  'Formula',
+  'Fórmula',
+  'Substituicao',
+  'Substituição',
+  'Resultado',
+  'Interpretacao',
+  'Interpretação',
+  'Conclusao',
+  'Conclusão',
+]);
 
-export function highlightCLine(line: string, lang: 'c' | 'sql' | 'java' = 'c'): ReactNode[] {
+const TOKEN_RE =
+  /(\/\*[\s\S]*?\*\/|(?:\/\/|--)[^\n]*|^\s*#\w+(?:[^\n]*)|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b0x[0-9a-fA-F]+\b|\b\d+(?:\.\d+)?\b|\b[A-Za-z_À-ÿ]\w*\b)/gm;
+
+export function highlightCLine(line: string, lang: 'c' | 'sql' | 'java' | 'math' = 'c'): ReactNode[] {
   const nodes: ReactNode[] = [];
   let lastIndex = 0;
   let match: RegExpExecArray | null;
@@ -117,11 +130,13 @@ export function highlightCLine(line: string, lang: 'c' | 'sql' | 'java' = 'c'): 
         </span>,
       );
     } else if (
-      lang === 'sql'
-        ? SQL_KEYWORDS.has(tok.toUpperCase())
-        : lang === 'java'
-          ? JAVA_KEYWORDS.has(tok)
-          : C_KEYWORDS.has(tok)
+      lang === 'math'
+        ? MATH_SECTION_KEYS.has(tok)
+        : lang === 'sql'
+          ? SQL_KEYWORDS.has(tok.toUpperCase())
+          : lang === 'java'
+            ? JAVA_KEYWORDS.has(tok)
+            : C_KEYWORDS.has(tok)
     ) {
       nodes.push(
         <span key={key} className="font-medium text-sky-400">
@@ -129,11 +144,12 @@ export function highlightCLine(line: string, lang: 'c' | 'sql' | 'java' = 'c'): 
         </span>,
       );
     } else if (
-      lang === 'sql'
+      lang !== 'math' &&
+      (lang === 'sql'
         ? SQL_TYPES_AGG.has(tok.toUpperCase())
         : lang === 'java'
           ? JAVA_TYPES.has(tok)
-          : C_TYPES.has(tok)
+          : C_TYPES.has(tok))
     ) {
       nodes.push(
         <span key={key} className="text-cyan-300">
@@ -143,7 +159,7 @@ export function highlightCLine(line: string, lang: 'c' | 'sql' | 'java' = 'c'): 
     } else {
       // Check if followed by '(' for function call styling
       const after = line.slice(re.lastIndex).trimStart();
-      if (after.startsWith('(')) {
+      if (lang !== 'math' && after.startsWith('(')) {
         nodes.push(
           <span key={key} className="text-blue-300">
             {tok}
@@ -181,11 +197,13 @@ export function CodeBlock({
   const [copied, setCopied] = useState(false);
   const lines = code.replace(/\n$/, '').split('\n');
   const lowerName = filename.toLowerCase();
-  const lang: 'c' | 'sql' | 'java' = lowerName.endsWith('.sql')
+  const lang: 'c' | 'sql' | 'java' | 'math' = lowerName.endsWith('.sql')
     ? 'sql'
     : lowerName.endsWith('.java')
       ? 'java'
-      : 'c';
+      : lowerName.endsWith('.txt') || lowerName.endsWith('.math')
+        ? 'math'
+        : 'c';
 
   const handleCopy = () => {
     void navigator.clipboard?.writeText(code);
@@ -205,7 +223,7 @@ export function CodeBlock({
               className="inline-flex items-center gap-1.5 rounded-md bg-blue-600/20 px-2.5 py-1 text-xs font-medium text-blue-300 hover:bg-blue-600/35 transition-colors whitespace-nowrap shrink-0"
             >
               <Code2 className="h-3.5 w-3.5" />
-              Testar no Playground
+              {lang === 'math' ? 'Abrir na Calculadora' : 'Testar no Playground'}
             </button>
           )}
           <button
